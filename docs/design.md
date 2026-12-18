@@ -1,0 +1,544 @@
+# Pathogen Commander — Game Design Document (v4)
+
+*Working title. Team: **Kaan Koçak** + **Çağan**. Last updated: 18 December 2026.*
+*v1 (the immune-system survivor-like idea) is cancelled. v2 and v3 were a 2D top-down game in Godot. **v4 restarts the game in 3D, first-person, in Unity, from scratch.** Everything about the biology, teaching and experiment carries over from v3.*
+
+**What changed from v3**
+- **3D, first-person**, built in **Unity** from scratch. The 2D Godot version stays online as an old prototype only.
+- Gameplay inspired by the **wave-defense feel of *Hold the Wall*** (patch.gg): waves, breaks between waves, a shop, bosses, defenses you operate, a visible thing to protect (section 6.2).
+- The player is **still a commander**, now in first person.
+- **Both modes stay**, and each one has its own way to teach every learning goal (section 12).
+- **One great route first:** flu is built, playtested and polished before any other route starts (section 19).
+- **Co-op** for up to several players is a planned bonus, **not part of the experiment** (section 14.1).
+- **No fixed deadline.** A run does not have to fit one class period.
+- "Fast and furious" is now **under 20 minutes**. Rabies now unlocks after **3 routes**.
+
+**Labels used below**
+- **Decided:** chosen or approved by the team.
+- **Builder's choice:** Claude Code picked it (section 20 allows this). The team can change it.
+- **Planned:** agreed direction, not built yet.
+- **Open:** still needs an answer from the team (all listed in section 21).
+
+---
+
+## 0. Reading notes for Claude Code
+
+Keep this file in the repo as `docs/design.md`. Read it at the start of every session, before writing code.
+
+**Mandatory rules:**
+1. **Biological accuracy.** Visuals can be invented (cartoon microbes, weapons, a castle-like body), but **rules must match real biology**: what affects what, what reproduces where, what recognizes what. If a mechanic would be biologically wrong, ask the team before implementing it. Never invent your own biological rule.
+2. **No reading tutorial.** The game must not teach through text screens that explain the lesson. Teaching happens through game rules and short texts that never pause the action (section 13).
+3. **Ownership.** Claude Code builds both halves and stops only for real decisions (section 15).
+4. Anything marked **Open** is not settled. Confirm it with the team before implementing it.
+5. All in-game text is in **English**. Our school teaches biology in English, and testers know the terms in English.
+6. **New biology goes on the check list.** Every new fact is added to `docs/biology_to_check.md`, and the team marks it.
+7. **Unity workflow.** Claude Code writes C# scripts, ScriptableObject data and editor scripts. Scene layout happens in the Unity editor. Two people never edit the same scene at the same time.
+
+---
+
+## 1. Game summary
+
+The player is the **commander of a pathogen army** (🔴 red team), seen in **first person**. They enter a person's body (Ali) through a chosen **transmission route** (sneeze, dirty hands, spoiled food, wound, mosquito bite). They fight the body's **immune system** (🔵 blue team) **region by region**, holding out against its **waves** of counterattacks. If they capture every region, Ali gets sick and the player wins.
+
+- **Genre:** first-person action-strategy with wave defense. The commander fights personally, fires their own units at targets like ammunition, recalls them, and gives the army simple orders.
+- **Look:** **3D, stylized low-poly**, bright and a bit funny. The inside of the body is the level: you walk through a real airway tube with mucus on the walls.
+- **One run:** about **30–35 minutes**. One run is one body and one transmission route. This is a design target, not a class-period limit.
+- **Every run is different:** each route has its own map, main mechanic, enemies and mutations (section 10).
+- **Replayability:** 5 transmission routes, unlockable secret diseases, time records, a secret sepsis route, defense mode and a co-op bonus mode.
+- **Defense mode:** unlocks after the first win. You defend the same body as the immune system, in the style of *Hold the Wall*.
+
+**Main goal:** players learn about microorganisms, transmission routes and the immune system without feeling like they're studying. A day later they should think "that was really fun yesterday, let me play another round."
+
+---
+
+## 2. Project context (TÜBİTAK 2204-A)
+
+- **Main area:** Software (Yazılım). **Thematic area:** Digital Game Design (Dijital Oyun Tasarımı); backup: Epidemics and Fighting Epidemics (Salgın Hastalıklar ve Salgınla Mücadele). To be confirmed with the advisor teacher.
+- The project is not just the game. **The game is the tool; the experiment is the project.** What the game teaches will be measured (section 18).
+- **Research question (draft):** *"Is a transmission-route-based strategy game more effective than traditional teaching at correcting 9th-grade students' misconceptions about microorganisms, transmission routes and the immune system?"*
+- **AI use:** TÜBİTAK requires declaring significant AI use. The idea, design and experiment belong to the team, but Claude is used to write code. The team must be able to explain every part of the code to the jury. The declaration will be written with the advisor teacher.
+
+---
+
+## 3. Core design principles
+
+1. **"Visuals can be imaginary; rules must be real."**
+2. **Lesson = rule.** Everything we want to teach enters the game as a unit ability, an enemy behavior, a weapon or a map obstacle. The player can't win without learning the rule, and the rule itself is biology.
+3. **Know your enemy.** In attack mode the player is on the bad side. They learn the immune system *in order to beat it*. In defense mode they learn that their choices (antibiotics, vaccines, prevention) matter.
+4. **Game feel matters.** Hit effects, particles, screen shake, sound, smooth first-person movement. This must feel like a video game, not educational software.
+5. **Every route is its own game.** Two routes must never feel like the same level with a new skin. Each has one main mechanic the others don't have.
+6. **Maps mean something.** A map is the shape of the real body part. Its ridges, narrow places and branches are real anatomy.
+7. **Long, not padded.** A run is long because there is a lot to do, not because the numbers are slow.
+8. **Choices must be noticeable.** If a mutation, upgrade or ability has no effect the player can see, it doesn't count as working.
+9. **Always show what's at stake.** Like the gold pile in *Hold the Wall*, the player can always see how close they are to losing.
+
+---
+
+## 4. Technical
+
+| Topic | Decision |
+|---|---|
+| Engine | **Unity 6 LTS** (Decided). Exact version: **Open**. Both team members install the same one through Unity Hub. |
+| Language | **C#** |
+| Render pipeline | **URP** (Universal Render Pipeline) *(Builder's choice: the pipeline that works best for web builds)* |
+| Dimension | **3D, first person** |
+| Graphics | Stylized low-poly. Free assets are OK (Kenney.nl 3D packs (CC0), Unity Asset Store free assets, OpenGameArt, models made in Blender; check licenses). **Every asset is credited in the report's References section.** |
+| Platform | **Unity Web build** (runs in a browser; nothing to install on 20+ computers). Target: Safari and Chrome on **M4 MacBook Air** (the test computers). A desktop build is a bonus. |
+| Hosting | GitHub Pages. Builds use **Brotli compression with "Decompression Fallback"** on, because GitHub Pages doesn't send the headers Unity expects. Every file must stay under GitHub's 100 MB limit. |
+| Download size | Target **under ~100 MB** total *(Builder's choice)*. Textures, music and sound are most of it; keep them small. The browser caches the game after the first load. On class day, open the game on every computer before starting, so 20 laptops aren't downloading at once. |
+| In-game language | English |
+| Input | Keyboard + mouse (pointer lock in the browser) |
+| Version control | Shared GitHub repo, GitHub Desktop. Unity `.gitignore`, **Force Text** asset serialization and **Visible Meta Files**. Git LFS only if large models or audio need it. |
+| Performance | Hundreds of units may be on screen. Use GPU instancing, simple shaders, low-poly models. Army cap is a Builder's choice, tuned after the engine test (section 19, step 0). |
+| Config | Numbers live in **ScriptableObjects** (section 15, contract 5). |
+
+---
+
+## 5. Controls (Planned, to be tested)
+
+| Key | Action |
+|---|---|
+| **WASD** | Move |
+| **Mouse** | Look / aim |
+| **Shift** | Sprint |
+| **Space** | Jump |
+| **Left click** | **Fire** one unit of the selected form at the crosshair. Defense mode: fire your current weapon. |
+| **Right click (hold)** | **Recall:** a beam/cone in front of you pulls units back to you |
+| **1 / 2 / 3 / 4** | Select unit form (attack) or weapon (defense) |
+| **Q** | Melee attack |
+| **E** | Use / pick up / carry (operate a defense, carry a sample, open a door) |
+| **R** | Microbe ability (attack: biofilm for salmonella, staph, MRSA; viruses have none). Defense: give antibiotics. |
+| **F** | Defense only: fever on/off |
+| **G** | Order: the army **holds this spot** / **follows me** (toggle) |
+| **Tab** | Mutations / shop and front-line status |
+| **Esc** | Pause (also frees the mouse) |
+
+**Feedback rules (kept from v3):**
+- The screen always shows the current goal, e.g. "Goal: infect cells here 0 / 10".
+- A status line shows whether the R ability is ready, recharging or locked. If it can't be used, the radio says why.
+- A locked mutation says why it's locked.
+- **First-person addition:** since the army is often behind you, a small HUD shows army size (with me / in the field / total) and an arrow points to units under attack.
+
+---
+
+## 6. Core game loop
+
+```
+Choose a transmission route
+   ↓
+Enter the entry region (e.g. nose)
+   ↓
+Push into the next region → infect cells / settle, build factories, fight immune units
+   ↓
+The body answers in WAVES; between waves there is a short calm → shop / mutations
+   ↓
+Region captured → the front line advances
+   ↓
+The body grows stronger every "day" (wave) and counterattacks
+   ↓
+Region lost → AUTOMATIC retreat to the previous region; hold it, get stronger, attack again
+   ↓
+Final region captured → YOU WIN (Ali is sick)
+Entry region lost, or the whole army gone → YOU LOSE
+(Secret: sepsis route → instant finish, section 11)
+```
+
+### 6.1 Three acts per run (Decided)
+
+| Act | What happens |
+|---|---|
+| **1. Getting in** | Enter the body, learn the controls in real situations, meet the first enemies one at a time |
+| **2. Spreading** | Spread through the main organ, where the route's main mechanic is strongest |
+| **3. The body fights back** | Fever, adaptive immunity and medicine arrive; a boss; the win comes at the end |
+
+A banner announces each act, and a news line says how Ali is doing.
+
+### 6.2 Taken from *Hold the Wall* (Decided direction, details Planned)
+
+*Hold the Wall* (by @chris on patch.gg) is a 3D co-op browser game where a town attacks a castle in waves to take back stolen gold. We take its **structure and feel**, not its setting, characters or art. Pathogen Commander keeps its own identity.
+
+| In *Hold the Wall* | In Pathogen Commander |
+|---|---|
+| Waves with breaks between them | Waves = **days**. The calm between waves is the **shop / mutation phase**, and the natural moment for short info cards. |
+| Bosses (ogre, giant) | One boss per route, based on real biology: e.g. a swarm of antibodies on a vaccinated Ali, a giant macrophage, an encapsulated bacterium that is hard to swallow. |
+| Wall defenses you operate (machine gun, cannon, boulder, boiling oil) | **Defense:** cough cannon, acid gate, fever switch, mucus treadmill. **Attack:** siege tools from real traits (toxins weaken cells, biofilm as a bunker). |
+| The gold pile shrinks as thieves take it | **The stake is always visible.** Defense: Ali's healthy cells as a glowing pile. Attack: your factories / colony. |
+| A thief grabs gold and runs; you chase | **The carry mechanic** (section 12.3): a dendritic cell grabs a piece of the pathogen and runs to the lymph node. |
+| Smith (permanent) + merchant (one-time items) | **Permanent:** mutation tree (attack) / immune unlocks (defense). **One-time:** e.g. an antibiotic dose, a fever burst. |
+| Revive by carrying a friend's head to an altar | Commander respawn; in co-op a teammate can speed it up. |
+| Physical comedy (fart, puke, toilet) | **Body comedy that is also real biology:** sneezing, coughing, vomiting (a real norovirus spread route), Ali's grumpy news ticker. Funny, but suitable for school. |
+| Short control list | Keep ours just as short (section 5). |
+| Co-op rooms shared by link | The co-op bonus mode (section 14.1). |
+
+---
+
+## 7. Region and front-line system
+
+### 7.1 Structure
+- Each route is a chain of **sequential areas**, grouped into three acts.
+- **Areas are 3D spaces in the shape of the real body part**, joined by narrow passages. An area can branch and have side areas worth exploring.
+- Units find their own way using Unity's NavMesh.
+- Region states: **Enemy**, **Contested**, **Captured**.
+
+### 7.2 Capturing a region
+- Each region has a **control bar** (0–100%).
+- Control rises by **infecting body cells** (viruses, malaria) or **settling and multiplying** (bacteria).
+- Control falls as immune units destroy infected cells or the colony.
+- **At 100%**, the region is captured and the passage to the next region opens.
+- **Three kinds of area:** infect cells, settle and divide, or **cross** (lead a set number of units to the far side).
+- Thresholds (e.g. 70% of cells infected) are Builder's choice and get re-tuned for 3D.
+
+### 7.3 Automatic retreat (Decided: automatic)
+- If the player had a foothold in the front region (at least 10%) and it falls to 0%, the region is lost. A captured region is lost below 30%. *(Builder's choice.)*
+- Areas you only cross can't be lost once taken. *(Builder's choice.)*
+- When lost, **the army and the commander automatically retreat** to the previous region, with a short "Retreat!" effect.
+- The body then attacks the previous region too. The player holds it, grows stronger and counterattacks.
+- **Losing the entry region = game over.** So is losing the whole army (no units and no infected cells).
+
+### 7.4 Preventing ping-pong
+- **The body grows stronger every day (wave).** Early days: only innate defense (macrophages, neutrophils). **Killer T and helper T cells from day 5, antibodies from day 6.** *(Accurate: adaptive immunity develops over several days.)*
+- **The player also gains while holding:** factories keep producing, and holding out earns **mutation points**.
+
+---
+
+## 8. Red team: commander and units (attack mode)
+
+### 8.1 First-person commander mechanics (shared by all microbes)
+- **Follow:** units follow the commander as a swarm. The HUD shows them when they're behind you.
+- **Fire:** one unit of the selected form flies to the crosshair. Where it lands, it heads for the nearest valid target: attacks an enemy, infects a cell or settles.
+- **Your army is your ammo.** You can only fire units you have. Losses are permanent; new units must be produced.
+- **Recall (right click):** pulls units in front of you back to you.
+- **Hold / follow order (G):** park the army at a spot (e.g. to guard factories) or bring it with you.
+- **Army limit:** Builder's choice, set after the engine test.
+
+### 8.2 Production
+- **Viruses:** can't reproduce on their own. **They must infect a body cell.** An infected cell swells and releases new virus units at regular intervals (a **factory**). Your ammo runs out unless you keep infecting cells. *(Accurate: viruses only replicate inside a host cell.)*
+- **Bacteria:** multiply on their own by **dividing in two**. A settled colony grows over time, and your ammo refills by itself, doubling. No factory needed, but vulnerable to antibiotics.
+- **Parasites (malaria):** multiply through life-cycle stages (section 10.5).
+
+### 8.3 Unit forms (each microbe has its own set)
+
+**Virus forms (flu, norovirus):**
+| Form | Role | Biological basis |
+|---|---|---|
+| Normal virus | Infects cells, builds factories | Entering and replicating in a host cell |
+| Mutant virus | Antibodies made for the old shape can't recognize it | Antigenic change / mutation |
+
+Latent virus: **dropped** (flu doesn't cause latent infections).
+
+**Bacteria forms (salmonella, staphylococcus):**
+| Form | Role | Biological basis |
+|---|---|---|
+| Flagellated bacterium | Fast scout, long range | Movement by flagellum |
+| Encapsulated bacterium | Tank. Hard for macrophages to swallow | Capsule hinders phagocytosis |
+| Toxin-producing bacterium | Area damage, weakens body cells | Bacterial toxins |
+| Biofilm (R ability) | A fixed bunker. Bacteria inside take much less damage from phagocytes and antibiotics | Biofilm formation |
+
+Staphylococci have **no flagella**, so they have no long-range form.
+
+### 8.4 Mutations
+- Points come from capturing areas and surviving waves. Spent in the calm between waves.
+- Every microbe gets a **mutation tree of about 8–10 choices** (Decided): some need another one first, some rule each other out.
+- Effects must be noticeable, and upgrades also reach units already alive.
+- The flu tree from v3 is kept as the starting point (mutant virus, faster copying, neuraminidase boost, NS1 blocker, PB1-F2, quick release, second drift, deep-lung grip, burst copying). Numbers get re-tuned for 3D.
+
+### 8.5 Commander
+- The "leader" version of the microbe. In first person you see its weapon arm or launcher.
+- Melee attack (Q).
+- **R ability:** salmonella, staph and MRSA build a biofilm. **Viruses have none** (Decided): mutation isn't something a virus does on command.
+- If the commander dies, they return after a few seconds in the nearest captured area.
+
+---
+
+## 9. Blue team: immune system
+
+### 9.1 Innate immunity: from day one
+| Unit / barrier | Behavior | Biological basis |
+|---|---|---|
+| **Macrophage** | Big, slow; **swallows** any pathogen it reaches | Phagocytosis |
+| **Neutrophil** | Fast, short-lived, first to arrive | Neutrophils are first responders |
+| **Dendritic cell** | Grabs a piece of a pathogen and runs to the lymph node (section 12.3) | Antigen presentation starts adaptive immunity |
+| **Mucus + cilia** | A moving floor that pushes you back out | Mucociliary clearance |
+| **Stomach acid** | Pools that destroy units | Stomach acid barrier |
+| **Good gut bacteria** | Already occupy space; hard to settle | Microbiota competition |
+| **Clotting** | Closes passages in the wound | Blood clotting |
+| **Fever** (global) | Slows your units | Fever slows pathogen replication |
+| **Cough / sneeze** (global, airways) | Throws out part of the army. The more the airway is infected, the more often | Reflex clearance |
+| **Interferon** (flu) | A newly infected cell warns its neighbors, which resist infection for a while | Interferon response |
+
+### 9.2 Adaptive immunity: from day 5–6
+| Unit | Behavior | Biological basis |
+|---|---|---|
+| **B cell / antibodies** | **Lock onto** one specific form: hit it very hard, others weakly. **Can't recognize the mutant form.** | Antibodies are specific |
+| **Killer T cell** | Ignores free units and **destroys infected cells**, i.e. your factories | Cytotoxic T cells. Can't do this to infected red blood cells (no MHC I) |
+| **Helper T cell** | Doesn't attack; boosts nearby immune units | Helper T cells coordinate |
+
+### 9.3 AI behavior
+- **Waves:** one wave per day, growing with the day counter.
+- Antibodies lock onto the form you use most, pushing players toward variety.
+
+### 9.4 Vaccine (a starting condition, not a mid-match event)
+- Difficulty option: *"Ali got his flu shot this year."* Antibodies are **ready from day one** and recognize the normal form. The counter is the **mutant form**.
+- ❌ "Block the vaccine on its way" stays **removed** (biologically wrong; could read as anti-vaccine).
+
+### 9.5 Medication events
+- **Antibiotic:** heavy damage to bacteria, good gut bacteria included. **No effect on viruses**; on virus routes the event happens, nothing changes, and the ticker jokes about it.
+- **Not used:** the message "stopping antibiotics early causes resistance." Current medical advice on this is changing, so the game doesn't teach it.
+
+---
+
+## 10. Transmission routes
+
+| # | Route | Microbe | Main mechanic | Map | Prevention lesson |
+|---|---|---|---|---|---|
+| 1 | **Droplet** | Flu virus | Hijack cells and stay ahead of the cough | The airway: nose → throat → lungs | Masks, covering your mouth |
+| 2 | **Dirty hands** | Norovirus | Time your way through hand washing and vomiting | Hand, then the winding gut | Hand washing |
+| 3 | **Food** | Salmonella | Turf war with the good gut bacteria | The gut with villi | Food hygiene, proper cooking |
+| 4 | **Wound** | Staphylococcus | Race the blood clot; sepsis shortcut | Skin layers → vessels → lymph node | Cleaning wounds |
+| 5 | **Mosquito** | Malaria parasite | Switch between life-cycle stages | Blood vessels → liver → red blood cells | Protection from mosquitoes |
+
+**Only flu is built first** (section 19). The others keep their v3 designs as plans.
+
+### 10.1 Droplet: flu (first route)
+| Act | Areas | Details |
+|---|---|---|
+| 1. The nose | Nostril → Nasal cavity → Back of the nose | Nose hairs; three ridges (turbinates); mucus floor sweeping you out |
+| 2. The throat | Throat → Voice box → Windpipe | Lead 14 viruses through the narrow voice box while it coughs; the mucus escalator carries you back up |
+| 3. The lungs | Bronchi → Bronchioles → Air sacs | Left and right branches, the right one wider; more macrophages in the air sacs; boss wave |
+
+- Each area has a symptom line for Ali: sneezing, stuffy nose, sore throat, hoarse voice, dry cough, tight chest, short of breath, in bed.
+
+### 10.2–10.5 Other routes
+Kept from v3 as plans: norovirus (hand washing, survives stomach acid, vomiting event), salmonella (stomach acid, good bacteria, antibiotics), staphylococcus (closing wound, sepsis), malaria (sporozoite → liver stage, hidden from the immune system → merozoites infect red blood cells; killer T cells can't destroy infected red blood cells, phagocytes can remove them).
+
+---
+
+## 11. Secret sepsis route
+
+- **Exactly one** secret fast finish: **sepsis**, on the wound route.
+- Get bacteria into the **blood vessel** under the skin → infection enters the bloodstream → *"Ali was taken to intensive care: sepsis."*
+- No written hints. Visual hints: the vessel pulses faintly; a locked "???" card with a heart in the encyclopedia.
+- Medical tone ("intensive care", "sepsis"), not "died."
+- Records are split: **Normal** / **Secret route**.
+
+---
+
+## 12. Teaching in both modes
+
+### 12.1 Attack mode (you are the pathogen)
+| Learning goal | How the game teaches it |
+|---|---|
+| **1. Microbe types differ** | **Ammo works differently.** Virus: ammo runs out unless you infect cells. Bacterium: ammo refills by doubling. Malaria: you must switch stages. |
+| **2. Routes and prevention** | The route is the level. Ali's prevention habits are hazards: a handwashing timer wipes the hand level; undercooked vs. properly cooked chicken changes your starting army. |
+| **3. First lines of defense** | Barriers are the terrain: mucus treadmill, acid pools, good bacteria already in place, fever slowing you. |
+| **4. Innate vs. adaptive** | Early enemies are **generalists** (macrophages swallow anything). From day 5 come **specialists**: antibodies hunting your most-used form, killer T cells going for your factories. |
+| **5. Antibiotics** | Virus route: pills rain down, nothing happens. Bacteria route: most of the army dies, but units with the resistance mutation survive and take over. **Selection, visible.** |
+| **6. Vaccines and mutation** | Vaccinated Ali: your normal units bounce off waiting antibodies; the mutant form gets through. The spike shape visibly doesn't match the antibody. |
+
+### 12.2 Defense mode (you are the immune system)
+| Learning goal | How the game teaches it |
+|---|---|
+| **1. Microbe types differ** | **Each enemy needs a different answer.** Bacteria are outside cells, so you can shoot them. Viruses **hide inside cells**, so you need killer T cells to remove the infected cells (sacrificing your own). |
+| **2. Routes and prevention** | Before a wave, a scout report says "Incoming via: dirty hands." **Prevention upgrades** (hand washing, mask, mosquito net) make the next wave smaller. *(A smaller dose means a smaller infection.)* |
+| **3. First lines of defense** | Barriers are your **wall weapons**: cough cannon, acid gate, fever switch (costs energy), and good bacteria as a garrison you must not kill. |
+| **4. Innate vs. adaptive** | Innate units are available at once (cheap neutrophils that die fast). Adaptive units must be **unlocked by carrying a sample to the lymph node** (12.3), and they only fit that form. |
+| **5. Antibiotics** | A weapon you choose: devastating on bacteria, **zero** on viruses. It also kills your good bacteria, which opens space for invaders. Every dose leaves the survivors more resistant. |
+| **6. Vaccines and mutation** | **Memory across matches.** Beat a flu strain and the next match starts with memory cells ready. Then the flu returns **mutated**, and memory only half works: why there's a new flu shot every year. |
+
+### 12.3 The carry mechanic (Planned)
+Real biology: **dendritic cells grab a piece of the pathogen and carry it to the lymph node**, which starts the adaptive response.
+- **Defense:** the player grabs a sample (E), runs it to the lymph node while enemies chase them, and unlocks antibodies for that form.
+- **Attack:** a dendritic cell grabs a sample and runs for the lymph node. **Catch it** and you delay the antibodies.
+- It teaches **why adaptive immunity takes days**, through play. *(Goes on `biology_to_check.md`, together with the fact that some real viruses interfere with this step.)*
+
+---
+
+## 13. Teaching tools (no reading tutorial)
+
+| Tool | How it works |
+|---|---|
+| **Game rules** | Where the real teaching happens (sections 8–12) |
+| **First area = hidden tutorial** | Controls are revealed one at a time; first encounters are with a single enemy |
+| **Unit/enemy cards** | 1–2 sentences in a corner when something new appears. Never pauses. Longer ones show during the calm between waves. |
+| **Patient log (news ticker)** | *"Ali's temperature: 38.5°C"*, *"Doctor prescribed antibiotics… but you're a virus."* |
+| **Commander radio lines** | *"Macrophage incoming!"*, *"Antibodies can't see our mutants!"* |
+| **Defeat line** | One-sentence reason: *"Killer T cells destroyed your factories: infected cells are their targets."* |
+| **Post-match doctor's report** | "What really happened in this match?" in 3 lines |
+| **Encyclopedia** | A card for everything met. Optional, collectible. |
+
+All text short, witty, in game language, and **checked by the biology teacher**.
+
+---
+
+## 13.5 Progression, achievements and records
+
+### Unlockable secret diseases
+| Condition | Unlocks | Feature |
+|---|---|---|
+| Win 3 different routes | **Tuberculosis** (bacterium, droplet) | **Hides inside macrophages.** Being swallowed is hiding, not death. |
+| Win 3 different routes *(changed from 5)* | **Rabies** (virus) | Travels **along nerves to the brain**; a completely different map |
+| Win a bacterial match where the antibiotic event happened | **Superbug** (MRSA) | Antibiotics don't work on it |
+
+Cancer: **shelved** (not contagious; the body's own cells; a sensitive topic).
+
+### Records
+- **Fastest time to make Ali sick**, per route. Categories: **Normal** / **Secret route** (sepsis).
+
+### Achievements (approved)
+| Name | How |
+|---|---|
+| Never look back | Win without a single retreat |
+| One of a kind | Win using only one form |
+| Shot through | Make a vaccinated Ali sick with the flu |
+| ??? | Find the secret route |
+| Fast and furious | Win a route in **under 20 minutes** |
+| Every way in | Win all five routes |
+| Antibody hero | Win a defense match |
+| Doctor's orders | Stop the flu without giving antibiotics |
+| Survival of the fittest | Win with the superbug |
+| Caught red-handed *(new, Planned)* | Catch 5 dendritic cells before they reach the lymph node |
+
+---
+
+## 14. Defense mode (approved)
+
+- **Unlock:** after the first win. Optional.
+- **Player:** first-person commander of the immune system. Same controls; the "units" are immune cells and the "weapons" are body defenses.
+- **Structure:** *Hold the Wall*-style. Pathogens arrive in waves through the route's entry; between waves you spend energy on upgrades and units.
+- **Army:** macrophages and neutrophils first; killer T and B cells after the lymph-node carry and a few days. Reinforcements arrive from the blood.
+- **Stake:** Ali's healthy cells, shown as a glowing pile that shrinks.
+- **Win:** no pathogen left. **Lose:** the pathogen takes the last region (or the healthy-cell pile runs out).
+- **Teaching decisions (kept from v3):** antibiotic (R) is strong on bacteria, zero on viruses, kills good bacteria, builds resistance with every extra dose; fever (F) slows pathogens but drains energy; vaccine is a pre-match option.
+- **First defense map:** flu, in the same 3D airway as the attack route.
+
+### 14.1 Co-op bonus mode (Planned)
+- **For fun only, not part of the experiment.** The study uses solo play.
+- Several players in one room, joined by a shared link, attack or defend together. More players → bigger waves.
+- Co-op matches are logged with a `coop` flag and **left out of the analysis**.
+- Network method: **Open**. Browsers can't host a game, so it needs a relay or server (e.g. Unity Relay). Built after the solo game works.
+
+---
+
+## 15. Team, ownership and code contracts
+
+**Decided by Kaan:** Claude Code builds both halves and stops only for real decisions.
+
+**Unity working rules:**
+- Claude Code writes **C# scripts, ScriptableObjects and editor scripts** (which can also create prefabs and set up scenes). The team arranges scenes in the editor.
+- **Never edit the same scene at the same time.** Split levels into prefabs and additive scenes so people can work in parallel.
+
+### Shared contracts
+1. **Damage:** every attack goes through one shared damage function with a **damage type** (`physical`, `phagocytosis`, `antibody:<form>`, `killer_t`, `antibiotic`, `acid`, `fever`…). Each unit decides what it's immune to (viruses ignore `antibiotic`).
+2. **Unit tags:** every unit has `team` (red/blue), `microbeType` (virus/bacteria/parasite/immune) and `form`.
+3. **Region API:** the region system publishes control percentage, state and events (`RegionCaptured`, `RegionLost`, `RetreatStarted`).
+4. **Event bus:** global events (fever, cough, antibiotic, day change, wave start/end) go through one event system. Ticker, AI and data logging listen to the same events.
+5. **Settings in data:** numbers live in **ScriptableObjects**, not in code.
+
+---
+
+## 16. Data logging (required for TÜBİTAK)
+
+- At the start, the player enters a **participant code** (e.g. `G-07`). Names are never asked.
+- **Log per match:**
+  - participant code, match number, date/time, **solo or co-op**
+  - mode (attack/defense), route, difficulty (vaccinated or not)
+  - result (win/loss/sepsis), duration, waves survived
+  - regions captured/lost, retreats
+  - forms used and how many of each were fired
+  - whether the mutant form was used against a vaccinated patient
+  - **defense:** antibiotics used, **how many against viruses** (key misconception indicator), resistant bacteria appearing, prevention upgrades bought, lymph-node carries
+  - **attack:** dendritic cells caught
+  - encyclopedia cards opened, sepsis route found
+- **Export:** a **"Download results"** button downloads JSON/CSV (in the web build through a small JavaScript plugin).
+- **Privacy:** the code-to-name list is kept only in a private team file.
+
+---
+
+## 17. Learning goals (the pre/post test is written from these)
+
+1. **Microbe types differ:** viruses only replicate in a host cell, bacteria divide on their own, parasites have a life cycle.
+2. **Transmission routes and prevention:** droplet, contact/hands, food, wound, vector (mosquito), and how to protect against each.
+3. **The body's first lines of defense:** skin, mucus/cilia, stomach acid, good bacteria, fever.
+4. **Innate vs. adaptive immunity:** macrophages/neutrophils are fast and general; antibodies/T cells are slower but specific.
+5. **Antibiotics only work on bacteria.** Unnecessary use creates resistance.
+6. **Vaccines and mutation:** vaccines create memory, and microbes can escape it through mutation.
+
+Pre/post test: 2 questions per goal, in English, written with the biology teacher.
+
+---
+
+## 18. Experiment (summary)
+
+- **Participants:** 9th graders who haven't studied the topic in depth.
+- **Permissions:** MEB research permit and parent consent forms, with the advisor teacher.
+- **Groups:** random split into a **game group** (`G-`) and a **lesson group** (`L-`, textbook or video for the same time).
+- **Flow:** pre-test → intervention → post-test. Optional: delayed test 1 week later, short enjoyment survey.
+- **Analysis:** score gains between groups, plus in-game data.
+- **Time:** not tied to one class period. How long the game group plays (and whether they play attack, defense or both) is **Open**.
+- **Solo play only** for the game group.
+
+---
+
+## 19. Development order
+
+**One great route first.** Flu is built, playtested with real people and polished before any other route starts.
+
+0. **Engine test (first week):** a small Unity Web build: first-person movement in a tube-shaped airway, firing units, 50 units on a NavMesh. Open it in Safari and Chrome on an M4 MacBook Air. Check smoothness, loading time and download size.
+1. **Core systems:** first-person commander, fire / recall / hold orders, damage, regions, waves, event bus, data logging.
+2. **Flu attack route:** 3D airway map, three acts, mutation tree, cards and news lines, boss.
+3. **Playtest flu with real people:** time real runs, see where players get stuck or bored, fix it. Repeat until it's good.
+4. **Flu defense mode** in the same airway.
+5. **Polish:** sound, effects, game feel.
+6. **Then the other routes, one at a time:** norovirus → salmonella → staphylococcus → malaria → tuberculosis, rabies, MRSA. Each finished and playtested before the next.
+7. **Co-op bonus mode.**
+8. **Biology teacher's review** of all text and `docs/biology_to_check.md`.
+
+The **old 2D Godot version** (https://therealegolas.github.io/BioDefenders/) stays online as the first prototype and can be shown as part of the project's history.
+
+---
+
+## 20. Left to the builder (Claude Code)
+- All numbers (health, damage, speeds, thresholds, day length, production rates, army cap).
+- Code architecture and scene structure (following section 15).
+- Unit AI details and pathfinding setup.
+- Data export method.
+- Map details (following section 10).
+
+## 21. Open questions (the team will answer)
+1. **Exact Unity 6 version** both of you will install.
+2. **Experiment time:** how long the game group plays, and which modes.
+3. **Unlock conditions:** rabies now needs 3 wins, the same as tuberculosis. Move tuberculosis to 2 wins? And since only flu exists at first, unlocks wait until more routes are built.
+4. **Co-op network method** (relay/server).
+5. **Biology check** of `docs/biology_to_check.md`, and the teacher's review of all text.
+6. **Thematic area and permits**, with the advisor teacher.
+7. **Working title.**
+
+## 22. Biology accuracy checklist
+Ask for every new mechanic:
+- [ ] Does this rule match real biology?
+- [ ] Could the player learn something wrong from it?
+- [ ] Has the text been checked by the biology teacher?
+- [ ] Is a sensitive topic (death, serious illness) handled with an appropriate tone?
+
+**New facts in v4 to add to `docs/biology_to_check.md`:**
+- Dendritic cells carry pathogen pieces to the lymph node, which starts adaptive immunity.
+- Some viruses interfere with antigen presentation.
+- Antibiotics kill good gut bacteria, which can make room for harmful ones.
+- A smaller infectious dose (thanks to prevention) usually means a smaller infection.
+- Memory cells make the second response faster; antigenic drift lets a changed flu partly escape them.
+- Resistance spreads because antibiotics kill the sensitive bacteria and the resistant ones survive (selection).
+
+---
+
+## 23. Where the game stands (18 December 2026)
+
+| Part | State |
+|---|---|
+| v3 2D prototype (Godot) | Built and online. Not continued. |
+| v4 3D game (Unity) | **Not started.** Starts with the engine test (section 19, step 0). |
+| Design | This document |
+| Biology check and teacher review | Not done |
+
+**Dropped ideas:** the survivor-like game (v1), blocking the vaccine, the latent flu virus, an ability for viruses, cancer (shelved), the 2D top-down Pikmin-style camera (replaced by first person), the 4 January deadline and the one-class-period limit.
+
+**Other files:** `docs/decisions.md` (builder's choices in detail), `docs/biology_to_check.md` (facts to check), `docs/contracts.md` (how the code parts fit together).
