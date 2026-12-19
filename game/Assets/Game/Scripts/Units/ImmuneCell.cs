@@ -16,6 +16,9 @@ namespace PathogenCommander
         public UnitDefinition FixedAntibodyForm;
         /// <summary>True for cells that belong to the current wave (the wave ends when they are gone).</summary>
         public bool PartOfWave;
+        /// <summary>Resident cells (e.g. alveolar macrophages) stay in their home region.</summary>
+        public Region Home;
+        Vector3 homePoint;
 
         IDamageable target;
         float busyUntil, nextThink, dieAt;
@@ -25,6 +28,7 @@ namespace PathogenCommander
             base.Init(definition, healthMultiplier);
             dieAt = definition.lifetime > 0f ? Time.time + definition.lifetime * Random.Range(0.85f, 1.15f) : float.MaxValue;
             nextThink = Time.time + Random.value * 0.3f;
+            homePoint = transform.position;
         }
 
         public UnitDefinition AntibodyForm => FixedAntibodyForm != null ? FixedAntibodyForm
@@ -60,6 +64,14 @@ namespace PathogenCommander
         }
 
         IDamageable FindTarget()
+        {
+            var t = FindTargetAnywhere();
+            // Residents only chase what is inside their home region.
+            if (t != null && Home != null && !Home.Contains(t.Position)) return null;
+            return t;
+        }
+
+        IDamageable FindTargetAnywhere()
         {
             var pos = transform.position;
             float r = Definition.aggroRadius;
@@ -110,6 +122,11 @@ namespace PathogenCommander
             else
             {
                 Damage.Deal(t, new DamageInfo(Definition.damageType, Definition.damage, this));
+                // PB1-F2 mutation: the flu protein harms the immune cell that takes the virus in.
+                var session = GameSession.Instance;
+                if (Definition.behavior == ImmuneBehavior.Phagocyte && t is PathogenUnit && session != null
+                    && session.Mods.damageToPhagocytes > 0f)
+                    Damage.Deal(this, new DamageInfo(DamageType.Physical, session.Mods.damageToPhagocytes, t as Object));
             }
 
             busyUntil = Time.time + (Definition.behavior == ImmuneBehavior.Phagocyte ? Definition.digestTime : Definition.attackCooldown);
@@ -118,8 +135,15 @@ namespace PathogenCommander
 
         void Roam()
         {
-            // Head for the nearest trouble anywhere: infected cells for killer T cells, pathogens for the rest.
             var pos = transform.position;
+            if (Home != null)
+            {
+                // Residents patrol around where they live.
+                if (!AgentReady || agent.remainingDistance < 1f)
+                    MoveTo(homePoint + new Vector3(Random.Range(-5f, 5f), 0f, Random.Range(-5f, 5f)));
+                return;
+            }
+            // Head for the nearest trouble anywhere: infected cells for killer T cells, pathogens for the rest.
             if (Definition.behavior == ImmuneBehavior.KillerT)
             {
                 var cell = HostCell.NearestInfected(pos, 500f);

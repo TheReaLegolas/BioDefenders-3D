@@ -16,8 +16,8 @@ namespace PathogenCommander.EditorTools
     public static class CoreTestSetup
     {
         const string Root = "Assets/Game";
-        const string DataDir = Root + "/Data";
-        const string UnitDir = DataDir + "/Units";
+        internal const string DataDir = Root + "/Data";
+        internal const string UnitDir = DataDir + "/Units";
         const string MatDir = Root + "/Materials";
         const string ScenePath = Root + "/Scenes/CoreTest.unity";
 
@@ -47,9 +47,9 @@ namespace PathogenCommander.EditorTools
 
         // ---------- Materials ----------
 
-        class Mats { public Material unit, cell, infected, dead, floor, wall, ridge, mucus, gate; }
+        internal class Mats { public Material unit, cell, infected, dead, floor, wall, ridge, mucus, gate; }
 
-        static Mats CreateMaterials()
+        internal static Mats CreateMaterials()
         {
             Directory.CreateDirectory(MatDir);
             return new Mats
@@ -66,7 +66,7 @@ namespace PathogenCommander.EditorTools
             };
         }
 
-        static Material Mat(string name, Color color, bool instancing = false)
+        internal static Material Mat(string name, Color color, bool instancing = false)
         {
             string path = $"{MatDir}/{name}.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -81,7 +81,7 @@ namespace PathogenCommander.EditorTools
 
         // ---------- Data assets ----------
 
-        static T Asset<T>(string path, System.Action<T> init) where T : ScriptableObject
+        internal static T Asset<T>(string path, System.Action<T> init) where T : ScriptableObject
         {
             var a = AssetDatabase.LoadAssetAtPath<T>(path);
             if (a != null) return a;   // keep the team's tuning
@@ -92,14 +92,14 @@ namespace PathogenCommander.EditorTools
             return a;
         }
 
-        static List<DamageMultiplier> Multipliers(params (DamageType, float)[] list)
+        internal static List<DamageMultiplier> Multipliers(params (DamageType, float)[] list)
         {
             var l = new List<DamageMultiplier>();
             foreach (var (t, m) in list) l.Add(new DamageMultiplier { type = t, multiplier = m });
             return l;
         }
 
-        static GameConfig CreateData(Mats mats)
+        internal static GameConfig CreateData(Mats mats)
         {
             // Viruses: antibiotics do nothing to them (section 9.5).
             var flu = Asset<UnitDefinition>($"{UnitDir}/Flu virus.asset", u =>
@@ -374,7 +374,7 @@ namespace PathogenCommander.EditorTools
             }
         }
 
-        static void AddToBuild(string path)
+        internal static void AddToBuild(string path)
         {
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             scenes.RemoveAll(s => s.path == path);

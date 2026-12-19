@@ -27,5 +27,11 @@ namespace PathogenCommander
         public Material cellMaterial;
         public Material infectedCellMaterial;
         public Material deadCellMaterial;
+        [Tooltip("A healthy cell warned by interferon (can't be infected for a while).")]
+        public Material warnedCellMaterial;
+
+        [Header("Acts (section 6.1)")]
+        public string[] actNames = { "Getting in", "Spreading", "The body fights back" };
+        public string[] actPlaces = { "The nose", "The throat", "The lungs" };
     }
 }

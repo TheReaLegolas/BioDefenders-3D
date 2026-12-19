@@ -11,7 +11,7 @@ The code contracts from design doc section 15, as built. Code is in `game/Assets
 | `Combat/` | `Damage.Deal`, the one shared damage function, plus `DamageInfo` and `IDamageable` |
 | `Units/` | `Unit` (base), `PathogenUnit` (your army), `ImmuneCell` (immune system), `HostCell` (body cells and factories), `Army` (orders and counts), `UnitVisuals` |
 | `Commander/` | `Commander` (movement, health, respawn), `CommanderOrders` (fire, recall, hold, forms, melee), `CommanderLauncher` (the arm you see) |
-| `World/` | `Region` (areas and control), `RuntimeNavMesh`, `MucusZone` |
+| `World/` | `Region` (areas and control), `RuntimeNavMesh`, `MucusZone`, `NoseHair` (catches fired viruses) |
 | `Waves/` | `WaveDirector` (days, waves, calm, cough) |
 | `Logging/` | `MatchRecord`, `MatchLogger`, `FileDownload` (+ `Plugins/WebGL/FileDownload.jslib`) |
 | `UI/` | `GameUI`: start screen, HUD, Tab panel, pause, end screen (placeholder IMGUI) |
@@ -27,6 +27,7 @@ Every hit goes through `Damage.Deal(target, new DamageInfo(type, amount, source,
 
 ## Contract 3: regions
 `Region.All`, `Region.At(position)`, `region.Control` (0-1), `region.State` (Enemy/Contested/Captured), `region.IsOpen`, `region.IsFront`.
+Each region also has `act` (1-3, shows the act banner when it changes), `lowerAirway` (Deep-lung grip counts there) and optional resident immune cells (`residentImmune`, `residentCount`) that stay home and patrol.
 Events: `RegionCaptured`, `RegionLost`, `RetreatStarted`, `FrontAdvanced`. `GameSession` moves the front line and runs the retreat.
 
 ## Contract 4: events
@@ -36,7 +37,14 @@ All event types are in `Core/GameEvents.cs`. The HUD, ticker, radio and `MatchLo
 ## Contract 5: numbers in data
 Every number is a field on a ScriptableObject in `game/Assets/Game/Data`. The menu **Pathogen Commander → Core → Create core test scene** creates missing assets and never overwrites existing ones, so tuning is safe.
 
+## Contract 6: mutations
+A `MutationDefinition` only holds numbers (unlocks a form, factory speed, faster first release, extra releases, extra releases deep in the lungs, mucus resistance, interferon block, damage to phagocytes) plus `requires` and `excludes`. `GameSession.Buy` adds it to `GameSession.Mods` (`MutationModifiers`), and the code that cares reads `Mods`: `HostCell` (factory, interferon), `MucusZone`, `ImmuneCell` (PB1-F2). A new effect = a new field + one line where it applies.
+
+## Contract 7: interferon
+When a cell gets infected it warns healthy cells within `MatchRules.interferonRadius` for `interferonDuration` (both × `Mods.InterferonFactor`). Warned cells use the Warned material and `IsInfectable` is false until `ProtectedUntil`.
+
 ## Adding things
 - **A new immune cell:** Assets → Create → Pathogen Commander → Unit, pick a behaviour, add it to Wave settings → Entries.
 - **A new mutation:** Assets → Create → Pathogen Commander → Mutation, add it to the Game config's Mutations list.
 - **A new region:** an empty object with a BoxCollider and a `Region`; set its order, rally point, gate and spawn points. Put body cells (spheres with `HostCell`) inside its box, but not under the Level object.
+- **The flu map:** menu **Pathogen Commander → Flu → Create flu route scene** rebuilds `Scenes/Flu.unity` (build index 0) and the flu data (`Game config (flu)`, `Data/Mutations`). It is a grey-box: reshape it in the editor, but note that running the menu again replaces the scene.

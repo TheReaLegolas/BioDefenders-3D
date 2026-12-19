@@ -45,6 +45,9 @@ namespace PathogenCommander
         {
             if (All.Count == 0 || agent == null || !agent.enabled || !agent.isOnNavMesh) return;
             var v = PushAt(agent.transform.position);
+            // Neuraminidase helps the virus cut through mucus (mutation).
+            var session = GameSession.Instance;
+            if (session != null) v *= session.Mods.MucusFactor;
             if (v != Vector3.zero) agent.Move(v * Time.deltaTime);
         }
 

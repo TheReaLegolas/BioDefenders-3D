@@ -38,6 +38,9 @@ namespace PathogenCommander
         /// <summary>The form antibodies currently hunt: the one you fired most recently (section 9.3).</summary>
         public UnitDefinition AntibodyTarget { get; private set; }
 
+        /// <summary>The added-up effects of every mutation bought this match.</summary>
+        public MutationModifiers Mods { get; } = new MutationModifiers();
+
         readonly HashSet<UnitDefinition> unlockedForms = new HashSet<UnitDefinition>();
         readonly HashSet<MutationDefinition> bought = new HashSet<MutationDefinition>();
         readonly Queue<UnitDefinition> recentShots = new Queue<UnitDefinition>();
@@ -95,6 +98,18 @@ namespace PathogenCommander
             if (def != null)
                 for (int i = 0; i < config.rules.startingUnits; i++)
                     Army.Spawn(def, c.transform.position + Army.SlotOffset(i, 2f) - c.FlatForward * 2f);
+
+            // Immune cells that live in a region from the start (e.g. alveolar macrophages in the air sacs).
+            foreach (var r in Regions)
+            {
+                if (r.residentImmune == null) continue;
+                for (int i = 0; i < r.residentCount; i++)
+                {
+                    var p = r.immuneSpawnPoints.Count > 0 ? r.immuneSpawnPoints[i % r.immuneSpawnPoints.Count].position : r.transform.position;
+                    var cell = Waves.SpawnImmune(r.residentImmune, p + Random.insideUnitSphere * 3f);
+                    if (cell != null) cell.Home = r;
+                }
+            }
 
             EventBus.Publish(new MatchStarted { participantCode = participantCode, vaccinated = vaccinated });
             Waves.Begin();
@@ -198,6 +213,8 @@ namespace PathogenCommander
             if (bought.Contains(m)) return "Already yours.";
             if (Phase != MatchPhase.Calm) return "Mutations can only change in the calm between waves.";
             if (m.requires != null && !bought.Contains(m.requires)) return $"Needs {m.requires.displayName} first.";
+            if (m.excludes != null && bought.Contains(m.excludes)) return $"Can't have it together with {m.excludes.displayName}.";
+            foreach (var other in bought) if (other.excludes == m) return $"Can't have it together with {other.displayName}.";
             if (MutationPoints < m.cost) return $"Needs {m.cost} points (you have {MutationPoints}).";
             return null;
         }
@@ -207,6 +224,7 @@ namespace PathogenCommander
             if (WhyCantBuy(m) != null) return false;
             MutationPoints -= m.cost;
             bought.Add(m);
+            Mods.Add(m);
             if (m.unlocksForm != null) unlockedForms.Add(m.unlocksForm);
             EventBus.Publish(new MutationBought { mutation = m });
             EventBus.Publish(new MutationPointsChanged { points = MutationPoints });

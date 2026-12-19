@@ -27,6 +27,12 @@ namespace PathogenCommander
         [Tooltip("Seconds a cell destroyed by a killer T cell takes to grow back as a healthy cell (0 = never).")]
         public float cellRegrowTime = 40f;
 
+        [Header("Interferon (section 9.1)")]
+        [Tooltip("A newly infected cell warns healthy cells within this distance.")]
+        public float interferonRadius = 6f;
+        [Tooltip("Warned cells can't be infected for this many seconds.")]
+        public float interferonDuration = 15f;
+
         [Header("Mutation points (section 8.4)")]
         public int pointsPerRegionCaptured = 2;
         public int pointsPerWaveSurvived = 1;

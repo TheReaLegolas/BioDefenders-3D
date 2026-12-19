@@ -5,7 +5,9 @@ namespace PathogenCommander
     /// <summary>
     /// One choice in a microbe's mutation tree (design doc section 8.4).
     /// Bought with mutation points during the calm between waves.
-    /// Core systems only support "unlock a form"; more effects come with the flu route.
+    /// Effects add up across everything you own (see <see cref="MutationModifiers"/>), and apply to
+    /// units and cells that already exist, so a choice is always noticeable (section 3.8).
+    /// Every effect here must match real biology: list new ones in docs/biology_to_check.md.
     /// </summary>
     [CreateAssetMenu(menuName = "Pathogen Commander/Mutation", fileName = "New mutation")]
     public class MutationDefinition : ScriptableObject
@@ -16,9 +18,48 @@ namespace PathogenCommander
         public int cost = 1;
         [Tooltip("Must be bought first (optional).")]
         public MutationDefinition requires;
+        [Tooltip("Can't be owned together with this one (optional).")]
+        public MutationDefinition excludes;
 
         [Header("Effects")]
         [Tooltip("Unlocks this form for firing (e.g. the mutant virus).")]
         public UnitDefinition unlocksForm;
+        [Tooltip("Infected cells release viruses this much faster (0.25 = 25% faster).")]
+        public float factorySpeedBonus;
+        [Tooltip("The first virus leaves an infected cell this much sooner (0.5 = half the wait).")]
+        public float firstReleaseBonus;
+        [Tooltip("Extra viruses every infected cell releases before it bursts.")]
+        public int extraReleases;
+        [Tooltip("Extra viruses released by infected cells in deep-lung regions only.")]
+        public int extraReleasesDeepLung;
+        [Tooltip("Mucus pushes your units this much less (0.5 = half).")]
+        public float mucusResistance;
+        [Tooltip("Interferon warnings from infected cells are this much weaker (0.5 = half the radius and time).")]
+        public float interferonBlock;
+        [Tooltip("A macrophage that swallows one of your viruses takes this much damage.")]
+        public float damageToPhagocytes;
+    }
+
+    /// <summary>The sum of all owned mutations. Read through GameSession.Instance.Mods.</summary>
+    public class MutationModifiers
+    {
+        public float factorySpeedBonus, firstReleaseBonus, mucusResistance, interferonBlock, damageToPhagocytes;
+        public int extraReleases, extraReleasesDeepLung;
+
+        public void Add(MutationDefinition m)
+        {
+            factorySpeedBonus += m.factorySpeedBonus;
+            firstReleaseBonus += m.firstReleaseBonus;
+            extraReleases += m.extraReleases;
+            extraReleasesDeepLung += m.extraReleasesDeepLung;
+            mucusResistance += m.mucusResistance;
+            interferonBlock += m.interferonBlock;
+            damageToPhagocytes += m.damageToPhagocytes;
+        }
+
+        public float FactorySpeed => 1f + Mathf.Max(0f, factorySpeedBonus);
+        public float FirstReleaseFactor => Mathf.Clamp(1f - firstReleaseBonus, 0.1f, 1f);
+        public float MucusFactor => Mathf.Clamp01(1f - mucusResistance);
+        public float InterferonFactor => Mathf.Clamp01(1f - interferonBlock);
     }
 }

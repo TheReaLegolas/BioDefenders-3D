@@ -34,3 +34,20 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 22 | A smaller infectious dose (thanks to prevention) usually means a smaller infection. | |
 | 23 | Memory cells make the second response faster; antigenic drift lets a changed flu partly escape them. | |
 | 24 | Resistance spreads because antibiotics kill the sensitive bacteria and the resistant ones survive (selection). | |
+
+## Added in step 2.1 (flu route)
+
+| # | Fact | Where the game uses it | Check |
+|---|---|---|---|
+| 25 | Nose hairs trap particles breathed in. | Nostril: viruses fired through the hairs get caught. | |
+| 26 | The airway goes downward: nose → throat → voice box → windpipe → bronchi → bronchioles → air sacs. | Map order and its three levels going down. | |
+| 27 | Cilia move mucus up the windpipe and out (the "mucus escalator"). | Windpipe mucus pushes viruses back toward the nose. | |
+| 28 | An infected cell releases interferon, which warns neighbouring cells so they resist infection for a while. | Cells near an infected cell turn bluish and can't be infected for a while. | |
+| 29 | Flu's neuraminidase helps the virus get through mucus and frees new viruses from the cell surface. | Neuraminidase boost and Quick release mutations. | |
+| 30 | Flu's NS1 protein blocks the cell's interferon response. | NS1 blocker mutation. | |
+| 31 | Some flu strains make PB1-F2, a protein that harms immune cells. | PB1-F2 mutation: macrophages that eat a virus get hurt. | |
+| 32 | Some flu strains bind receptors found mostly deep in the lungs, which makes the disease more severe. | Deep-lung grip mutation. | |
+| 33 | Antigenic drift keeps adding up, so a second drift makes a third shape that antibodies don't know. | Second drift mutation (third virus form). | |
+| 34 | Alveolar macrophages live in the air sacs and clear what gets there. | Big resident macrophages in the air sacs. | |
+| 35 | The right main bronchus is wider (and steeper) than the left. | Right branch is wider on the map. | |
+| 36 | Symptom order used: sneezing, runny/stuffy nose, blocked nose, sore throat, hoarse voice, dry cough, tight chest, short of breath, high fever in bed. | News lines when each area is captured. | |

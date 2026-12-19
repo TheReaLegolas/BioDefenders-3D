@@ -79,7 +79,22 @@ namespace PathogenCommander
         void OnRadio(RadioMessage e) { radioText = e.text; radioUntil = Time.unscaledTime + 4f; }
         void OnTicker(TickerMessage e) => tickerQueue.Enqueue(e.text);
         void OnRetreat(RetreatStarted e) => Banner("RETREAT!", $"Fall back to the {e.to.displayName.ToLower()}");
-        void OnFront(FrontAdvanced e) => Banner(e.newFront.displayName, e.newFront.GoalLine);
+        int lastAct = 1;
+
+        void OnFront(FrontAdvanced e)
+        {
+            var cfg = session.Config;
+            int act = e.newFront.act;
+            if (act != lastAct && act >= 1 && act <= cfg.actNames.Length)
+            {
+                // A new act (section 6.1): banner with its name and where we are.
+                lastAct = act;
+                string place = act <= cfg.actPlaces.Length ? cfg.actPlaces[act - 1] : "";
+                Banner($"Act {act}: {cfg.actNames[act - 1]}", $"{place} · {e.newFront.GoalLine}");
+                return;
+            }
+            Banner(e.newFront.displayName, e.newFront.GoalLine);
+        }
         void OnWave(WaveStarted e) => Banner($"Day {e.day}", $"The body attacks: {e.enemyCount} immune cells");
         void OnCalm(CalmStarted e) { if (e.day > 1) Radio.Say("The wave is over. Tab: mutations."); }
         void OnCommanderDied(CommanderDied e) => Radio.Say("Commander down! Regrouping...");
@@ -176,6 +191,9 @@ namespace PathogenCommander
             screen = Screen.Playing;
             SetPlayMode(true);
             session.StartMatch(c, vaccinated);
+            var cfg = session.Config;
+            if (cfg.actNames.Length > 0 && session.Front != null)
+                Banner($"Act 1: {cfg.actNames[0]}", $"{(cfg.actPlaces.Length > 0 ? cfg.actPlaces[0] : "")} · {session.Front.GoalLine}");
         }
 
         // ---------- Drawing ----------

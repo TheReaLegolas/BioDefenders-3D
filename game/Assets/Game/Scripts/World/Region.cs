@@ -24,6 +24,14 @@ namespace PathogenCommander
         [Tooltip("Order along the route: 0 = entry region.")]
         public int order;
         public RegionKind kind = RegionKind.InfectCells;
+        [Tooltip("Act of the run this region belongs to: 1, 2 or 3 (section 6.1).")]
+        public int act = 1;
+        [Tooltip("Bronchi, bronchioles and air sacs: the lower airway (for the deep-lung mutation).")]
+        public bool lowerAirway;
+
+        [Header("Immune cells that live here from the start (e.g. alveolar macrophages)")]
+        public UnitDefinition residentImmune;
+        public int residentCount;
         [Tooltip("Ali's symptom when this region is captured (news ticker), e.g. \"Ali is sneezing.\"")]
         public string symptomLine = "";
         [Tooltip("Shown as the goal, e.g. \"Infect cells in the nasal cavity\".")]

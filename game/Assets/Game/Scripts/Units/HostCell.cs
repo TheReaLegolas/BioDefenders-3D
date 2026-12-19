@@ -28,6 +28,10 @@ namespace PathogenCommander
         public Region Region { get; set; }
 
         public bool IsHealthy => State == CellState.Healthy;
+        /// <summary>Healthy and not warned by interferon: a virus can infect it now.</summary>
+        public bool IsInfectable => State == CellState.Healthy && Time.time >= ProtectedUntil;
+        /// <summary>Interferon from an infected neighbour protects this cell until this time (section 9.1).</summary>
+        public float ProtectedUntil { get; private set; }
         public bool IsInfected => State == CellState.Infected;
         /// <summary>Counts toward region control: infected, or burst by the virus (not yet regrown).</summary>
         public bool CountsAsTaken => State == CellState.Infected || State == CellState.Burst;
@@ -40,7 +44,7 @@ namespace PathogenCommander
         Renderer rend;
         Vector3 baseScale;
         float health;
-        Coroutine routine;
+        Coroutine routine, warnRoutine;
 
         void Awake()
         {
@@ -64,13 +68,49 @@ namespace PathogenCommander
             return true;
         }
 
-        public void Infect(UnitDefinition virus)
+        public bool Infect(UnitDefinition virus)
         {
-            if (State != CellState.Healthy) return;
+            if (!IsInfectable) return false;
             InfectedBy = virus;
             health = infectedHealth;
             SetState(CellState.Infected);
             EventBus.Publish(new CellInfected { cell = this, by = virus });
+            SendInterferon();
+            return true;
+        }
+
+        /// <summary>
+        /// Interferon (section 9.1): a newly infected cell warns its neighbours, which resist infection for a while.
+        /// The NS1 blocker mutation weakens the warning.
+        /// </summary>
+        void SendInterferon()
+        {
+            var session = GameSession.Instance;
+            if (session == null) return;
+            var rules = session.Config.rules;
+            float factor = session.Mods.InterferonFactor;
+            float radius = rules.interferonRadius * factor, duration = rules.interferonDuration * factor;
+            if (radius <= 0.1f || duration <= 0.1f) return;
+            float r2 = radius * radius;
+            foreach (var c in All)
+                if (c != this && c.State == CellState.Healthy && (c.transform.position - transform.position).sqrMagnitude <= r2)
+                    c.Warn(duration);
+        }
+
+        void Warn(float duration)
+        {
+            ProtectedUntil = Mathf.Max(ProtectedUntil, Time.time + duration);
+            if (warnRoutine != null) StopCoroutine(warnRoutine);
+            warnRoutine = StartCoroutine(WarnLook());
+        }
+
+        IEnumerator WarnLook()
+        {
+            var cfg = GameSession.Instance.Config;
+            SetMaterial(cfg.warnedCellMaterial != null ? cfg.warnedCellMaterial : cfg.cellMaterial);
+            while (Time.time < ProtectedUntil && State == CellState.Healthy) yield return null;
+            if (State == CellState.Healthy) SetMaterial(cfg.cellMaterial);
+            warnRoutine = null;
         }
 
         void SetState(CellState s)
@@ -110,9 +150,13 @@ namespace PathogenCommander
 
         IEnumerator Factory()
         {
-            var rules = GameSession.Instance.Config.rules;
-            yield return new WaitForSeconds(rules.factoryFirstRelease);
-            for (int i = 0; i < rules.factoryReleaseCount; i++)
+            var session = GameSession.Instance;
+            var rules = session.Config.rules;
+            var mods = session.Mods;
+            yield return new WaitForSeconds(rules.factoryFirstRelease * mods.FirstReleaseFactor);
+            // Mutations count at release time, so they also speed up factories that already exist.
+            for (int i = 0; i < rules.factoryReleaseCount + mods.extraReleases
+                     + (Region != null && Region.lowerAirway ? mods.extraReleasesDeepLung : 0); i++)
             {
                 // Swell as new viruses are assembled inside.
                 transform.localScale = baseScale * (1f + 0.08f * (i + 1));
@@ -128,7 +172,7 @@ namespace PathogenCommander
                         EventBus.Publish(new CellReleasedUnit { cell = this, unit = unit });
                     }
                 }
-                yield return new WaitForSeconds(rules.factoryReleaseInterval / FactorySpeed);
+                yield return new WaitForSeconds(rules.factoryReleaseInterval / (FactorySpeed * mods.FactorySpeed));
             }
             // The used-up cell bursts and dies.
             SetState(CellState.Burst);
@@ -153,7 +197,7 @@ namespace PathogenCommander
             float bestSq = radius * radius;
             foreach (var c in All)
             {
-                if (healthy ? !c.IsHealthy : !c.IsInfected) continue;
+                if (healthy ? !c.IsInfectable : !c.IsInfected) continue;
                 // Only cells in regions that are open to the player count (no infecting through walls).
                 if (healthy && c.Region != null && !c.Region.IsOpen) continue;
                 float d = (c.transform.position - from).sqrMagnitude;

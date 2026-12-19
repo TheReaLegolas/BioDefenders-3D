@@ -135,7 +135,8 @@ namespace PathogenCommander
             go.AddComponent<NavMeshAgent>();
             var cell = go.AddComponent<ImmuneCell>();
             // The body grows stronger every day (section 7.4).
-            cell.Init(def, 1f + settings.healthGrowthPerDay * (Day - 1));
+            var s = settings != null ? settings : session.Config.waves;
+            cell.Init(def, 1f + s.healthGrowthPerDay * Mathf.Max(0, Day - 1));
             return cell;
         }
 

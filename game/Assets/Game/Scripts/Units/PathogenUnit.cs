@@ -102,6 +102,11 @@ namespace PathogenCommander
             var p = Vector3.Lerp(flightFrom, flightTo, t);
             p.y += Mathf.Sin(t * Mathf.PI) * flightArc;
             transform.position = p;
+            if (NoseHair.All.Count > 0 && NoseHair.Catches(p))
+            {
+                Effects.Pop(p, Definition.color, Definition.size);
+                Remove();
+            }
         }
 
         void Land()
@@ -120,7 +125,7 @@ namespace PathogenCommander
         {
             if (Definition.infectsCells)
             {
-                if (targetCell == null || !targetCell.IsHealthy)
+                if (targetCell == null || !targetCell.IsInfectable)
                     targetCell = HostCell.NearestHealthy(transform.position, Definition.seekRadius);
 
                 if (targetCell != null)
@@ -130,8 +135,8 @@ namespace PathogenCommander
                     {
                         // Viruses only multiply inside a host cell (section 8.2): the virus enters the cell
                         // and the cell becomes a factory for new viruses of this same form.
-                        targetCell.Infect(Definition);
-                        Remove();
+                        if (targetCell.Infect(Definition)) { Remove(); return; }
+                        targetCell = null;
                         return;
                     }
                     MoveTo(targetCell.Position);
