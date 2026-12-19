@@ -21,6 +21,10 @@ namespace PathogenCommander.EditorTools
         const string MatDir = Root + "/Materials";
         const string ScenePath = Root + "/Scenes/CoreTest.unity";
 
+        // Greyed out in Play mode: Unity can't build or open scenes while the game runs.
+        [MenuItem("Pathogen Commander/Core/Create core test scene", true)]
+        static bool NotPlaying0() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
         [MenuItem("Pathogen Commander/Core/Create core test scene", priority = 20)]
         public static void CreateScene()
         {
@@ -37,6 +41,10 @@ namespace PathogenCommander.EditorTools
             AssetDatabase.SaveAssets();
             Debug.Log("Core test scene created at " + ScenePath + ". Press Play.");
         }
+
+        // Greyed out in Play mode: Unity can't build or open scenes while the game runs.
+        [MenuItem("Pathogen Commander/Core/Open core test scene", true)]
+        static bool NotPlaying1() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
         [MenuItem("Pathogen Commander/Core/Open core test scene", priority = 21)]
         public static void OpenScene()

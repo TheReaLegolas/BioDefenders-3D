@@ -28,6 +28,10 @@ namespace PathogenCommander.EditorTools
         static Transform level, cellsRoot, regionsRoot;
         static System.Random rnd;
 
+        // Greyed out in Play mode: Unity can't build or open scenes while the game runs.
+        [MenuItem("Pathogen Commander/Flu/Create flu route scene", true)]
+        static bool NotPlaying0() => !EditorApplication.isPlayingOrWillChangePlaymode;
+
         [MenuItem("Pathogen Commander/Flu/Create flu route scene", priority = 10)]
         public static void CreateScene()
         {
@@ -46,6 +50,10 @@ namespace PathogenCommander.EditorTools
             AssetDatabase.SaveAssets();
             Debug.Log("Flu route scene created at " + ScenePath + ". Press Play.");
         }
+
+        // Greyed out in Play mode: Unity can't build or open scenes while the game runs.
+        [MenuItem("Pathogen Commander/Flu/Open flu route scene", true)]
+        static bool NotPlaying1() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
         [MenuItem("Pathogen Commander/Flu/Open flu route scene", priority = 11)]
         public static void OpenScene()
