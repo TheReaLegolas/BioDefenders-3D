@@ -12,7 +12,7 @@ namespace PathogenCommander
         public float jumpHeight = 1.4f;
         public float gravity = 22f;
         public float lookSensitivity = 3.5f;
-        public float eyeHeight = 1.9f;
+        public float eyeHeight = 2.2f;
         [Tooltip("How fast you reach full speed on the ground (m/s per second).")]
         public float groundAcceleration = 70f;
         [Tooltip("How fast you stop on the ground when you let go of the keys.")]

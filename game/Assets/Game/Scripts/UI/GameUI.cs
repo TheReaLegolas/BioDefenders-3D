@@ -710,11 +710,13 @@ namespace PathogenCommander
             { "Esc", "pause / resume" },
         };
 
+        bool showControls;
+
         void DrawControls(Rect r)
         {
             Panel(r, 0.85f);
             GUI.Label(new Rect(r.x, r.y + 14 * scale, r.width, 44 * scale), "Controls", title);
-            float y = r.y + 70 * scale, row = Mathf.Min(30 * scale, (r.height - 84 * scale) / Controls.GetLength(0));
+            float y = r.y + 70 * scale, row = Mathf.Min(30 * scale, (r.height - 150 * scale) / Controls.GetLength(0));
             var keyStyle = new GUIStyle(small) { alignment = TextAnchor.MiddleRight };
             for (int i = 0; i < Controls.GetLength(0); i++)
             {
@@ -726,14 +728,20 @@ namespace PathogenCommander
 
         void DrawPause()
         {
-            // Menu on the left, controls on the right.
-            float cw = 440 * scale, gapX = 16 * scale;
-            float w = 520 * scale, h = 470 * scale, x = (W - w - cw - gapX) / 2, y = (H - h) / 2;
-            DrawControls(new Rect(x + w + gapX, y, cw, h));
+            float w = 520 * scale, h = 534 * scale, x = (W - w) / 2, y = (H - h) / 2;
+            if (showControls)
+            {
+                DrawControls(new Rect(x, y, w, h));
+                if (GUI.Button(new Rect(x + 30 * scale, y + h - 66 * scale, w - 60 * scale, 50 * scale), "Back", button)
+                    || GameInput.TabDown) showControls = false;
+                return;
+            }
             Panel(new Rect(x, y, w, h), 0.85f);
             GUI.Label(new Rect(x, y + 14 * scale, w, 44 * scale), "Paused", title);
             float by = y + 80 * scale;
             if (GUI.Button(new Rect(x + 30 * scale, by, w - 60 * scale, 50 * scale), "Resume", button)) { screen = Screen.Playing; SetPlayMode(true); }
+            by += 64 * scale;
+            if (GUI.Button(new Rect(x + 30 * scale, by, w - 60 * scale, 50 * scale), "Controls", button)) showControls = true;
             by += 64 * scale;
             if (GUI.Button(new Rect(x + 30 * scale, by, w - 60 * scale, 50 * scale), "End this match", button))
             {

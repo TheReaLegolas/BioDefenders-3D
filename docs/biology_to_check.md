@@ -60,3 +60,4 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 38 | Hemagglutinin (HA) on the flu virus binds sialic acid receptors on the cell to get in. | Planned HA hook weapon. | |
 | 39 | Neuraminidase (NA) cuts through mucus (and frees new viruses). | Planned NA spray weapon (also fact 29). | |
 | 40 | PB1-F2 harms immune cells; NS1 blocks interferon. | Planned PB1-F2 slam and NS1 silencer (also facts 30-31). | |
+| 41 | The carina is the ridge where the windpipe splits into the two main bronchi. | A pillar named "Carina" at the split. | |

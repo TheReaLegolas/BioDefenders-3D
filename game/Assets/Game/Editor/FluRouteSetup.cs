@@ -245,6 +245,16 @@ namespace PathogenCommander.EditorTools
             var split = InnerWallStart(j0, ra, wR, la, wL);
             Corridor(t, "Right main bronchus (wider)", j0, ra, wR, innerFrom: split, innerSide: -1, capOpening: wBr);
             Corridor(t, "Left main bronchus", j0, la, wL, innerFrom: split, innerSide: +1, capOpening: wBr);
+            // Close the tip of the V where the two inner walls meet (otherwise a small hole is left there).
+            {
+                var dr = (ra - j0); dr.y = 0f; dr.Normalize();
+                var dl = (la - j0); dl.y = 0f; dl.Normalize();
+                var tipR = j0 + dr * split - Vector3.Cross(Vector3.up, dr) * (wR / 2f + 0.5f);
+                var tipL = j0 + dl * split + Vector3.Cross(Vector3.up, dl) * (wL / 2f + 0.5f);
+                var tip = (tipR + tipL) / 2f;
+                Cyl(t, mats.wall, "Carina (where the airway splits)", new Vector3(tip.x, Y3 + H / 2f, tip.z),
+                    Vector3.Distance(tipR, tipL) + 2.2f, H);
+            }
             Joint(t, j0, 4.6f, new[] { Vector3.back, (ra - j0).normalized, (la - j0).normalized }, new[] { 6f, wR, wL });
             var gBronchi = new GameObject("Gates to the bronchioles");
             gBronchi.transform.SetParent(t, false);
