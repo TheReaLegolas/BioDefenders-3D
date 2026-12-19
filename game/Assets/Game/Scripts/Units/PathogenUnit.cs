@@ -79,6 +79,8 @@ namespace PathogenCommander
             if (Time.time < nextThink) return;
             nextThink = Time.time + 0.25f;
 
+            if (Flee()) return;
+
             switch (Current)
             {
                 case State.Following:
@@ -136,6 +138,42 @@ namespace PathogenCommander
             }
             Current = State.Seeking;
             nextThink = 0f;
+        }
+
+        /// <summary>
+        /// Run from an immune cell that comes too close (one that can eat or hit free units).
+        /// A unit about to get into its cell doesn't stop for it. Returns true while running.
+        /// </summary>
+        bool Flee()
+        {
+            var session = GameSession.Instance;
+            if (session == null) return false;
+            var rules = session.Config.rules;
+            if (rules.fleeRadius <= 0f) return false;
+            if (targetCell != null && (targetCell.Position - transform.position).sqrMagnitude
+                < Definition.infectRange * Definition.infectRange * 4f) return false;
+
+            var pos = transform.position;
+            var threat = Nearest<ImmuneCell>(Blue, pos, rules.fleeRadius, IsThreat);
+            if (threat == null) return false;
+            var away = pos - threat.transform.position; away.y = 0f;
+            if (away.sqrMagnitude < 0.01f) away = Random.insideUnitSphere;
+            away.y = 0f;
+            var to = pos + away.normalized * rules.fleeDistance;
+            if (NavMesh.SamplePosition(to, out var hit, 2f, NavMesh.AllAreas)) MoveTo(hit.position);
+            else
+            {
+                // Cornered against a wall: run sideways instead.
+                var side = Vector3.Cross(Vector3.up, away.normalized) * (SlotIndex % 2 == 0 ? 1f : -1f);
+                if (NavMesh.SamplePosition(pos + side * rules.fleeDistance, out hit, 2f, NavMesh.AllAreas)) MoveTo(hit.position);
+            }
+            return true;
+        }
+
+        static bool IsThreat(ImmuneCell c)
+        {
+            // Killer T cells only go for infected cells, and a dazed cell can't do anything for now.
+            return c.Definition.behavior != ImmuneBehavior.KillerT && Time.time >= c.StaggeredUntil;
         }
 
         static NavMeshPath reachPath;

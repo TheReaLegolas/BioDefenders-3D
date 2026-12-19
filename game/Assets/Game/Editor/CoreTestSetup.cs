@@ -119,7 +119,7 @@ namespace PathogenCommander.EditorTools
                 u.maxHealth = 10f; u.moveSpeed = 7f;
                 u.damageMultipliers = Multipliers((DamageType.Antibiotic, 0f));
                 u.infectsCells = true; u.startsUnlocked = false;
-                u.lockedReason = "Buy the Mutant virus mutation (Tab) during a calm.";
+                u.lockedReason = "Buy the Mutant virus mutation (Tab).";
             });
             var macrophage = Asset<UnitDefinition>($"{UnitDir}/Macrophage.asset", u =>
             {

@@ -28,7 +28,7 @@ MonoBehaviour:
   seekRadius: 14
   infectRange: 2.2
   startsUnlocked: 0
-  lockedReason: Buy the Mutant virus mutation (Tab) during a calm.
+  lockedReason: Buy the Mutant virus mutation (Tab).
   behavior: 0
   damageType: 0
   damage: 5

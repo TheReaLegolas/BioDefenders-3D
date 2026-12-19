@@ -96,7 +96,7 @@ namespace PathogenCommander
             Banner(e.newFront.displayName, e.newFront.GoalLine);
         }
         void OnWave(WaveStarted e) => Banner($"Day {e.day}", $"The body attacks: {e.enemyCount} immune cells");
-        void OnCalm(CalmStarted e) { if (e.day > 1) Radio.Say("The wave is over. Tab: mutations."); }
+        void OnCalm(CalmStarted e) { if (e.day > 1) Radio.Say("The wave is over. Tab: mutations (the game waits while you choose)."); }
         void OnCommanderDied(CommanderDied e) => Radio.Say("Commander down! Regrouping...");
 
         void OnAntibodies(AntibodiesLocked e)
@@ -133,7 +133,8 @@ namespace PathogenCommander
             Cursor.visible = !playing;
             // The browser grants the mouse lock a moment later; Update notices when it arrives.
             hadLock = false;
-            Time.timeScale = screen == Screen.Paused ? 0f : 1f;
+            // Pause (Esc) and the mutation panel (Tab) both freeze the game, so there's time to read and choose.
+            Time.timeScale = screen == Screen.Paused || screen == Screen.Tab ? 0f : 1f;
         }
 
         void Update()

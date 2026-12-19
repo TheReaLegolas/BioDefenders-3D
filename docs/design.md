@@ -130,7 +130,7 @@ Enter the entry region (e.g. nose)
    ↓
 Push into the next region → infect cells / settle, build factories, fight immune units
    ↓
-The body answers in WAVES; between waves there is a short calm → shop / mutations
+The body answers in WAVES; between waves there is a short calm. Mutations (Tab) can be chosen any time, and the game freezes while the panel is open (changed after playtest 2)
    ↓
 Region captured → the front line advances
    ↓
@@ -159,7 +159,7 @@ A banner announces each act, and a news line says how Ali is doing.
 
 | In *Hold the Wall* | In Pathogen Commander |
 |---|---|
-| Waves with breaks between them | Waves = **days**. The calm between waves is the **shop / mutation phase**, and the natural moment for short info cards. |
+| Waves with breaks between them | Waves = **days**. The calm between waves is the natural moment for mutations and short info cards; Tab freezes the game so mutations can also be chosen mid-wave (playtest 2). |
 | Bosses (ogre, giant) | One boss per route, based on real biology: e.g. a swarm of antibodies on a vaccinated Ali, a giant macrophage, an encapsulated bacterium that is hard to swallow. |
 | Wall defenses you operate (machine gun, cannon, boulder, boiling oil) | **Defense:** cough cannon, acid gate, fever switch, mucus treadmill. **Attack:** siege tools from real traits (toxins weaken cells, biofilm as a bunker). |
 | The gold pile shrinks as thieves take it | **The stake is always visible.** Defense: Ali's healthy cells as a glowing pile. Attack: your factories / colony. |

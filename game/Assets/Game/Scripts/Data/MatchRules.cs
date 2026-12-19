@@ -13,6 +13,10 @@ namespace PathogenCommander
         [Tooltip("When a mutation unlocks a new form, this many of it join you at once (copies made with the new mutation). "
                + "After that, more come from cells you infect with that form: a cell copies the virus that got into it.")]
         public int newFormStarterUnits = 8;
+        [Tooltip("Your units move away from an immune cell that gets this close (metres). 0 = never.")]
+        public float fleeRadius = 4.5f;
+        [Tooltip("How far they run before going back to what they were doing.")]
+        public float fleeDistance = 5f;
 
         [Header("Factories (infected cells, section 8.2)")]
         public float factoryFirstRelease = 2.5f;

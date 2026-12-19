@@ -230,7 +230,7 @@ namespace PathogenCommander
         public string WhyCantBuy(MutationDefinition m)
         {
             if (bought.Contains(m)) return "Already yours.";
-            if (Phase != MatchPhase.Calm) return "Mutations can only change in the calm between waves.";
+            if (Phase != MatchPhase.Calm && Phase != MatchPhase.Wave) return "The match isn't running.";
             if (m.requires != null && !bought.Contains(m.requires)) return $"Needs {m.requires.displayName} first.";
             if (m.excludes != null && bought.Contains(m.excludes)) return $"Can't have it together with {m.excludes.displayName}.";
             foreach (var other in bought) if (other.excludes == m) return $"Can't have it together with {other.displayName}.";

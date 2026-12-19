@@ -71,7 +71,7 @@ namespace PathogenCommander.EditorTools
                 u.maxHealth = 10f; u.moveSpeed = 7f;
                 u.damageMultipliers = CoreTestSetup.Multipliers((DamageType.Antibiotic, 0f));
                 u.infectsCells = true; u.startsUnlocked = false;
-                u.lockedReason = "Buy the Second drift mutation (Tab) during a calm.";
+                u.lockedReason = "Buy the Second drift mutation (Tab).";
             });
             var alveolar = CoreTestSetup.Asset<UnitDefinition>($"{units}/Alveolar macrophage.asset", u =>
             {
