@@ -126,9 +126,17 @@ namespace PathogenCommander
             EventBus.Publish(new MatchEnded { result = result, reason = reason });
         }
 
+        float nextReinforcement, nextReinforcementRadio;
+        int reinforcementForm;
+
         void Update()
         {
             if (Phase != MatchPhase.Calm && Phase != MatchPhase.Wave) return;
+            if (Time.time >= nextReinforcement)
+            {
+                nextReinforcement = Time.time + Mathf.Max(1f, config.rules.reinforcementInterval);
+                SendReinforcements();
+            }
             if (Time.time < nextWipeCheck) return;
             nextWipeCheck = Time.time + 1f;
 
@@ -138,6 +146,46 @@ namespace PathogenCommander
                 bool factories = false;
                 foreach (var cell in HostCell.All) if (cell.IsInfected) { factories = true; break; }
                 if (!factories) EndMatch(MatchResult.Loss, "Your whole army is gone, and no infected cells are left to make more viruses.");
+            }
+        }
+
+        /// <summary>
+        /// Areas you hold keep the infection going: infected cells there keep releasing viruses, which infect
+        /// the cells next to them, and so on. The game shows this as new viruses walking up from behind the front.
+        /// </summary>
+        void SendReinforcements()
+        {
+            var rules = config.rules;
+            var c = Commander.Instance;
+            if (c == null || Army.Total >= rules.reinforcementArmyLimit || Army.AtCap) return;
+            int held = 0;
+            Region newest = null;
+            foreach (var r in Regions)
+                if (r.State == RegionState.Captured) { held++; newest = r; }
+            int n = Mathf.Min(held * rules.reinforcementsPerCapturedRegion, rules.reinforcementArmyLimit - Army.Total);
+            if (n <= 0 || newest == null) return;
+
+            // They come in at the start of the front area (or the last area you hold), in your unlocked forms in turn.
+            var from = Front != null ? Front.RallyPosition : newest.RallyPosition;
+            int sent = 0;
+            for (int i = 0; i < n; i++)
+            {
+                UnitDefinition form = null;
+                for (int k = 0; k < config.playerForms.Count && form == null; k++)
+                {
+                    var f = config.playerForms[(reinforcementForm + k) % config.playerForms.Count];
+                    if (f != null && IsFormUnlocked(f)) { form = f; reinforcementForm += k + 1; }
+                }
+                if (form == null) break;
+                var u = Army.Spawn(form, from + Army.SlotOffset(i, 1.5f));
+                if (u == null) continue;
+                u.Follow();
+                sent++;
+            }
+            if (sent > 0 && Time.time >= nextReinforcementRadio)
+            {
+                nextReinforcementRadio = Time.time + 45f;
+                Radio.Say($"+{sent} new viruses from the areas you hold. The infection keeps spreading behind you.");
             }
         }
 

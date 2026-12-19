@@ -12,7 +12,17 @@ namespace PathogenCommander
         public float jumpHeight = 1.4f;
         public float gravity = 22f;
         public float lookSensitivity = 3.5f;
-        public float eyeHeight = 1.6f;
+        public float eyeHeight = 1.9f;
+        [Tooltip("How fast you reach full speed on the ground (m/s per second).")]
+        public float groundAcceleration = 70f;
+        [Tooltip("How fast you stop on the ground when you let go of the keys.")]
+        public float groundDeceleration = 45f;
+        [Tooltip("How much you can steer in the air. You keep your speed in the air when you let go of the keys.")]
+        public float airAcceleration = 16f;
+        [Tooltip("A jump still works this long after walking off an edge (seconds).")]
+        public float coyoteTime = 0.12f;
+        [Tooltip("A jump pressed this long before landing still happens when you land (seconds).")]
+        public float jumpBuffer = 0.15f;
 
         [Header("Life")]
         public float maxHealth = 100f;

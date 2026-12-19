@@ -26,6 +26,14 @@ namespace PathogenCommander
         [Tooltip("New viruses one infected cell releases before it bursts and dies.")]
         public int factoryReleaseCount = 5;
 
+        [Header("Reinforcements from areas you hold")]
+        [Tooltip("The infection keeps going in areas you've taken: every this many seconds, new viruses come from there and walk to you.")]
+        public float reinforcementInterval = 10f;
+        [Tooltip("Viruses per captured area each time.")]
+        public int reinforcementsPerCapturedRegion = 1;
+        [Tooltip("Reinforcements only come while your army is smaller than this, so they're a safety net, not an endless army.")]
+        public int reinforcementArmyLimit = 80;
+
         [Header("Regions (section 7)")]
         [Tooltip("Part of a region's cells that must be infected for 100% control.")]
         [Range(0.1f, 1f)] public float infectFractionToCapture = 0.75f;

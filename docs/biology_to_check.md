@@ -51,3 +51,12 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 34 | Alveolar macrophages live in the air sacs and clear what gets there. | Big resident macrophages in the air sacs. | |
 | 35 | The right main bronchus is wider (and steeper) than the left. | Right branch is wider on the map. | |
 | 36 | Symptom order used: sneezing, runny/stuffy nose, blocked nose, sore throat, hoarse voice, dry cough, tight chest, short of breath, high fever in bed. | News lines when each area is captured. | |
+
+## Added after playtests 3-4
+
+| # | Fact | Where the game uses it | Check |
+|---|---|---|---|
+| 37 | In infected tissue the virus keeps spreading: released viruses infect the neighbouring cells until the immune system clears the area. | Reinforcements walk up from areas you hold. | |
+| 38 | Hemagglutinin (HA) on the flu virus binds sialic acid receptors on the cell to get in. | Planned HA hook weapon. | |
+| 39 | Neuraminidase (NA) cuts through mucus (and frees new viruses). | Planned NA spray weapon (also fact 29). | |
+| 40 | PB1-F2 harms immune cells; NS1 blocks interferon. | Planned PB1-F2 slam and NS1 silencer (also facts 30-31). | |

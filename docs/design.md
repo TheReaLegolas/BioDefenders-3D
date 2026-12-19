@@ -207,12 +207,13 @@ A banner announces each act, and a news line says how Ali is doing.
 - **Follow:** units follow the commander as a swarm. The HUD shows them when they're behind you.
 - **Fire:** one unit of the selected form flies to the crosshair. Where it lands, it heads for the nearest valid target: attacks an enemy, infects a cell or settles.
 - **Your army is your ammo.** You can only fire units you have. Losses are permanent; new units must be produced.
-- **Recall (right click):** pulls units in front of you back to you.
+- **Recall (right click):** pulls units in front of you back to you. **E** calls back every unit nearby, in any direction (playtest 3).
 - **Hold / follow order (G):** park the army at a spot (e.g. to guard factories) or bring it with you.
 - **Army limit:** Builder's choice, set after the engine test.
 
 ### 8.2 Production
 - **Viruses:** can't reproduce on their own. **They must infect a body cell.** An infected cell swells and releases new virus units at regular intervals (a **factory**). Your ammo runs out unless you keep infecting cells. *(Accurate: viruses only replicate inside a host cell.)*
+- **Reinforcements from areas you hold (playtest 4):** the infection keeps going behind the front, so every few seconds a few new viruses (one per captured area) walk up to you. Only while your army is small, so it's a safety net, not an endless army. *(Accurate: released viruses keep infecting neighbouring cells until the immune system clears the area.)*
 - **Bacteria:** multiply on their own by **dividing in two**. A settled colony grows over time, and your ammo refills by itself, doubling. No factory needed, but vulnerable to antibiotics.
 - **Parasites (malaria):** multiply through life-cycle stages (section 10.5).
 
@@ -237,7 +238,8 @@ Latent virus: **dropped** (flu doesn't cause latent infections).
 Staphylococci have **no flagella**, so they have no long-range form.
 
 ### 8.4 Mutations
-- Points come from capturing areas and surviving waves. Spent in the calm between waves.
+- Points come from capturing areas and surviving waves. Spent any time with Tab; the game freezes while the screen is open (playtest 2).
+- The screen groups them Hold the Wall style, one column per kind: **Copying · Getting through · Hiding · Fighting back** (and **Weapons**, section 8.6). Each card has a picture, one short line, and the full text on mouse-over (playtest 3).
 - Every microbe gets a **mutation tree of about 8–10 choices** (Decided): some need another one first, some rule each other out.
 - Effects must be noticeable, and upgrades also reach units already alive.
 - The flu tree from v3 is kept as the starting point (mutant virus, faster copying, neuraminidase boost, NS1 blocker, PB1-F2, quick release, second drift, deep-lung grip, burst copying). Numbers get re-tuned for 3D.
@@ -247,6 +249,20 @@ Staphylococci have **no flagella**, so they have no long-range form.
 - Melee attack (Q).
 - **R ability:** salmonella, staph and MRSA build a biofilm. **Viruses have none** (Decided): mutation isn't something a virus does on command.
 - If the commander dies, they return after a few seconds in the nearest captured area.
+
+### 8.6 Weapons (Decided direction after playtest 3, details Planned)
+The commander's arm gets several weapons, High on Life style, with heavy area hits in the spirit of *Hold the Wall*'s warhammer. **Every weapon is a real protein or trick of the microbe**, so using it teaches what it does. Weapons run on their own cooldown or energy and **never use up your army** (only the launcher fires units).
+
+**Flu:**
+| Weapon | What it does | Biology |
+|---|---|---|
+| Launcher | Fires your viruses into cells (what exists now) | Viruses spread by getting into cells |
+| Hemagglutinin hook | Grapple onto a body cell and pull yourself to it (gaps, ledges) | Hemagglutinin (HA) grabs the cell's sialic acid receptors |
+| Neuraminidase spray | Short cone that dissolves mucus for a few seconds | Neuraminidase (NA) cuts through mucus |
+| PB1-F2 slam | Ground pound: damages and knocks back every immune cell around you (replaces Q melee) | PB1-F2 harms immune cells |
+| NS1 silencer | Shoot an infected cell: its interferon alarm is cancelled, the neighbours stay infectable | NS1 blocks interferon |
+
+Unlocked and upgraded in a **Weapons** column of the mutation screen. Other microbes get their own sets later (e.g. bacterial toxins, flagellum dash).
 
 ---
 

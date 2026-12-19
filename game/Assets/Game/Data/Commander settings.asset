@@ -17,7 +17,7 @@ MonoBehaviour:
   jumpHeight: 1.4
   gravity: 22
   lookSensitivity: 3.5
-  eyeHeight: 1.6
+  eyeHeight: 1.9
   maxHealth: 100
   regenPerSecond: 4
   respawnDelay: 4

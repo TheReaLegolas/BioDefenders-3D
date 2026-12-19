@@ -31,15 +31,18 @@ namespace PathogenCommander
 
         CharacterController body;
         float pitch, verticalVelocity;
+        Vector3 planarVelocity;
+        float lastGroundedTime = -999f, jumpPressedTime = -999f, landDip;
+        bool wasGrounded = true;
 
         public static Commander Create(CommanderSettings settings, Vector3 position, Quaternion rotation)
         {
             var go = new GameObject("Commander");
             go.transform.SetPositionAndRotation(position, Quaternion.Euler(0f, rotation.eulerAngles.y, 0f));
             var cc = go.AddComponent<CharacterController>();
-            cc.height = 1.8f;
+            cc.height = Mathf.Max(1.8f, settings.eyeHeight + 0.15f);
             cc.radius = 0.4f;
-            cc.center = new Vector3(0f, 0.9f, 0f);
+            cc.center = new Vector3(0f, cc.height / 2f, 0f);
             cc.stepOffset = 0.5f;
             cc.slopeLimit = 50f;
 
@@ -98,22 +101,53 @@ namespace PathogenCommander
 
         void Move()
         {
+            var s = Settings;
+            float dt = Time.deltaTime;
             var input = GameInput.Move();
-            float speed = GameInput.Sprint ? Settings.sprintSpeed : Settings.walkSpeed;
-            var move = (transform.right * input.x + transform.forward * input.y) * speed;
+            float speed = GameInput.Sprint ? s.sprintSpeed : s.walkSpeed;
+            var wish = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f) * speed;
+            bool grounded = body.isGrounded;
+            if (grounded) lastGroundedTime = Time.time;
+            if (GameInput.JumpDown) jumpPressedTime = Time.time;
 
-            if (body.isGrounded)
+            // Momentum: speed up and slow down over a moment instead of instantly.
+            // In the air you keep your speed if you let go, and can only steer a little.
+            if (grounded)
             {
-                verticalVelocity = -2f;
-                if (GameInput.JumpDown) verticalVelocity = Mathf.Sqrt(2f * Settings.gravity * Settings.jumpHeight);
+                float rate = wish.sqrMagnitude > 0.01f ? s.groundAcceleration : s.groundDeceleration;
+                planarVelocity = Vector3.MoveTowards(planarVelocity, wish, rate * dt);
             }
-            verticalVelocity -= Settings.gravity * Time.deltaTime;
+            else if (wish.sqrMagnitude > 0.01f)
+            {
+                // Steering in the air never adds speed beyond what you jumped with (or your run speed).
+                float cap = Mathf.Max(planarVelocity.magnitude, speed);
+                planarVelocity = Vector3.ClampMagnitude(Vector3.MoveTowards(planarVelocity, wish, s.airAcceleration * dt), cap);
+            }
+
+            if (grounded && verticalVelocity < 0f) verticalVelocity = -2f;
+            // Coyote time and jump buffering: the jump happens even if the timing was a little off.
+            if (Time.time - jumpPressedTime <= s.jumpBuffer && Time.time - lastGroundedTime <= s.coyoteTime && verticalVelocity <= 0f)
+            {
+                verticalVelocity = Mathf.Sqrt(2f * s.gravity * s.jumpHeight);
+                jumpPressedTime = lastGroundedTime = -999f;
+            }
+            verticalVelocity -= s.gravity * dt;
+            var move = planarVelocity;
             move.y = verticalVelocity;
 
             // Mucus floor: the cilia sweep you back (section 9.1).
-            if (body.isGrounded) move += MucusZone.PushAt(transform.position);
+            if (grounded) move += MucusZone.PushAt(transform.position);
 
-            body.Move(move * Time.deltaTime);
+            var flags = body.Move(move * dt);
+            if ((flags & CollisionFlags.Above) != 0 && verticalVelocity > 0f) verticalVelocity = 0f;   // bumped your head
+            if ((flags & CollisionFlags.Sides) != 0) planarVelocity = Vector3.Lerp(planarVelocity, body.velocity.WithY(0f), 0.5f);
+
+            // A small camera dip when you land, harder after a long fall.
+            bool nowGrounded = body.isGrounded;
+            if (nowGrounded && !wasGrounded && verticalVelocity < -4f) landDip = Mathf.Clamp(-verticalVelocity * 0.012f, 0.03f, 0.25f);
+            wasGrounded = nowGrounded;
+            landDip = Mathf.MoveTowards(landDip, 0f, dt * 0.8f);
+            Eye.transform.localPosition = new Vector3(0f, s.eyeHeight - landDip, 0f);
 
             // Fell out of the level: back to the front.
             if (transform.position.y < -50f) TeleportTo(GameSession.Instance.RespawnPoint);
@@ -154,6 +188,12 @@ namespace PathogenCommander
             transform.position = p + Vector3.up * 0.1f;
             body.enabled = true;
             verticalVelocity = 0f;
+            planarVelocity = Vector3.zero;
         }
+    }
+
+    static class VectorExtensions
+    {
+        public static Vector3 WithY(this Vector3 v, float y) { v.y = y; return v; }
     }
 }

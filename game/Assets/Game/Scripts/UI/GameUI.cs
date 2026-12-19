@@ -694,9 +694,42 @@ namespace PathogenCommander
         static float Disc(Vector2 p, Vector2 c, float r) => Vector2.Distance(p, c) - r;
         static float Ring(Vector2 p, Vector2 c, float r, float thick) => Mathf.Abs(Vector2.Distance(p, c) - r) - thick;
 
+        static readonly string[,] Controls =
+        {
+            { "W A S D", "move" },
+            { "Mouse", "look" },
+            { "Shift", "sprint" },
+            { "Space", "jump" },
+            { "Left click", "fire a virus where you aim" },
+            { "Hold right click", "call back the units you look at" },
+            { "E", "call everyone nearby back" },
+            { "G", "army holds this spot / follows you" },
+            { "1 2 3", "choose the virus form" },
+            { "Q", "hit (3 in a row = heavy hit)" },
+            { "Tab", "mutations (the game waits)" },
+            { "Esc", "pause / resume" },
+        };
+
+        void DrawControls(Rect r)
+        {
+            Panel(r, 0.85f);
+            GUI.Label(new Rect(r.x, r.y + 14 * scale, r.width, 44 * scale), "Controls", title);
+            float y = r.y + 70 * scale, row = Mathf.Min(30 * scale, (r.height - 84 * scale) / Controls.GetLength(0));
+            var keyStyle = new GUIStyle(small) { alignment = TextAnchor.MiddleRight };
+            for (int i = 0; i < Controls.GetLength(0); i++)
+            {
+                GUI.Label(new Rect(r.x + 10 * scale, y, 150 * scale, row), $"<b><color=#ffd27a>{Controls[i, 0]}</color></b>", keyStyle);
+                GUI.Label(new Rect(r.x + 172 * scale, y, r.width - 182 * scale, row), Controls[i, 1], new GUIStyle(small) { alignment = TextAnchor.MiddleLeft });
+                y += row;
+            }
+        }
+
         void DrawPause()
         {
-            float w = 520 * scale, h = 470 * scale, x = (W - w) / 2, y = (H - h) / 2;
+            // Menu on the left, controls on the right.
+            float cw = 440 * scale, gapX = 16 * scale;
+            float w = 520 * scale, h = 470 * scale, x = (W - w - cw - gapX) / 2, y = (H - h) / 2;
+            DrawControls(new Rect(x + w + gapX, y, cw, h));
             Panel(new Rect(x, y, w, h), 0.85f);
             GUI.Label(new Rect(x, y + 14 * scale, w, 44 * scale), "Paused", title);
             float by = y + 80 * scale;
