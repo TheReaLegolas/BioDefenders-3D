@@ -534,7 +534,7 @@ Ask for every new mechanic:
 | Part | State |
 |---|---|
 | v3 2D prototype (Godot) | Built and online. Not continued. |
-| Engine test (`engine-test/`) | **Passed** on an Apple M4 Mac (19 December 2026). Editor: about 940 units at 159 fps. **Web build (9.6 MB): 60 fps (the browser's limit) with up to 1000 units in both Chrome and Safari.** Chrome showed the first frame 3.0 s after opening the page (served from the same Mac). Still to check: load time from GitHub Pages over school Wi-Fi. |
+| Engine test (`game/Assets/EngineTest`, see `docs/engine-test.md`) | **Passed** on an Apple M4 Mac (19 December 2026). Editor: about 940 units at 159 fps. **Web build (9.6 MB): 60 fps (the browser's limit) with up to 1000 units in both Chrome and Safari.** Chrome showed the first frame 3.0 s after opening the page (served from the same Mac). Still to check: load time from GitHub Pages over school Wi-Fi. |
 | v4 3D game (Unity) | **Not started.** Unity is confirmed as the engine. |
 | Design | This document |
 | Biology check and teacher review | Not done |
