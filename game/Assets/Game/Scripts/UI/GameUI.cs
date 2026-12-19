@@ -261,8 +261,19 @@ namespace PathogenCommander
                 "WASD move · Mouse look · Shift sprint · Space jump\n" +
                 "Left click fire a virus · Hold right click call units back · G hold / follow\n" +
                 "1-4 choose form · Q melee · Tab mutations · Esc pause", small);
-            y += 110 * scale;
+            y += 100 * scale;
+            DrawSensitivity(x, y, w);
+            y += 50 * scale;
             DrawDownloadButtons(x, y, w);
+        }
+
+        /// <summary>Mouse sensitivity slider (saved on this computer, so each student can set it once).</summary>
+        void DrawSensitivity(float x, float y, float w)
+        {
+            float v = GameInput.SensitivityMultiplier;
+            GUI.Label(new Rect(x, y, w * 0.42f, 30 * scale), $"Mouse sensitivity: {v:0.0}x", small);
+            float nv = GUI.HorizontalSlider(new Rect(x + w * 0.44f, y + 10 * scale, w * 0.56f, 20 * scale), v, 0.2f, 3f);
+            if (!Mathf.Approximately(nv, v)) GameInput.SensitivityMultiplier = Mathf.Round(nv * 10f) / 10f;
         }
 
         void DrawDownloadButtons(float x, float y, float w)
@@ -440,7 +451,7 @@ namespace PathogenCommander
 
         void DrawPause()
         {
-            float w = 520 * scale, h = 420 * scale, x = (W - w) / 2, y = (H - h) / 2;
+            float w = 520 * scale, h = 470 * scale, x = (W - w) / 2, y = (H - h) / 2;
             Panel(new Rect(x, y, w, h), 0.85f);
             GUI.Label(new Rect(x, y + 14 * scale, w, 44 * scale), "Paused", title);
             float by = y + 80 * scale;
@@ -451,7 +462,9 @@ namespace PathogenCommander
                 Time.timeScale = 1f;
                 session.EndMatch(MatchResult.Quit, "The player ended the match.");
             }
-            by += 80 * scale;
+            by += 70 * scale;
+            DrawSensitivity(x + 30 * scale, by, w - 60 * scale);
+            by += 50 * scale;
             DrawDownloadButtons(x + 30 * scale, by, w - 60 * scale);
         }
 

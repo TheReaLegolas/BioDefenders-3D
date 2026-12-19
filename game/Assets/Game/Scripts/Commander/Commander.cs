@@ -90,7 +90,7 @@ namespace PathogenCommander
         void Look()
         {
             if (Cursor.lockState != CursorLockMode.Locked) return;
-            var d = GameInput.LookDelta() * Settings.lookSensitivity;
+            var d = GameInput.LookDelta() * (Settings.lookSensitivity * GameInput.SensitivityMultiplier);
             transform.Rotate(0f, d.x, 0f);
             pitch = Mathf.Clamp(pitch - d.y, -85f, 85f);
             Eye.transform.localEulerAngles = new Vector3(pitch, 0f, 0f);

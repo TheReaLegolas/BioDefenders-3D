@@ -25,17 +25,17 @@ namespace PathogenCommander
     {
         [Header("Timing")]
         [Tooltip("Calm before day 1, so the player can get going.")]
-        public float firstCalmDuration = 45f;
-        public float calmDuration = 25f;
+        public float firstCalmDuration = 30f;
+        public float calmDuration = 20f;
         [Tooltip("A wave ends when all its immune cells are gone, or after this many seconds.")]
         public float maxWaveDuration = 90f;
         [Tooltip("Seconds between two immune cells appearing during a wave.")]
-        public float spawnInterval = 0.6f;
+        public float spawnInterval = 0.45f;
 
         [Header("What each wave holds")]
         public List<WaveEntry> entries = new List<WaveEntry>();
         [Tooltip("Immune cells get this much more health per day (0.1 = +10% per day).")]
-        public float healthGrowthPerDay = 0.1f;
+        public float healthGrowthPerDay = 0.15f;
 
         [Header("Vaccinated Ali (difficulty option, section 9.4)")]
         [Tooltip("Antibodies against the normal form, ready from day 1.")]
@@ -45,7 +45,7 @@ namespace PathogenCommander
         [Header("Cough (airway routes, section 9.1)")]
         public bool coughEnabled = true;
         public int coughFromDay = 2;
-        public float coughCheckInterval = 12f;
+        public float coughCheckInterval = 10f;
         [Tooltip("Chance of a cough per check when the whole airway is infected. Scales down with less infection.")]
         public float coughMaxChance = 0.6f;
         [Tooltip("Part of the units in the field that a cough throws out.")]

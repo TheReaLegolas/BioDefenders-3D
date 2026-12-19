@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6589fbaf29840481ba78d70110fb8ade, type: 3}
+  m_Name: Mutant virus
+  m_EditorClassIdentifier: Assembly-CSharp::PathogenCommander.MutationDefinition
+  displayName: Mutant virus
+  id: mutant_virus
+  description: A change in the surface shape. Antibodies made for the old shape barely recognise it. Key 2.
+  cost: 2
+  requires: {fileID: 0}
+  unlocksForm: {fileID: 11400000, guid: 41ff5e522c1b944ffb19bd32a26c5ff9, type: 2}

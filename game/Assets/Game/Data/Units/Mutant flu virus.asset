@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ce45957ad8134de8b4b38ab72d80db7, type: 3}
+  m_Name: Mutant flu virus
+  m_EditorClassIdentifier: Assembly-CSharp::PathogenCommander.UnitDefinition
+  displayName: Mutant flu virus
+  formId: flu_mutant
+  team: 0
+  microbeType: 0
+  color: {r: 1, g: 0.62, b: 0.15, a: 1}
+  size: 0.55
+  modelPrefab: {fileID: 0}
+  maxHealth: 10
+  moveSpeed: 7
+  damageMultipliers:
+  - type: 4
+    multiplier: 0
+  infectsCells: 1
+  seekRadius: 14
+  infectRange: 2.2
+  startsUnlocked: 0
+  lockedReason: Buy the Mutant virus mutation (Tab) during a calm.
+  behavior: 0
+  damageType: 0
+  damage: 5
+  attackRange: 1.9
+  attackCooldown: 0.8
+  aggroRadius: 14
+  digestTime: 0.6
+  lifetime: 0
+  commanderDamage: 0
+  cardText: 

@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8d31f97b961544f44b5e5f27c0e85b84, type: 3}
+  m_Name: Wave settings
+  m_EditorClassIdentifier: Assembly-CSharp::PathogenCommander.WaveSettings
+  firstCalmDuration: 30
+  calmDuration: 20
+  maxWaveDuration: 90
+  spawnInterval: 0.45
+  entries:
+  - unit: {fileID: 11400000, guid: 57109970bdea64b17b8023825cd36473, type: 2}
+    firstDay: 1
+    baseCount: 6
+    extraPerDay: 2.5
+    maxCount: 40
+  - unit: {fileID: 11400000, guid: 66e9ee2bf48cc46c093a99461ea23547, type: 2}
+    firstDay: 1
+    baseCount: 3
+    extraPerDay: 1
+    maxCount: 14
+  - unit: {fileID: 11400000, guid: c0f5a64e9d4964992bcef50fdf1bac70, type: 2}
+    firstDay: 5
+    baseCount: 3
+    extraPerDay: 1.5
+    maxCount: 14
+  - unit: {fileID: 11400000, guid: ecf35dfe62c0442e6b83705c9a232b37, type: 2}
+    firstDay: 6
+    baseCount: 8
+    extraPerDay: 3
+    maxCount: 40
+  healthGrowthPerDay: 0.15
+  vaccineAntibody: {fileID: 11400000, guid: ecf35dfe62c0442e6b83705c9a232b37, type: 2}
+  vaccineAntibodyCount: 4
+  coughEnabled: 1
+  coughFromDay: 2
+  coughCheckInterval: 10
+  coughMaxChance: 0.6
+  coughFraction: 0.15

@@ -15,6 +15,22 @@ namespace PathogenCommander
         /// <summary>Set false while a menu is open, so clicks don't fire units.</summary>
         public static bool GameplayEnabled = true;
 
+        /// <summary>The player's own mouse sensitivity (x the Commander settings value). Saved on this computer.</summary>
+        public static float SensitivityMultiplier
+        {
+            get
+            {
+                if (sensitivity < 0f) sensitivity = PlayerPrefs.GetFloat("mouse_sensitivity", 1f);
+                return sensitivity;
+            }
+            set
+            {
+                sensitivity = Mathf.Clamp(value, 0.2f, 3f);
+                PlayerPrefs.SetFloat("mouse_sensitivity", sensitivity);
+            }
+        }
+        static float sensitivity = -1f;
+
 #if ENABLE_INPUT_SYSTEM
         static Keyboard K => Keyboard.current;
         static Mouse M => Mouse.current;

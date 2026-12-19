@@ -11,7 +11,7 @@ namespace PathogenCommander
         public float sprintSpeed = 11f;
         public float jumpHeight = 1.4f;
         public float gravity = 22f;
-        public float lookSensitivity = 2f;
+        public float lookSensitivity = 3.5f;
         public float eyeHeight = 1.6f;
 
         [Header("Life")]

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 24bfe1248d90f40758c87f4398173cee, type: 3}
+  m_Name: Commander settings
+  m_EditorClassIdentifier: Assembly-CSharp::PathogenCommander.CommanderSettings
+  walkSpeed: 7
+  sprintSpeed: 11
+  jumpHeight: 1.4
+  gravity: 22
+  lookSensitivity: 3.5
+  eyeHeight: 1.6
+  maxHealth: 100
+  regenPerSecond: 4
+  respawnDelay: 4
+  fireCooldown: 0.18
+  maxFireDistance: 60
+  arcHeight: 3
+  recallRange: 22
+  recallHalfAngle: 30
+  meleeDamage: 12
+  meleeRange: 3
+  meleeHalfAngle: 50
+  meleeCooldown: 0.5
+  followDistance: 3
+  followSpread: 2.5

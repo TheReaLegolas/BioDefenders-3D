@@ -172,11 +172,11 @@ namespace PathogenCommander.EditorTools
             {
                 w.entries = new List<WaveEntry>
                 {
-                    new WaveEntry { unit = neutrophil, firstDay = 1, baseCount = 4, extraPerDay = 1.5f, maxCount = 30 },
-                    new WaveEntry { unit = macrophage, firstDay = 1, baseCount = 2, extraPerDay = 0.5f, maxCount = 10 },
+                    new WaveEntry { unit = neutrophil, firstDay = 1, baseCount = 6, extraPerDay = 2.5f, maxCount = 40 },
+                    new WaveEntry { unit = macrophage, firstDay = 1, baseCount = 3, extraPerDay = 1f, maxCount = 14 },
                     // Adaptive immunity takes days to develop (section 7.4).
-                    new WaveEntry { unit = killerT, firstDay = 5, baseCount = 2, extraPerDay = 1f, maxCount = 12 },
-                    new WaveEntry { unit = antibody, firstDay = 6, baseCount = 6, extraPerDay = 2f, maxCount = 30 },
+                    new WaveEntry { unit = killerT, firstDay = 5, baseCount = 3, extraPerDay = 1.5f, maxCount = 14 },
+                    new WaveEntry { unit = antibody, firstDay = 6, baseCount = 8, extraPerDay = 3f, maxCount = 40 },
                 };
                 w.vaccineAntibody = antibody;
             });

@@ -7,7 +7,7 @@ namespace PathogenCommander
     public class MatchRules : ScriptableObject
     {
         [Header("Army (section 8.1)")]
-        public int startingUnits = 25;
+        public int startingUnits = 20;
         [Tooltip("Factories stop releasing when the army is this big. The engine test ran 1000 at 60 fps; 400 leaves room for effects.")]
         public int armyCap = 400;
 
@@ -15,11 +15,11 @@ namespace PathogenCommander
         public float factoryFirstRelease = 2.5f;
         public float factoryReleaseInterval = 4f;
         [Tooltip("New viruses one infected cell releases before it bursts and dies.")]
-        public int factoryReleaseCount = 6;
+        public int factoryReleaseCount = 5;
 
         [Header("Regions (section 7)")]
         [Tooltip("Part of a region's cells that must be infected for 100% control.")]
-        [Range(0.1f, 1f)] public float infectFractionToCapture = 0.7f;
+        [Range(0.1f, 1f)] public float infectFractionToCapture = 0.75f;
         [Tooltip("A foothold of at least this much control, falling to 0, loses the region.")]
         [Range(0f, 1f)] public float footholdThreshold = 0.10f;
         [Tooltip("A captured region is lost below this control.")]

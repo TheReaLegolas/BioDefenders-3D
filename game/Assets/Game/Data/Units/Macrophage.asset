@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ce45957ad8134de8b4b38ab72d80db7, type: 3}
+  m_Name: Macrophage
+  m_EditorClassIdentifier: Assembly-CSharp::PathogenCommander.UnitDefinition
+  displayName: Macrophage
+  formId: macrophage
+  team: 1
+  microbeType: 3
+  color: {r: 0.96, g: 0.95, b: 0.85, a: 1}
+  size: 1.7
+  modelPrefab: {fileID: 0}
+  maxHealth: 60
+  moveSpeed: 3.2
+  damageMultipliers: []
+  infectsCells: 1
+  seekRadius: 14
+  infectRange: 2.2
+  startsUnlocked: 1
+  lockedReason: Locked.
+  behavior: 1
+  damageType: 1
+  damage: 999
+  attackRange: 1.9
+  attackCooldown: 0.8
+  aggroRadius: 14
+  digestTime: 0.8
+  lifetime: 0
+  commanderDamage: 0
+  cardText: Macrophage. Big and slow, but it swallows any pathogen it reaches (phagocytosis).
