@@ -78,7 +78,7 @@ The player is the **commander of a pathogen army** (🔴 red team), seen in **fi
 
 | Topic | Decision |
 |---|---|
-| Engine | **Unity 6 LTS** (Decided). Exact version: **Open**. Both team members install the same one through Unity Hub. |
+| Engine | **Unity 6.6 (6000.6.12f1)** (Decided, 19 December 2026). Both team members install exactly this version through Unity Hub, with Web Build Support. |
 | Language | **C#** |
 | Render pipeline | **URP** (Universal Render Pipeline) *(Builder's choice: the pipeline that works best for web builds)* |
 | Dimension | **3D, first person** |
@@ -505,13 +505,12 @@ The **old 2D Godot version** (https://therealegolas.github.io/BioDefenders/) sta
 - Map details (following section 10).
 
 ## 21. Open questions (the team will answer)
-1. **Exact Unity 6 version** both of you will install.
-2. **Experiment time:** how long the game group plays, and which modes.
-3. **Unlock conditions:** rabies now needs 3 wins, the same as tuberculosis. Move tuberculosis to 2 wins? And since only flu exists at first, unlocks wait until more routes are built.
-4. **Co-op network method** (relay/server).
-5. **Biology check** of `docs/biology_to_check.md`, and the teacher's review of all text.
-6. **Thematic area and permits**, with the advisor teacher.
-7. **Working title.**
+1. **Experiment time:** how long the game group plays, and which modes.
+2. **Unlock conditions:** rabies now needs 3 wins, the same as tuberculosis. Move tuberculosis to 2 wins? And since only flu exists at first, unlocks wait until more routes are built.
+3. **Co-op network method** (relay/server).
+4. **Biology check** of `docs/biology_to_check.md`, and the teacher's review of all text.
+5. **Thematic area and permits**, with the advisor teacher.
+6. **Working title.**
 
 ## 22. Biology accuracy checklist
 Ask for every new mechanic:
@@ -535,7 +534,8 @@ Ask for every new mechanic:
 | Part | State |
 |---|---|
 | v3 2D prototype (Godot) | Built and online. Not continued. |
-| v4 3D game (Unity) | **Not started.** Starts with the engine test (section 19, step 0). |
+| Engine test (`engine-test/`) | **Passed in the Unity editor** on an Apple M4 Mac (19 December 2026): about 940 units at 159 fps, 120–240 fps with a few hundred. **Web build in Safari and Chrome: not tested yet.** |
+| v4 3D game (Unity) | **Not started.** Waits for the web-build result of the engine test. |
 | Design | This document |
 | Biology check and teacher review | Not done |
 

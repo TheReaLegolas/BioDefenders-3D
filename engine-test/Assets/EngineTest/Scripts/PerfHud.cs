@@ -62,8 +62,9 @@ namespace PathogenCommander.EngineTest
         IEnumerator RunBenchmark()
         {
             benchmarkRunning = true;
+            Macrophage.Paused = true;
             benchmarkLines.Clear();
-            benchmarkLines.Add("Benchmark running… don't touch anything.");
+            benchmarkLines.Add("Benchmark running… don't touch anything. (Macrophages paused.)");
             var boot = EngineTestBootstrap.Instance;
 
             foreach (int goal in BenchmarkSteps)
@@ -95,6 +96,7 @@ namespace PathogenCommander.EngineTest
 
             benchmarkLines[0] = "Benchmark done. Take a screenshot of this list.";
             benchmarkRunning = false;
+            Macrophage.Paused = false;
         }
 
         void OnGUI()

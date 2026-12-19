@@ -53,6 +53,7 @@ namespace PathogenCommander.EngineTest
             Unit.All.Clear();
             HostCell.All.Clear();
             Macrophage.Eaten = 0;
+            Macrophage.Paused = false;
 
             var tmp = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             sphereMesh = tmp.GetComponent<MeshFilter>().sharedMesh;

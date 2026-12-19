@@ -11,6 +11,8 @@ namespace PathogenCommander.EngineTest
     public class Macrophage : MonoBehaviour
     {
         public static int Eaten;
+        /// The benchmark pauses macrophages so they don't eat the units it is counting.
+        public static bool Paused;
 
         public float senseRange = 14f;
         public float eatRange = 1.9f;
@@ -25,7 +27,9 @@ namespace PathogenCommander.EngineTest
 
         void Update()
         {
-            if (Time.time < busyUntil || !agent.isOnNavMesh) return;
+            if (!agent.isOnNavMesh) return;
+            agent.isStopped = Paused;
+            if (Paused || Time.time < busyUntil) return;
 
             if (prey != null && prey.Current != Unit.State.Flying &&
                 (prey.transform.position - transform.position).sqrMagnitude < eatRange * eatRange)
