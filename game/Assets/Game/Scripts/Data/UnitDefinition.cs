@@ -1,0 +1,93 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PathogenCommander
+{
+    public enum ImmuneBehavior
+    {
+        /// <summary>Not an immune cell (a pathogen unit).</summary>
+        None,
+        /// <summary>Macrophage: swallows any pathogen it reaches, then digests for a moment.</summary>
+        Phagocyte,
+        /// <summary>Neutrophil: fast, short-lived, attacks free pathogens (and the commander).</summary>
+        Attacker,
+        /// <summary>Killer T cell: ignores free units and destroys infected cells (your factories).</summary>
+        KillerT,
+        /// <summary>Antibodies: lock onto one form; hit it very hard, others weakly.</summary>
+        Antibody,
+    }
+
+    [Serializable]
+    public struct DamageMultiplier
+    {
+        public DamageType type;
+        [Tooltip("0 = immune, 1 = normal, 2 = double damage.")]
+        public float multiplier;
+    }
+
+    /// <summary>
+    /// Everything about one kind of unit, as data (design doc section 15, contract 5).
+    /// One asset per form: "Flu virus", "Mutant flu virus", "Macrophage", ...
+    /// Create more with Assets → Create → Pathogen Commander → Unit.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Pathogen Commander/Unit", fileName = "New unit")]
+    public class UnitDefinition : ScriptableObject
+    {
+        [Header("Identity (unit tags, contract 2)")]
+        public string displayName = "Unit";
+        [Tooltip("Short id used in logs and for antibody matching, e.g. \"flu_normal\".")]
+        public string formId = "unit";
+        public Team team = Team.Red;
+        public MicrobeType microbeType = MicrobeType.Virus;
+
+        [Header("Look (placeholder until real models)")]
+        public Color color = Color.white;
+        public float size = 0.6f;
+        [Tooltip("Optional model. If empty, a coloured sphere is used.")]
+        public GameObject modelPrefab;
+
+        [Header("Body")]
+        public float maxHealth = 10f;
+        public float moveSpeed = 6f;
+        [Tooltip("How much each damage type hurts this unit. Types not listed do normal damage.")]
+        public List<DamageMultiplier> damageMultipliers = new List<DamageMultiplier>();
+
+        [Header("Pathogen (red team)")]
+        [Tooltip("Viruses: can infect a healthy body cell, which then releases new units of this same form.")]
+        public bool infectsCells = true;
+        [Tooltip("How far a landed unit looks for a cell to infect.")]
+        public float seekRadius = 14f;
+        public float infectRange = 2.2f;
+        [Tooltip("Shown on the HUD and in the shop.")]
+        public bool startsUnlocked = true;
+        [Tooltip("Shown when the player selects a locked form.")]
+        public string lockedReason = "Locked.";
+
+        [Header("Immune cell (blue team)")]
+        public ImmuneBehavior behavior = ImmuneBehavior.None;
+        public DamageType damageType = DamageType.Physical;
+        public float damage = 5f;
+        public float attackRange = 1.9f;
+        public float attackCooldown = 0.8f;
+        [Tooltip("How far it notices targets.")]
+        public float aggroRadius = 14f;
+        [Tooltip("Phagocytes: seconds spent digesting after a meal.")]
+        public float digestTime = 0.6f;
+        [Tooltip("Seconds before it dies on its own. 0 = lives until killed. (Neutrophils are short-lived.)")]
+        public float lifetime = 0f;
+        [Tooltip("Damage dealt to the commander per hit (0 = ignores the commander).")]
+        public float commanderDamage = 0f;
+
+        [Header("Teaching")]
+        [Tooltip("1-2 sentences shown in a corner the first time this unit appears. Never pauses the game.")]
+        [TextArea(2, 4)] public string cardText = "";
+
+        public float MultiplierFor(DamageType type)
+        {
+            foreach (var m in damageMultipliers)
+                if (m.type == type) return m.multiplier;
+            return 1f;
+        }
+    }
+}

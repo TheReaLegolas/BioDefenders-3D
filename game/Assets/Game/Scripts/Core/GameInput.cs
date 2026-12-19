@@ -1,0 +1,88 @@
+using UnityEngine;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
+
+namespace PathogenCommander
+{
+    /// <summary>
+    /// Keyboard and mouse for the controls in design doc section 5.
+    /// Works with the new Input System (what the project uses) and the old Input Manager.
+    /// All key choices live here, so changing a key is a one-line edit.
+    /// </summary>
+    public static class GameInput
+    {
+        /// <summary>Set false while a menu is open, so clicks don't fire units.</summary>
+        public static bool GameplayEnabled = true;
+
+#if ENABLE_INPUT_SYSTEM
+        static Keyboard K => Keyboard.current;
+        static Mouse M => Mouse.current;
+        static bool Held(System.Func<Keyboard, UnityEngine.InputSystem.Controls.KeyControl> key) => K != null && key(K).isPressed;
+        static bool Down(System.Func<Keyboard, UnityEngine.InputSystem.Controls.KeyControl> key) => K != null && key(K).wasPressedThisFrame;
+
+        public static Vector2 Move()
+        {
+            if (!GameplayEnabled || K == null) return Vector2.zero;
+            float x = (K.dKey.isPressed ? 1f : 0f) - (K.aKey.isPressed ? 1f : 0f);
+            float y = (K.wKey.isPressed ? 1f : 0f) - (K.sKey.isPressed ? 1f : 0f);
+            return Vector2.ClampMagnitude(new Vector2(x, y), 1f);
+        }
+
+        public static Vector2 LookDelta() => !GameplayEnabled || M == null ? Vector2.zero : M.delta.ReadValue() * 0.1f;
+        public static bool Sprint => GameplayEnabled && Held(k => k.leftShiftKey);
+        public static bool JumpDown => GameplayEnabled && Down(k => k.spaceKey);
+        public static bool FireDown => GameplayEnabled && M != null && M.leftButton.wasPressedThisFrame;
+        public static bool RecallHeld => GameplayEnabled && M != null && M.rightButton.isPressed;
+        public static bool MeleeDown => GameplayEnabled && Down(k => k.qKey);
+        public static bool UseDown => GameplayEnabled && Down(k => k.eKey);
+        public static bool AbilityDown => GameplayEnabled && Down(k => k.rKey);
+        public static bool HoldToggleDown => GameplayEnabled && Down(k => k.gKey);
+        public static bool TabDown => Down(k => k.tabKey);
+        public static bool EscapeDown => Down(k => k.escapeKey);
+        public static bool AnyClickDown => M != null && M.leftButton.wasPressedThisFrame;
+
+        /// <summary>0-3 for keys 1-4 pressed this frame, otherwise -1.</summary>
+        public static int FormKeyDown()
+        {
+            if (!GameplayEnabled || K == null) return -1;
+            if (K.digit1Key.wasPressedThisFrame) return 0;
+            if (K.digit2Key.wasPressedThisFrame) return 1;
+            if (K.digit3Key.wasPressedThisFrame) return 2;
+            if (K.digit4Key.wasPressedThisFrame) return 3;
+            return -1;
+        }
+#else
+        public static Vector2 Move()
+        {
+            if (!GameplayEnabled) return Vector2.zero;
+            float x = (Input.GetKey(KeyCode.D) ? 1f : 0f) - (Input.GetKey(KeyCode.A) ? 1f : 0f);
+            float y = (Input.GetKey(KeyCode.W) ? 1f : 0f) - (Input.GetKey(KeyCode.S) ? 1f : 0f);
+            return Vector2.ClampMagnitude(new Vector2(x, y), 1f);
+        }
+
+        public static Vector2 LookDelta() => !GameplayEnabled ? Vector2.zero : new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
+        public static bool Sprint => GameplayEnabled && Input.GetKey(KeyCode.LeftShift);
+        public static bool JumpDown => GameplayEnabled && Input.GetKeyDown(KeyCode.Space);
+        public static bool FireDown => GameplayEnabled && Input.GetMouseButtonDown(0);
+        public static bool RecallHeld => GameplayEnabled && Input.GetMouseButton(1);
+        public static bool MeleeDown => GameplayEnabled && Input.GetKeyDown(KeyCode.Q);
+        public static bool UseDown => GameplayEnabled && Input.GetKeyDown(KeyCode.E);
+        public static bool AbilityDown => GameplayEnabled && Input.GetKeyDown(KeyCode.R);
+        public static bool HoldToggleDown => GameplayEnabled && Input.GetKeyDown(KeyCode.G);
+        public static bool TabDown => Input.GetKeyDown(KeyCode.Tab);
+        public static bool EscapeDown => Input.GetKeyDown(KeyCode.Escape);
+        public static bool AnyClickDown => Input.GetMouseButtonDown(0);
+
+        public static int FormKeyDown()
+        {
+            if (!GameplayEnabled) return -1;
+            if (Input.GetKeyDown(KeyCode.Alpha1)) return 0;
+            if (Input.GetKeyDown(KeyCode.Alpha2)) return 1;
+            if (Input.GetKeyDown(KeyCode.Alpha3)) return 2;
+            if (Input.GetKeyDown(KeyCode.Alpha4)) return 3;
+            return -1;
+        }
+#endif
+    }
+}

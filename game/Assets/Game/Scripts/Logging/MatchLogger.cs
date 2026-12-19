@@ -1,0 +1,193 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using UnityEngine;
+
+namespace PathogenCommander
+{
+    /// <summary>
+    /// Listens to the event bus and writes one MatchRecord per match (design doc section 16).
+    /// Records are kept on this computer (in the browser's storage for the web build) and can be
+    /// downloaded as CSV or JSON from the end screen or the pause menu.
+    /// </summary>
+    public class MatchLogger : MonoBehaviour
+    {
+        const string FileName = "pathogen_commander_matches.json";
+
+        public MatchRecord Current { get; private set; }
+        public int CardsShown { get; set; }
+
+        GameSession session;
+        readonly Dictionary<UnitDefinition, int> fired = new Dictionary<UnitDefinition, int>();
+        string furthest = "";
+
+        static string StorePath => Path.Combine(Application.persistentDataPath, FileName);
+
+        void Awake() => session = GetComponent<GameSession>();
+
+        void OnEnable()
+        {
+            EventBus.Subscribe<MatchStarted>(OnStarted);
+            EventBus.Subscribe<MatchEnded>(OnEnded);
+            EventBus.Subscribe<UnitFired>(OnFired);
+            EventBus.Subscribe<RegionCaptured>(OnCaptured);
+            EventBus.Subscribe<RegionLost>(OnLost);
+            EventBus.Subscribe<RetreatStarted>(OnRetreat);
+            EventBus.Subscribe<CellInfected>(OnInfected);
+            EventBus.Subscribe<CellDestroyed>(OnCellDestroyed);
+            EventBus.Subscribe<UnitDied>(OnUnitDied);
+            EventBus.Subscribe<CoughHappened>(OnCough);
+            EventBus.Subscribe<CommanderDied>(OnCommanderDied);
+            EventBus.Subscribe<MutationBought>(OnMutation);
+        }
+
+        void OnDisable()
+        {
+            EventBus.Unsubscribe<MatchStarted>(OnStarted);
+            EventBus.Unsubscribe<MatchEnded>(OnEnded);
+            EventBus.Unsubscribe<UnitFired>(OnFired);
+            EventBus.Unsubscribe<RegionCaptured>(OnCaptured);
+            EventBus.Unsubscribe<RegionLost>(OnLost);
+            EventBus.Unsubscribe<RetreatStarted>(OnRetreat);
+            EventBus.Unsubscribe<CellInfected>(OnInfected);
+            EventBus.Unsubscribe<CellDestroyed>(OnCellDestroyed);
+            EventBus.Unsubscribe<UnitDied>(OnUnitDied);
+            EventBus.Unsubscribe<CoughHappened>(OnCough);
+            EventBus.Unsubscribe<CommanderDied>(OnCommanderDied);
+            EventBus.Unsubscribe<MutationBought>(OnMutation);
+        }
+
+        void OnStarted(MatchStarted e)
+        {
+            fired.Clear();
+            furthest = session.Front != null ? session.Front.displayName : "";
+            Current = new MatchRecord
+            {
+                participantCode = e.participantCode,
+                matchNumber = CountMatchesOf(e.participantCode) + 1,
+                startedAt = DateTime.Now.ToString("s", CultureInfo.InvariantCulture),
+                coop = false,
+                mode = "attack",
+                route = session.Config.routeId,
+                vaccinated = e.vaccinated,
+                gameVersion = Application.version,
+            };
+        }
+
+        void OnFired(UnitFired e)
+        {
+            if (Current == null) return;
+            fired.TryGetValue(e.definition, out int n);
+            fired[e.definition] = n + 1;
+            Current.unitsFiredTotal++;
+            // Key teaching moment: using the mutant form against a vaccinated Ali (section 12.1, goal 6).
+            var normal = session.Config.playerForms.Count > 0 ? session.Config.playerForms[0] : null;
+            if (session.Vaccinated && e.definition != normal) Current.mutantUsedAgainstVaccinated = true;
+        }
+
+        void OnCaptured(RegionCaptured e)
+        {
+            if (Current == null) return;
+            Current.regionsCaptured++;
+            if (session.Front != null) furthest = session.Front.displayName;
+        }
+
+        void OnLost(RegionLost e) { if (Current != null) Current.regionsLost++; }
+        void OnRetreat(RetreatStarted e) { if (Current != null) Current.retreats++; }
+        void OnInfected(CellInfected e) { if (Current != null) Current.cellsInfected++; }
+        void OnCellDestroyed(CellDestroyed e) { if (Current != null && e.cause == DamageType.KillerT) Current.factoriesDestroyedByKillerT++; }
+        void OnUnitDied(UnitDied e) { if (Current != null && e.unit.Team == Team.Red) Current.unitsLostToImmuneSystem++; }
+        void OnCough(CoughHappened e) { if (Current != null) Current.coughs++; }
+        void OnCommanderDied(CommanderDied e) { if (Current != null) Current.commanderDeaths++; }
+        void OnMutation(MutationBought e) { if (Current != null) Current.mutationsBought.Add(e.mutation.id); }
+
+        void OnEnded(MatchEnded e)
+        {
+            if (Current == null) return;
+            Current.result = e.result.ToString().ToLowerInvariant();
+            Current.resultReason = e.reason;
+            Current.durationSeconds = Mathf.Round(session.ElapsedTime * 10f) / 10f;
+            Current.wavesSurvived = session.Waves.WavesSurvived;
+            Current.dayReached = session.Waves.Day;
+            Current.furthestRegion = furthest;
+            Current.cardsShown = CardsShown;
+            Current.formsFired.Clear();
+            foreach (var kv in fired) Current.formsFired.Add(new FormCount { form = kv.Key.formId, fired = kv.Value });
+
+            var all = Load();
+            all.matches.Add(Current);
+            Save(all);
+        }
+
+        // ---------- Storage ----------
+
+        public static MatchRecordList Load()
+        {
+            try
+            {
+                if (File.Exists(StorePath))
+                    return JsonUtility.FromJson<MatchRecordList>(File.ReadAllText(StorePath)) ?? new MatchRecordList();
+            }
+            catch (Exception ex) { Debug.LogWarning("Could not read saved matches: " + ex.Message); }
+            return new MatchRecordList();
+        }
+
+        static void Save(MatchRecordList list)
+        {
+            try { File.WriteAllText(StorePath, JsonUtility.ToJson(list, true)); }
+            catch (Exception ex) { Debug.LogError("Could not save the match: " + ex.Message); }
+        }
+
+        static int CountMatchesOf(string code)
+        {
+            int n = 0;
+            foreach (var m in Load().matches) if (m.participantCode == code) n++;
+            return n;
+        }
+
+        public static int SavedCount => Load().matches.Count;
+
+        // ---------- Export ----------
+
+        public static void DownloadJson()
+        {
+            FileDownload.Save($"pathogen_commander_{Stamp()}.json", JsonUtility.ToJson(Load(), true));
+        }
+
+        public static void DownloadCsv()
+        {
+            FileDownload.Save($"pathogen_commander_{Stamp()}.csv", ToCsv(Load()));
+        }
+
+        static string Stamp() => DateTime.Now.ToString("yyyy-MM-dd_HH-mm", CultureInfo.InvariantCulture);
+
+        static string ToCsv(MatchRecordList list)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("participant_code,match_number,started_at,coop,mode,route,vaccinated,result,result_reason,duration_s,waves_survived,day_reached," +
+                          "regions_captured,regions_lost,retreats,furthest_region,units_fired,forms_fired,mutant_vs_vaccinated,mutations," +
+                          "cells_infected,factories_destroyed_by_killer_t,units_lost,coughs,commander_deaths,dendritic_caught,cards_shown,sepsis_found,game_version");
+            var inv = CultureInfo.InvariantCulture;
+            foreach (var m in list.matches)
+            {
+                var forms = new StringBuilder();
+                foreach (var f in m.formsFired) forms.Append(forms.Length > 0 ? ";" : "").Append(f.form).Append('=').Append(f.fired);
+                sb.Append(Q(m.participantCode)).Append(',').Append(m.matchNumber).Append(',').Append(Q(m.startedAt)).Append(',')
+                  .Append(m.coop ? 1 : 0).Append(',').Append(Q(m.mode)).Append(',').Append(Q(m.route)).Append(',').Append(m.vaccinated ? 1 : 0).Append(',')
+                  .Append(Q(m.result)).Append(',').Append(Q(m.resultReason)).Append(',').Append(m.durationSeconds.ToString(inv)).Append(',')
+                  .Append(m.wavesSurvived).Append(',').Append(m.dayReached).Append(',')
+                  .Append(m.regionsCaptured).Append(',').Append(m.regionsLost).Append(',').Append(m.retreats).Append(',').Append(Q(m.furthestRegion)).Append(',')
+                  .Append(m.unitsFiredTotal).Append(',').Append(Q(forms.ToString())).Append(',').Append(m.mutantUsedAgainstVaccinated ? 1 : 0).Append(',')
+                  .Append(Q(string.Join(";", m.mutationsBought))).Append(',')
+                  .Append(m.cellsInfected).Append(',').Append(m.factoriesDestroyedByKillerT).Append(',').Append(m.unitsLostToImmuneSystem).Append(',')
+                  .Append(m.coughs).Append(',').Append(m.commanderDeaths).Append(',').Append(m.dendriticCellsCaught).Append(',').Append(m.cardsShown).Append(',')
+                  .Append(m.sepsisRouteFound ? 1 : 0).Append(',').Append(Q(m.gameVersion)).AppendLine();
+            }
+            return sb.ToString();
+        }
+
+        static string Q(string s) => "\"" + (s ?? "").Replace("\"", "\"\"") + "\"";
+    }
+}

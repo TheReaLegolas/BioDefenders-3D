@@ -1,0 +1,135 @@
+using UnityEngine;
+
+namespace PathogenCommander
+{
+    /// <summary>
+    /// A unit of the immune system (design doc section 9). What it does depends on its definition's behaviour:
+    /// - Phagocyte (macrophage): swallows any pathogen it reaches, then digests for a moment.
+    /// - Attacker (neutrophil): fast, short-lived, hits free pathogens and the commander.
+    /// - KillerT: ignores free units and destroys infected cells (your factories).
+    /// - Antibody: locks onto one form; hits it very hard and other forms only weakly (see Damage.Deal).
+    /// With nothing in reach, it heads for the infection, because the body sends its cells where the trouble is.
+    /// </summary>
+    public class ImmuneCell : Unit
+    {
+        /// <summary>Antibodies only: the form they were made for. Null = follow the body's current lock.</summary>
+        public UnitDefinition FixedAntibodyForm;
+        /// <summary>True for cells that belong to the current wave (the wave ends when they are gone).</summary>
+        public bool PartOfWave;
+
+        IDamageable target;
+        float busyUntil, nextThink, dieAt;
+
+        public override void Init(UnitDefinition definition, float healthMultiplier)
+        {
+            base.Init(definition, healthMultiplier);
+            dieAt = definition.lifetime > 0f ? Time.time + definition.lifetime * Random.Range(0.85f, 1.15f) : float.MaxValue;
+            nextThink = Time.time + Random.value * 0.3f;
+        }
+
+        public UnitDefinition AntibodyForm => FixedAntibodyForm != null ? FixedAntibodyForm
+            : (GameSession.Instance != null ? GameSession.Instance.AntibodyTarget : null);
+
+        void Update()
+        {
+            if (!IsAlive) return;
+
+            if (Time.time >= dieAt)
+            {
+                // Neutrophils are short-lived (section 9.1).
+                Remove();
+                Effects.Pop(transform.position, Definition.color * 0.6f, Definition.size * 0.7f);
+                return;
+            }
+
+            if (Time.time < busyUntil) { Stop(); return; }
+
+            if (Time.time >= nextThink)
+            {
+                nextThink = Time.time + 0.3f;
+                target = FindTarget();
+                if (target != null) MoveTo(target.Position);
+                else Roam();
+            }
+
+            if (target == null || !target.IsAlive) return;
+
+            float reach = Definition.attackRange + (target is HostCell ? 0.8f : 0f);
+            if ((target.Position - transform.position).sqrMagnitude > reach * reach) return;
+            Attack(target);
+        }
+
+        IDamageable FindTarget()
+        {
+            var pos = transform.position;
+            float r = Definition.aggroRadius;
+            switch (Definition.behavior)
+            {
+                case ImmuneBehavior.KillerT:
+                    // Killer T cells recognise infected cells, not free viruses.
+                    return HostCell.NearestInfected(pos, r);
+
+                case ImmuneBehavior.Antibody:
+                {
+                    var form = AntibodyForm;
+                    IDamageable best = form != null ? Nearest<Unit>(Unit.Red, pos, r, u => u.Definition == form) : null;
+                    // Nothing of their form nearby: they still stick to anything (weakly).
+                    return best ?? Nearest<Unit>(Unit.Red, pos, r * 0.5f, NotFlying);
+                }
+
+                case ImmuneBehavior.Attacker:
+                {
+                    IDamageable unit = Nearest<Unit>(Unit.Red, pos, r, NotFlying);
+                    var c = Commander.Instance;
+                    if (Definition.commanderDamage > 0f && c != null && c.IsAlive)
+                    {
+                        float dc = (c.Position - pos).sqrMagnitude;
+                        float du = unit != null ? (unit.Position - pos).sqrMagnitude : float.MaxValue;
+                        if (dc < r * r && dc < du) return c;
+                    }
+                    return unit;
+                }
+
+                default: // Phagocyte
+                    return Nearest<Unit>(Unit.Red, pos, r, NotFlying);
+            }
+        }
+
+        static bool NotFlying(Unit u) => !(u is PathogenUnit p) || p.Current != PathogenUnit.State.Flying;
+
+        void Attack(IDamageable t)
+        {
+            if (t is Commander)
+            {
+                Damage.Deal(t, new DamageInfo(Definition.damageType, Definition.commanderDamage, this));
+            }
+            else if (Definition.behavior == ImmuneBehavior.Antibody)
+            {
+                Damage.Deal(t, new DamageInfo(DamageType.Antibody, Definition.damage, this, AntibodyForm));
+            }
+            else
+            {
+                Damage.Deal(t, new DamageInfo(Definition.damageType, Definition.damage, this));
+            }
+
+            busyUntil = Time.time + (Definition.behavior == ImmuneBehavior.Phagocyte ? Definition.digestTime : Definition.attackCooldown);
+            if (!t.IsAlive) target = null;
+        }
+
+        void Roam()
+        {
+            // Head for the nearest trouble anywhere: infected cells for killer T cells, pathogens for the rest.
+            var pos = transform.position;
+            if (Definition.behavior == ImmuneBehavior.KillerT)
+            {
+                var cell = HostCell.NearestInfected(pos, 500f);
+                if (cell != null) MoveTo(cell.Position);
+                return;
+            }
+            var u = Nearest<Unit>(Unit.Red, pos, 500f, NotFlying);
+            if (u != null) { MoveTo(u.Position); return; }
+            var c = Commander.Instance;
+            if (c != null && c.IsAlive) MoveTo(c.Position);
+        }
+    }
+}

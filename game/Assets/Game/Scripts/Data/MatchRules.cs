@@ -1,0 +1,40 @@
+using UnityEngine;
+
+namespace PathogenCommander
+{
+    /// <summary>Rules of a match: army, regions, factories, combat (design doc sections 7 and 8).</summary>
+    [CreateAssetMenu(menuName = "Pathogen Commander/Match rules", fileName = "Match rules")]
+    public class MatchRules : ScriptableObject
+    {
+        [Header("Army (section 8.1)")]
+        public int startingUnits = 25;
+        [Tooltip("Factories stop releasing when the army is this big. The engine test ran 1000 at 60 fps; 400 leaves room for effects.")]
+        public int armyCap = 400;
+
+        [Header("Factories (infected cells, section 8.2)")]
+        public float factoryFirstRelease = 2.5f;
+        public float factoryReleaseInterval = 4f;
+        [Tooltip("New viruses one infected cell releases before it bursts and dies.")]
+        public int factoryReleaseCount = 6;
+
+        [Header("Regions (section 7)")]
+        [Tooltip("Part of a region's cells that must be infected for 100% control.")]
+        [Range(0.1f, 1f)] public float infectFractionToCapture = 0.7f;
+        [Tooltip("A foothold of at least this much control, falling to 0, loses the region.")]
+        [Range(0f, 1f)] public float footholdThreshold = 0.10f;
+        [Tooltip("A captured region is lost below this control.")]
+        [Range(0f, 1f)] public float capturedLossThreshold = 0.30f;
+        [Tooltip("Seconds a cell destroyed by a killer T cell takes to grow back as a healthy cell (0 = never).")]
+        public float cellRegrowTime = 40f;
+
+        [Header("Mutation points (section 8.4)")]
+        public int pointsPerRegionCaptured = 2;
+        public int pointsPerWaveSurvived = 1;
+
+        [Header("Combat")]
+        [Tooltip("Antibodies hit the form they were made for very hard, others only this much (section 9.2).")]
+        public float antibodyOffTargetMultiplier = 0.1f;
+        [Tooltip("Antibodies lock onto the form fired most in the last this-many shots.")]
+        public int antibodyLockWindow = 30;
+    }
+}

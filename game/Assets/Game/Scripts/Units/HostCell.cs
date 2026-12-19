@@ -1,0 +1,165 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PathogenCommander
+{
+    /// <summary>
+    /// A body cell that a virus can infect (design doc section 8.2).
+    /// Healthy → Infected (a factory: swells and releases new viruses of the form that infected it)
+    /// → Burst (dead after its last release). Killer T cells destroy infected cells early.
+    /// Cells destroyed by killer T cells grow back as healthy cells after a while (the airway lining repairs itself).
+    /// Place these in a level by hand, or let the setup menu scatter them.
+    /// </summary>
+    public class HostCell : MonoBehaviour, IDamageable
+    {
+        public enum CellState { Healthy, Infected, Burst, Destroyed }
+
+        public static readonly List<HostCell> All = new List<HostCell>();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { All.Clear(); FactorySpeed = 1f; }
+
+        [Tooltip("Health against killer T cells once infected.")]
+        public float infectedHealth = 30f;
+
+        public CellState State { get; private set; } = CellState.Healthy;
+        public UnitDefinition InfectedBy { get; private set; }
+        public Region Region { get; set; }
+
+        public bool IsHealthy => State == CellState.Healthy;
+        public bool IsInfected => State == CellState.Infected;
+        /// <summary>Counts toward region control: infected, or burst by the virus (not yet regrown).</summary>
+        public bool CountsAsTaken => State == CellState.Infected || State == CellState.Burst;
+
+        // IDamageable: only an infected cell can be hurt, and only by killer T cells.
+        public Team Team => Team.Blue;
+        public bool IsAlive => State == CellState.Infected;
+        public Vector3 Position => transform.position;
+
+        Renderer rend;
+        Vector3 baseScale;
+        float health;
+        Coroutine routine;
+
+        void Awake()
+        {
+            rend = GetComponentInChildren<Renderer>();
+            baseScale = transform.localScale;
+        }
+
+        void OnEnable() => All.Add(this);
+        void OnDisable() => All.Remove(this);
+
+        public float ResistanceMultiplier(in DamageInfo hit) => hit.type == DamageType.KillerT ? 1f : 0f;
+
+        public bool TakeDamage(float amount, in DamageInfo hit)
+        {
+            if (State != CellState.Infected) return false;
+            health -= amount;
+            if (health > 0f) return false;
+            // Killer T cells make the infected cell die, taking its virus factory with it.
+            SetState(CellState.Destroyed);
+            EventBus.Publish(new CellDestroyed { cell = this, cause = hit.type });
+            return true;
+        }
+
+        public void Infect(UnitDefinition virus)
+        {
+            if (State != CellState.Healthy) return;
+            InfectedBy = virus;
+            health = infectedHealth;
+            SetState(CellState.Infected);
+            EventBus.Publish(new CellInfected { cell = this, by = virus });
+        }
+
+        void SetState(CellState s)
+        {
+            State = s;
+            if (routine != null) StopCoroutine(routine);
+            routine = null;
+            var cfg = GameSession.Instance != null ? GameSession.Instance.Config : null;
+
+            switch (s)
+            {
+                case CellState.Healthy:
+                    transform.localScale = baseScale;
+                    SetMaterial(cfg != null ? cfg.cellMaterial : null);
+                    break;
+                case CellState.Infected:
+                    SetMaterial(cfg != null ? cfg.infectedCellMaterial : null);
+                    routine = StartCoroutine(Factory());
+                    break;
+                case CellState.Burst:
+                case CellState.Destroyed:
+                    transform.localScale = baseScale * 0.55f;
+                    SetMaterial(cfg != null ? cfg.deadCellMaterial : null);
+                    Effects.Pop(transform.position, new Color(0.6f, 0.3f, 0.5f), baseScale.x);
+                    // Cells killed by killer T cells are replaced by new healthy cells, so the region's control
+                    // falls and the virus has to win it back. Cells the virus burst stay counted as taken.
+                    if (s == CellState.Destroyed && cfg != null && cfg.rules.cellRegrowTime > 0f)
+                        routine = StartCoroutine(Regrow(cfg.rules.cellRegrowTime));
+                    break;
+            }
+        }
+
+        void SetMaterial(Material m)
+        {
+            if (rend != null && m != null) rend.sharedMaterial = m;
+        }
+
+        IEnumerator Factory()
+        {
+            var rules = GameSession.Instance.Config.rules;
+            yield return new WaitForSeconds(rules.factoryFirstRelease);
+            for (int i = 0; i < rules.factoryReleaseCount; i++)
+            {
+                // Swell as new viruses are assembled inside.
+                transform.localScale = baseScale * (1f + 0.08f * (i + 1));
+                if (!Army.AtCap)
+                {
+                    var spawnAt = transform.position + Random.insideUnitSphere.normalized * baseScale.x;
+                    var unit = Army.Spawn(InfectedBy, spawnAt);
+                    if (unit != null)
+                    {
+                        // New viruses wait here; the commander collects them with recall (right click).
+                        // Your ammo only grows if you keep infecting cells and collecting what they release.
+                        unit.Wait();
+                        EventBus.Publish(new CellReleasedUnit { cell = this, unit = unit });
+                    }
+                }
+                yield return new WaitForSeconds(rules.factoryReleaseInterval / FactorySpeed);
+            }
+            // The used-up cell bursts and dies.
+            SetState(CellState.Burst);
+        }
+
+        /// <summary>Global factory speed (fever will lower it later: fever slows virus replication).</summary>
+        public static float FactorySpeed = 1f;
+
+        IEnumerator Regrow(float seconds)
+        {
+            yield return new WaitForSeconds(seconds * Random.Range(0.8f, 1.2f));
+            InfectedBy = null;
+            SetState(CellState.Healthy);
+        }
+
+        public static HostCell NearestHealthy(Vector3 from, float radius) => Nearest(from, radius, true);
+        public static HostCell NearestInfected(Vector3 from, float radius) => Nearest(from, radius, false);
+
+        static HostCell Nearest(Vector3 from, float radius, bool healthy)
+        {
+            HostCell best = null;
+            float bestSq = radius * radius;
+            foreach (var c in All)
+            {
+                if (healthy ? !c.IsHealthy : !c.IsInfected) continue;
+                // Only cells in regions that are open to the player count (no infecting through walls).
+                if (healthy && c.Region != null && !c.Region.IsOpen) continue;
+                float d = (c.transform.position - from).sqrMagnitude;
+                if (d < bestSq) { bestSq = d; best = c; }
+            }
+            return best;
+        }
+    }
+}

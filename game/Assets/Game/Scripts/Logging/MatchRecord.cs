@@ -1,0 +1,61 @@
+using System;
+using System.Collections.Generic;
+
+namespace PathogenCommander
+{
+    [Serializable]
+    public class FormCount
+    {
+        public string form;
+        public int fired;
+    }
+
+    /// <summary>
+    /// Everything logged about one match, for the TÜBİTAK analysis (design doc section 16).
+    /// No names: only the participant code. Defense-mode fields come with defense mode.
+    /// </summary>
+    [Serializable]
+    public class MatchRecord
+    {
+        public string participantCode;
+        public int matchNumber;
+        public string startedAt;      // ISO 8601, local time of the computer
+        public bool coop;             // co-op matches are left out of the analysis (section 14.1)
+        public string mode = "attack";
+        public string route;
+        public bool vaccinated;
+        public string gameVersion;
+
+        public string result;         // win / loss / sepsis / quit
+        public string resultReason;
+        public float durationSeconds;
+        public int wavesSurvived;
+        public int dayReached;
+
+        public int regionsCaptured;
+        public int regionsLost;
+        public int retreats;
+        public string furthestRegion;
+
+        public List<FormCount> formsFired = new List<FormCount>();
+        public int unitsFiredTotal;
+        public bool mutantUsedAgainstVaccinated;
+        public List<string> mutationsBought = new List<string>();
+
+        public int cellsInfected;
+        public int factoriesDestroyedByKillerT;
+        public int unitsLostToImmuneSystem;
+        public int coughs;
+        public int commanderDeaths;
+
+        public int dendriticCellsCaught;   // attack mode, comes with the carry mechanic (section 12.3)
+        public int cardsShown;
+        public bool sepsisRouteFound;
+    }
+
+    [Serializable]
+    public class MatchRecordList
+    {
+        public List<MatchRecord> matches = new List<MatchRecord>();
+    }
+}

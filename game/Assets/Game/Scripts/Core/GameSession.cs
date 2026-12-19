@@ -1,0 +1,237 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PathogenCommander
+{
+    /// <summary>
+    /// Runs one match: the commander, the starting army, the front line, mutation points,
+    /// the antibody lock, and win / lose (design doc sections 6 and 7).
+    /// There is one in each level scene, next to a WaveDirector, a MatchLogger and the GameUI.
+    /// </summary>
+    [RequireComponent(typeof(WaveDirector))]
+    public class GameSession : MonoBehaviour
+    {
+        public static GameSession Instance { get; private set; }
+        public static Transform UnitRoot { get; private set; }
+        public static Transform ImmuneRoot { get; private set; }
+
+        [Tooltip("All the numbers for this route.")]
+        public GameConfig config;
+        [Tooltip("Where the commander starts (its blue arrow is the facing).")]
+        public Transform commanderStart;
+
+        public GameConfig Config => config;
+        public MatchPhase Phase { get; set; } = MatchPhase.NotStarted;
+        public int FrontIndex { get; private set; }
+        public int MutationPoints { get; private set; }
+        public bool Vaccinated { get; private set; }
+        public string ParticipantCode { get; private set; } = "";
+        public float MatchStartTime { get; private set; }
+        public float ElapsedTime => Phase == MatchPhase.NotStarted ? 0f : (Phase == MatchPhase.Ended ? endTime : Time.time) - MatchStartTime;
+        public MatchResult Result { get; private set; }
+        public string ResultReason { get; private set; } = "";
+        public int Retreats { get; private set; }
+        public WaveDirector Waves { get; private set; }
+        public List<Region> Regions { get; } = new List<Region>();
+        public Region Front => FrontIndex < Regions.Count ? Regions[FrontIndex] : null;
+
+        /// <summary>The form antibodies currently hunt: the one you fired most recently (section 9.3).</summary>
+        public UnitDefinition AntibodyTarget { get; private set; }
+
+        readonly HashSet<UnitDefinition> unlockedForms = new HashSet<UnitDefinition>();
+        readonly HashSet<MutationDefinition> bought = new HashSet<MutationDefinition>();
+        readonly Queue<UnitDefinition> recentShots = new Queue<UnitDefinition>();
+        float endTime, nextWipeCheck;
+
+        void Awake()
+        {
+            Instance = this;
+            Waves = GetComponent<WaveDirector>();
+            UnitRoot = new GameObject("Army").transform;
+            ImmuneRoot = new GameObject("Immune system").transform;
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            EventBus.Unsubscribe<RegionCaptured>(OnRegionCaptured);
+            EventBus.Unsubscribe<RegionLost>(OnRegionLost);
+        }
+
+        void Start()
+        {
+            if (config == null) { Debug.LogError("GameSession needs a Game Config asset.", this); enabled = false; return; }
+
+            Regions.AddRange(Region.All);
+            Regions.Sort((a, b) => a.order.CompareTo(b.order));
+            for (int i = 0; i < Regions.Count; i++) { Regions[i].Index = i; Regions[i].SetGateOpen(false); }
+            foreach (var r in Regions) r.CollectCells();
+
+            if (RuntimeNavMesh.Instance != null) RuntimeNavMesh.Instance.BuildNow();
+            else Debug.LogError("No RuntimeNavMesh in the scene: units can't walk.", this);
+
+            foreach (var f in config.playerForms) if (f != null && f.startsUnlocked) unlockedForms.Add(f);
+
+            EventBus.Subscribe<RegionCaptured>(OnRegionCaptured);
+            EventBus.Subscribe<RegionLost>(OnRegionLost);
+
+            // The commander is in the level before the match starts, so the start screen has a view.
+            var start = commanderStart != null ? commanderStart : transform;
+            Commander.Create(config.commander, start.position, start.rotation);
+        }
+
+        // ---------- Starting and ending ----------
+
+        public void StartMatch(string participantCode, bool vaccinated)
+        {
+            ParticipantCode = participantCode;
+            Vaccinated = vaccinated;
+            MatchStartTime = Time.time;
+            Phase = MatchPhase.Calm;
+            Army.Reset();
+
+            var c = Commander.Instance;
+            var def = config.playerForms.Count > 0 ? config.playerForms[0] : null;
+            if (def != null)
+                for (int i = 0; i < config.rules.startingUnits; i++)
+                    Army.Spawn(def, c.transform.position + Army.SlotOffset(i, 2f) - c.FlatForward * 2f);
+
+            EventBus.Publish(new MatchStarted { participantCode = participantCode, vaccinated = vaccinated });
+            Waves.Begin();
+            Ticker.Post(vaccinated ? "Ali got his flu shot this year. His antibodies are ready." : "Ali feels fine. For now.");
+        }
+
+        public void EndMatch(MatchResult result, string reason)
+        {
+            if (Phase == MatchPhase.Ended) return;
+            Phase = MatchPhase.Ended;
+            Result = result;
+            ResultReason = reason;
+            endTime = Time.time;
+            EventBus.Publish(new MatchEnded { result = result, reason = reason });
+        }
+
+        void Update()
+        {
+            if (Phase != MatchPhase.Calm && Phase != MatchPhase.Wave) return;
+            if (Time.time < nextWipeCheck) return;
+            nextWipeCheck = Time.time + 1f;
+
+            // Losing the whole army (no units, no infected cells still making more) = game over (section 7.3).
+            if (Army.Total == 0)
+            {
+                bool factories = false;
+                foreach (var cell in HostCell.All) if (cell.IsInfected) { factories = true; break; }
+                if (!factories) EndMatch(MatchResult.Loss, "Your whole army is gone, and no infected cells are left to make more viruses.");
+            }
+        }
+
+        // ---------- The front line (section 7) ----------
+
+        /// <summary>Where the commander respawns: the last captured region, else the start.</summary>
+        public Vector3 RespawnPoint
+        {
+            get
+            {
+                for (int i = Mathf.Min(FrontIndex, Regions.Count - 1); i >= 0; i--)
+                    if (Regions[i].State == RegionState.Captured) return Regions[i].RallyPosition;
+                return commanderStart != null ? commanderStart.position : transform.position;
+            }
+        }
+
+        void OnRegionCaptured(RegionCaptured e)
+        {
+            AddPoints(config.rules.pointsPerRegionCaptured);
+            if (!string.IsNullOrEmpty(e.region.symptomLine)) Ticker.Post(e.region.symptomLine);
+
+            if (e.region.Index != FrontIndex) { Radio.Say($"We took back the {e.region.displayName.ToLower()}!"); return; }
+
+            FrontIndex++;
+            if (FrontIndex >= Regions.Count)
+            {
+                EndMatch(MatchResult.Win, "Every region is yours. Ali is sick in bed.");
+                return;
+            }
+            Radio.Say($"{e.region.displayName} is ours! The way to the {Front.displayName.ToLower()} is open.");
+            EventBus.Publish(new FrontAdvanced { newFront = Front });
+        }
+
+        void OnRegionLost(RegionLost e)
+        {
+            int lostIndex = e.region.Index;
+            if (lostIndex == 0)
+            {
+                EndMatch(MatchResult.Loss, $"The immune system cleared the {e.region.displayName.ToLower()}, where you came in.");
+                return;
+            }
+
+            // Automatic retreat (section 7.3): the front moves back to the lost region,
+            // and everyone falls back to the region before it.
+            for (int i = lostIndex; i < Regions.Count; i++) Regions[i].ResetToEnemy();
+            FrontIndex = lostIndex;
+            var to = Regions[lostIndex - 1];
+            Retreats++;
+            EventBus.Publish(new RetreatStarted { from = e.region, to = to });
+            Radio.Say($"Retreat! We lost the {e.region.displayName.ToLower()}. Fall back to the {to.displayName.ToLower()}!");
+            CameraShake.Add(0.4f);
+
+            var rally = to.RallyPosition;
+            Army.RetreatTo(rally);
+            if (Commander.Instance != null) Commander.Instance.TeleportTo(rally);
+        }
+
+        // ---------- Mutations (section 8.4) ----------
+
+        public void AddPoints(int n)
+        {
+            if (n <= 0) return;
+            MutationPoints += n;
+            EventBus.Publish(new MutationPointsChanged { points = MutationPoints });
+        }
+
+        public bool IsFormUnlocked(UnitDefinition def) => unlockedForms.Contains(def);
+        public bool IsBought(MutationDefinition m) => bought.Contains(m);
+
+        /// <summary>Why a mutation can't be bought right now, or null if it can.</summary>
+        public string WhyCantBuy(MutationDefinition m)
+        {
+            if (bought.Contains(m)) return "Already yours.";
+            if (Phase != MatchPhase.Calm) return "Mutations can only change in the calm between waves.";
+            if (m.requires != null && !bought.Contains(m.requires)) return $"Needs {m.requires.displayName} first.";
+            if (MutationPoints < m.cost) return $"Needs {m.cost} points (you have {MutationPoints}).";
+            return null;
+        }
+
+        public bool Buy(MutationDefinition m)
+        {
+            if (WhyCantBuy(m) != null) return false;
+            MutationPoints -= m.cost;
+            bought.Add(m);
+            if (m.unlocksForm != null) unlockedForms.Add(m.unlocksForm);
+            EventBus.Publish(new MutationBought { mutation = m });
+            EventBus.Publish(new MutationPointsChanged { points = MutationPoints });
+            return true;
+        }
+
+        // ---------- Antibody lock (section 9.3) ----------
+
+        public void RecordFired(UnitDefinition def)
+        {
+            recentShots.Enqueue(def);
+            while (recentShots.Count > Mathf.Max(1, config.rules.antibodyLockWindow)) recentShots.Dequeue();
+
+            var counts = new Dictionary<UnitDefinition, int>();
+            UnitDefinition top = null;
+            int best = 0;
+            foreach (var d in recentShots)
+            {
+                counts.TryGetValue(d, out int n);
+                counts[d] = ++n;
+                if (n > best) { best = n; top = d; }
+            }
+            if (top == AntibodyTarget) return;
+            AntibodyTarget = top;
+            EventBus.Publish(new AntibodiesLocked { form = top });
+        }
+    }
+}

@@ -4,8 +4,9 @@ Read `docs/design.md` at the start of every session, before writing code. Its se
 
 ## Layout
 - `game/`: the Unity project. **Unity 6.6 (6000.6.12f1)**, URP, C#. Open this folder in Unity Hub.
+- `game/Assets/Game/`: the game. How the parts fit: `docs/contracts.md`. Test map: menu **Pathogen Commander → Core → Create core test scene**.
 - `game/Assets/EngineTest/`: the engine test (passed; see `docs/engine-test.md`). Keep it until the real game has its own benchmark, but don't build the game on top of it.
-- `docs/`: design document and other docs.
+- `docs/`: design document, `contracts.md` (code contracts), `biology_to_check.md` (every fact the game uses, for the teacher).
 
 ## Working with Unity
 - Write C# scripts, ScriptableObjects and editor scripts. Scene layout is done in the Unity editor by the team.

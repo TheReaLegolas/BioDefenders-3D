@@ -1,0 +1,155 @@
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace PathogenCommander
+{
+    /// <summary>
+    /// A unit of the player's army (design doc section 8.1).
+    /// Follows the commander, flies when fired, then finds its own target:
+    /// viruses look for a healthy body cell to infect; in a "cross" region they head for the far side.
+    /// </summary>
+    public class PathogenUnit : Unit
+    {
+        /// <summary>Waiting: just released by a cell; stays there until the commander recalls it.</summary>
+        public enum State { Following, Flying, Seeking, Holding, Idle, Waiting }
+
+        public State Current { get; private set; } = State.Following;
+        public bool WithCommander => Current == State.Following;
+        /// <summary>Position in the swarm around the commander (set by Army).</summary>
+        public int SlotIndex;
+
+        HostCell targetCell;
+        Vector3 flightFrom, flightTo, holdPoint;
+        float flightStart, flightDuration, flightArc;
+        float nextThink;
+
+        public override void Init(UnitDefinition definition, float healthMultiplier)
+        {
+            base.Init(definition, healthMultiplier);
+            nextThink = Time.time + Random.value * 0.3f;
+        }
+
+        // ---------- Orders ----------
+
+        public void Follow(bool evenIfFlying = false)
+        {
+            if (Current == State.Flying && !evenIfFlying) return;
+            Current = State.Following;
+            targetCell = null;
+        }
+
+        public void Hold(Vector3 point)
+        {
+            if (Current != State.Following) return;
+            Current = State.Holding;
+            holdPoint = point;
+        }
+
+        /// <summary>Freshly released by an infected cell: wait here to be collected (recall).</summary>
+        public void Wait()
+        {
+            Current = State.Waiting;
+            Stop();
+        }
+
+        /// <summary>Fire this unit in an arc to a point (left click).</summary>
+        public void Launch(Vector3 to, float arcHeight)
+        {
+            Current = State.Flying;
+            targetCell = null;
+            flightFrom = transform.position + Vector3.up;
+            flightTo = to;
+            flightArc = arcHeight;
+            float distance = Vector3.Distance(flightFrom, flightTo);
+            flightDuration = Mathf.Clamp(distance / 28f, 0.2f, 1.6f);
+            flightStart = Time.time;
+            if (agent.enabled) agent.enabled = false;
+        }
+
+        // ---------- Behaviour ----------
+
+        void Update()
+        {
+            if (!IsAlive) return;
+
+            if (Current == State.Flying) { Fly(); return; }
+
+            MucusZone.PushAgent(agent);
+
+            if (Time.time < nextThink) return;
+            nextThink = Time.time + 0.25f;
+
+            switch (Current)
+            {
+                case State.Following:
+                    var c = Commander.Instance;
+                    if (c != null && c.IsAlive) MoveTo(Army.FollowPoint(c, SlotIndex));
+                    break;
+                case State.Holding:
+                    MoveTo(holdPoint + Army.SlotOffset(SlotIndex, 2f));
+                    break;
+                case State.Seeking:
+                case State.Idle:
+                    Seek();
+                    break;
+            }
+        }
+
+        void Fly()
+        {
+            float t = (Time.time - flightStart) / flightDuration;
+            if (t >= 1f) { Land(); return; }
+            var p = Vector3.Lerp(flightFrom, flightTo, t);
+            p.y += Mathf.Sin(t * Mathf.PI) * flightArc;
+            transform.position = p;
+        }
+
+        void Land()
+        {
+            if (!WarpTo(flightTo))
+            {
+                // Landed somewhere with no floor (e.g. a wall top): drop back next to the commander.
+                var c = Commander.Instance;
+                if (c == null || !WarpTo(c.transform.position)) { Remove(); return; }
+            }
+            Current = State.Seeking;
+            nextThink = 0f;
+        }
+
+        void Seek()
+        {
+            if (Definition.infectsCells)
+            {
+                if (targetCell == null || !targetCell.IsHealthy)
+                    targetCell = HostCell.NearestHealthy(transform.position, Definition.seekRadius);
+
+                if (targetCell != null)
+                {
+                    Current = State.Seeking;
+                    if ((targetCell.Position - transform.position).sqrMagnitude <= Definition.infectRange * Definition.infectRange)
+                    {
+                        // Viruses only multiply inside a host cell (section 8.2): the virus enters the cell
+                        // and the cell becomes a factory for new viruses of this same form.
+                        targetCell.Infect(Definition);
+                        Remove();
+                        return;
+                    }
+                    MoveTo(targetCell.Position);
+                    return;
+                }
+            }
+
+            // Nothing to infect here. In a "cross" region, walk on to the far side.
+            var region = Region.At(transform.position);
+            if (region != null && region.kind == RegionKind.Cross && region.crossGoal != null && region.State != RegionState.Captured)
+            {
+                Current = State.Seeking;
+                MoveTo(region.crossGoal.position + Army.SlotOffset(SlotIndex, 2.5f));
+                return;
+            }
+
+            Current = State.Idle;
+            Stop();
+        }
+    }
+}

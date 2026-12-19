@@ -1,0 +1,31 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace PathogenCommander
+{
+    /// <summary>
+    /// The one asset a match reads. It points at all the other settings assets.
+    /// A route (flu, norovirus, ...) will get its own GameConfig.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Pathogen Commander/Game config", fileName = "Game config")]
+    public class GameConfig : ScriptableObject
+    {
+        public string routeId = "flu";
+        public string routeName = "Droplet: flu";
+
+        public CommanderSettings commander;
+        public MatchRules rules;
+        public WaveSettings waves;
+
+        [Tooltip("The forms on keys 1-4, in order.")]
+        public List<UnitDefinition> playerForms = new List<UnitDefinition>();
+        [Tooltip("The mutation shop (Tab).")]
+        public List<MutationDefinition> mutations = new List<MutationDefinition>();
+
+        [Header("Placeholder materials (filled in by the setup menu)")]
+        public Material unitMaterial;
+        public Material cellMaterial;
+        public Material infectedCellMaterial;
+        public Material deadCellMaterial;
+    }
+}
