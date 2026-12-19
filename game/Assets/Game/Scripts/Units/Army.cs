@@ -112,6 +112,59 @@ namespace PathogenCommander
             return n;
         }
 
+        static NavMeshPath reachPath;
+
+        /// <summary>
+        /// Where a unit fired from 'from' toward 'target' can land: on the floor, and somewhere it can walk back
+        /// to the commander from (not on a wall top, not behind a wall or a closed gate, not in the sky).
+        /// Steps back along the shot until such a spot is found.
+        /// </summary>
+        public static bool ResolveLanding(Vector3 from, Vector3 target, out Vector3 landing)
+        {
+            landing = from;
+            if (!NavMesh.SamplePosition(from, out var start, 4f, NavMesh.AllAreas)) return false;
+            if (Reachable(start.position, target, 2.5f, out landing)) return true;
+
+            var back = from - target; back.y = 0f;
+            float dist = back.magnitude;
+            if (dist < 0.01f) return false;
+            back /= dist;
+            for (float d = 1.5f; d <= dist; d += 1.5f)
+            {
+                var p = target + back * d;
+                p.y = start.position.y;   // the commander's floor height: never aim at the sky
+                if (Reachable(start.position, p, 3f, out landing)) return true;
+            }
+            landing = start.position;
+            return true;
+        }
+
+        static bool Reachable(Vector3 start, Vector3 point, float radius, out Vector3 landing)
+        {
+            landing = point;
+            if (!NavMesh.SamplePosition(point, out var hit, radius, NavMesh.AllAreas)) return false;
+            reachPath ??= new NavMeshPath();
+            if (!NavMesh.CalculatePath(start, hit.position, NavMesh.AllAreas, reachPath)
+                || reachPath.status != NavMeshPathStatus.PathComplete) return false;
+            landing = hit.position;
+            return true;
+        }
+
+        /// <summary>E: call back every unit of yours within range, wherever you are looking.</summary>
+        public static int RecallAll(Vector3 origin, float range)
+        {
+            int n = 0;
+            float sq = range * range;
+            foreach (var u in Unit.Red)
+            {
+                if (!(u is PathogenUnit p) || p.WithCommander || p.Current == PathogenUnit.State.Flying) continue;
+                if ((p.transform.position - origin).sqrMagnitude > sq) continue;
+                p.Follow();
+                n++;
+            }
+            return n;
+        }
+
         /// <summary>G: the army holds this spot, or follows again.</summary>
         public static void ToggleHold(Vector3 point)
         {

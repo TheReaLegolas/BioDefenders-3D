@@ -55,6 +55,7 @@ namespace PathogenCommander
             if (GameInput.FireDown && Time.time >= nextFire) Fire();
             Recalling = GameInput.RecallHeld;
             if (Recalling) Recall();
+            if (GameInput.UseDown) RecallAll();
             if (GameInput.HoldToggleDown) ToggleHold();
             if (GameInput.MeleeDown && Time.time >= nextMelee) Melee();
         }
@@ -96,6 +97,8 @@ namespace PathogenCommander
                 ? hit.point + (hit.normal.y < 0.5f ? hit.normal * 0.8f : Vector3.zero)   // aimed at a wall: land in front of it
                 : ray.origin + ray.direction * s.maxFireDistance;
 
+            // Decide where it lands now, so it never flies off over a wall or into the sky.
+            if (Army.ResolveLanding(transform.position, point, out var landing)) point = landing;
             unit.Launch(point, s.arcHeight);
             nextFire = Time.time + s.fireCooldown;
             CommanderLauncher.Kick();
@@ -113,6 +116,12 @@ namespace PathogenCommander
                 nextRecallRadio = Time.time + 2f;
                 Radio.Say(n == 1 ? "One unit coming back." : $"{n} units coming back.");
             }
+        }
+
+        void RecallAll()
+        {
+            int n = Army.RecallAll(transform.position, commander.Settings.recallAllRange);
+            Radio.Say(n == 0 ? "Everyone nearby is already with you." : $"Calling everyone back: {n} units coming.");
         }
 
         void ToggleHold()

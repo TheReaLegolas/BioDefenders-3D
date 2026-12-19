@@ -34,7 +34,6 @@ namespace PathogenCommander
         bool hadLock;
         float scale = 1f;
         GUIStyle label, small, big, title, box, button, centered;
-        Vector2 shopScroll;
         static readonly Regex CodePattern = new Regex(@"^[A-Za-z]{1,3}-?\d{1,4}$");
 
         void Awake()
@@ -278,8 +277,8 @@ namespace PathogenCommander
 
             GUI.Label(new Rect(x, y, w, 200 * scale),
                 "WASD move · Mouse look · Shift sprint · Space jump\n" +
-                "Left click fire a virus · Hold right click call units back · G hold / follow\n" +
-                "1-4 choose form · Q melee · Tab mutations · Esc pause", small);
+                "Left click fire a virus · Hold right click call back the units you look at · E call everyone back\n" +
+                "G hold / follow · 1-4 choose form · Q melee (3 in a row = heavy hit) · Tab mutations · Esc pause", small);
             y += 100 * scale;
             DrawSensitivity(x, y, w);
             y += 50 * scale;
@@ -517,48 +516,183 @@ namespace PathogenCommander
             GUI.matrix = m;
         }
 
+        // ---------- Mutation screen: one column per kind, everything visible at once ----------
+
+        static readonly MutationCategory[] Columns =
+            { MutationCategory.Copying, MutationCategory.GettingThrough, MutationCategory.Hiding, MutationCategory.FightingBack };
+        static readonly Dictionary<MutationCategory, Texture2D> categoryIcons = new Dictionary<MutationCategory, Texture2D>();
+
         void DrawTab()
         {
-            float w = 720 * scale, h = 560 * scale, x = (W - w) / 2, y = (H - h) / 2;
-            Panel(new Rect(x, y, w, h), 0.85f);
-            GUI.Label(new Rect(x, y + 10 * scale, w, 40 * scale), "Mutations", title);
-            GUI.Label(new Rect(x, y + 52 * scale, w, 30 * scale),
-                session.Phase == MatchPhase.Calm ? $"Points: {session.MutationPoints}   ·   calm: you can mutate now" : $"Points: {session.MutationPoints}   ·   mutations change only in the calm between waves", centered);
+            float w = Mathf.Min(W - 40, 1200 * scale), h = Mathf.Min(H - 40, 660 * scale);
+            float x = (W - w) / 2, y = (H - h) / 2;
+            Panel(new Rect(x, y, w, h), 0.9f);
+            GUI.Label(new Rect(x, y + 8 * scale, w, 40 * scale), "Mutations", title);
+            GUI.Label(new Rect(x, y + 48 * scale, w, 28 * scale),
+                $"<b>{session.MutationPoints}</b> points   ·   the game is paused while you choose   ·   mouse over a card to learn more", centered);
 
-            float ly = y + 96 * scale;
-            var view = new Rect(x + 20 * scale, ly, w - 40 * scale, 300 * scale);
-            var content = new Rect(0, 0, view.width - 20, Mathf.Max(view.height, session.Config.mutations.Count * 92 * scale));
-            shopScroll = GUI.BeginScrollView(view, shopScroll, content);
-            float iy = 0;
-            foreach (var m in session.Config.mutations)
+            // Columns.
+            var mutations = session.Config.mutations;
+            float pad = 18 * scale, gap = 14 * scale;
+            float colW = (w - pad * 2 - gap * (Columns.Length - 1)) / Columns.Length;
+            float top = y + 88 * scale, infoH = 92 * scale, bottomH = 66 * scale;
+            float areaH = h - (top - y) - infoH - bottomH - 10 * scale;
+            int most = 1;
+            foreach (var c in Columns)
             {
-                if (m == null) continue;
-                bool have = session.IsBought(m);
-                string why = session.WhyCantBuy(m);
-                GUI.Label(new Rect(0, iy, content.width - 190 * scale, 28 * scale), $"<b>{m.displayName}</b>  ({m.cost} pt)", label);
-                GUI.Label(new Rect(0, iy + 28 * scale, content.width - 190 * scale, 56 * scale), have ? "Yours. " + m.description : m.description, small);
-                GUI.enabled = why == null;
-                if (GUI.Button(new Rect(content.width - 180 * scale, iy + 8 * scale, 170 * scale, 40 * scale), have ? "Bought" : "Mutate", button))
-                {
-                    if (session.Buy(m)) Radio.Say($"Mutation: {m.displayName}!");
-                }
-                GUI.enabled = true;
-                if (why != null && !have) GUI.Label(new Rect(content.width - 180 * scale, iy + 50 * scale, 180 * scale, 40 * scale), $"<color=#bbbbbb>{why}</color>", small);
-                iy += 92 * scale;
+                int n = 0;
+                foreach (var m in mutations) if (m != null && MutationInfo.CategoryOf(m) == c) n++;
+                most = Mathf.Max(most, n);
             }
-            GUI.EndScrollView();
+            float headH = 54 * scale;
+            float cardH = Mathf.Min(122 * scale, (areaH - headH - gap * most) / most);
 
-            float by = y + h - 70 * scale;
-            if (session.Phase == MatchPhase.Calm && GUI.Button(new Rect(x + 20 * scale, by, 300 * scale, 50 * scale), "Start the next wave now", button))
+            MutationDefinition hovered = null;
+            var mouse = Event.current.mousePosition;
+            for (int ci = 0; ci < Columns.Length; ci++)
+            {
+                var cat = Columns[ci];
+                var col = MutationInfo.ColorOf(cat);
+                float cx = x + pad + ci * (colW + gap);
+                // Column header: icon, name, what it is for.
+                var old = GUI.color;
+                GUI.color = col;
+                GUI.DrawTexture(new Rect(cx, top + 4 * scale, 40 * scale, 40 * scale), CategoryIcon(cat));
+                GUI.color = old;
+                GUI.Label(new Rect(cx + 48 * scale, top, colW - 48 * scale, 26 * scale), $"<b>{MutationInfo.Title(cat)}</b>", label);
+                GUI.Label(new Rect(cx + 48 * scale, top + 24 * scale, colW - 48 * scale, 24 * scale), $"<color=#bbbbbb>{MutationInfo.Subtitle(cat)}</color>", small);
+
+                float cy = top + headH;
+                foreach (var m in mutations)
+                {
+                    if (m == null || MutationInfo.CategoryOf(m) != cat) continue;
+                    var card = new Rect(cx, cy, colW, cardH);
+                    if (card.Contains(mouse)) hovered = m;
+                    DrawMutationCard(m, card, col, card.Contains(mouse));
+                    cy += cardH + gap;
+                }
+            }
+
+            // Info bar: the full explanation of the card under the mouse.
+            var info = new Rect(x + pad, y + h - bottomH - infoH, w - pad * 2, infoH - 8 * scale);
+            Panel(info, 0.5f);
+            if (hovered != null)
+            {
+                string why = session.IsBought(hovered) ? null : session.WhyCantBuy(hovered);
+                GUI.Label(new Rect(info.x + 10 * scale, info.y + 6 * scale, info.width - 20 * scale, info.height - 10 * scale),
+                    $"<b>{hovered.displayName}.</b> {hovered.description}" + (why != null ? $"\n<color=#ffb27a>{why}</color>" : ""), small);
+            }
+            else
+                GUI.Label(new Rect(info.x + 10 * scale, info.y + 6 * scale, info.width - 20 * scale, info.height - 10 * scale),
+                    "<color=#bbbbbb>Click a card to mutate. Some need another one first; two of them can't be owned together.</color>", small);
+
+            float by = y + h - bottomH + 6 * scale;
+            if (session.Phase == MatchPhase.Calm && GUI.Button(new Rect(x + pad, by, 300 * scale, 48 * scale), "Start the next wave now", button))
             {
                 session.Waves.StartWaveNow();
                 screen = Screen.Playing; SetPlayMode(true);
             }
-            if (GUI.Button(new Rect(x + w - 220 * scale, by, 200 * scale, 50 * scale), "Back (Tab)", button))
+            if (GUI.Button(new Rect(x + w - pad - 200 * scale, by, 200 * scale, 48 * scale), "Back (Tab)", button))
             {
                 screen = Screen.Playing; SetPlayMode(true);
             }
         }
+
+        void DrawMutationCard(MutationDefinition m, Rect r, Color col, bool hover)
+        {
+            bool have = session.IsBought(m);
+            string why = have ? null : session.WhyCantBuy(m);
+            bool canBuy = !have && why == null;
+
+            // Card background: tinted when owned, brighter under the mouse, dim when it can't be bought.
+            var old = GUI.color;
+            GUI.color = have ? new Color(col.r * 0.45f, col.g * 0.45f, col.b * 0.45f, 0.95f)
+                      : new Color(0.16f, 0.12f, 0.16f, hover ? 1f : 0.92f);
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = canBuy || have ? col : new Color(0.45f, 0.45f, 0.45f);
+            GUI.DrawTexture(new Rect(r.x, r.y, 5 * scale, r.height), Texture2D.whiteTexture);   // colour strip
+            float icon = Mathf.Min(56 * scale, r.height - 16 * scale);
+            GUI.DrawTexture(new Rect(r.x + 12 * scale, r.y + 8 * scale, icon, icon), m.icon != null ? m.icon : CategoryIcon(MutationInfo.CategoryOf(m)));
+            GUI.color = old;
+
+            float tx = r.x + 20 * scale + icon, tw = r.xMax - tx - 8 * scale;
+            GUI.Label(new Rect(tx, r.y + 4 * scale, tw - 50 * scale, 26 * scale), $"<b>{m.displayName}</b>", label);
+            GUI.Label(new Rect(r.xMax - 58 * scale, r.y + 4 * scale, 50 * scale, 26 * scale), $"<b>{m.cost}</b> pt", new GUIStyle(small) { alignment = TextAnchor.UpperRight });
+            GUI.Label(new Rect(tx, r.y + 30 * scale, tw, r.height - 58 * scale), MutationInfo.Short(m), small);
+
+            string status = have ? "<color=#9dff9d><b>YOURS</b></color>"
+                          : canBuy ? "<color=#ffe27a><b>CLICK TO MUTATE</b></color>"
+                          : $"<color=#999999>{ShortWhy(m, why)}</color>";
+            GUI.Label(new Rect(tx, r.yMax - 26 * scale, tw, 24 * scale), status, small);
+
+            if (canBuy && GUI.Button(r, GUIContent.none, GUIStyle.none))
+            {
+                if (session.Buy(m)) Radio.Say($"Mutation: {m.displayName}!");
+            }
+        }
+
+        string ShortWhy(MutationDefinition m, string why)
+        {
+            if (m.requires != null && !session.IsBought(m.requires)) return $"Needs {m.requires.displayName}";
+            if (session.MutationPoints < m.cost) return $"Needs {m.cost - session.MutationPoints} more pt";
+            return why ?? "";
+        }
+
+        /// <summary>Placeholder pictures, one per kind, drawn in code until there is real art.</summary>
+        static Texture2D CategoryIcon(MutationCategory c)
+        {
+            if (categoryIcons.TryGetValue(c, out var t) && t != null) return t;
+            const int s = 64;
+            t = new Texture2D(s, s, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[s * s];
+            for (int y = 0; y < s; y++)
+            for (int x = 0; x < s; x++)
+            {
+                var p = new Vector2(x + 0.5f, y + 0.5f);
+                float d; // distance outside the shape (<0 inside)
+                switch (c)
+                {
+                    case MutationCategory.Copying:
+                        // Two viruses side by side: one becomes two.
+                        d = Mathf.Min(Ring(p, new Vector2(23, 32), 13, 3.5f), Disc(p, new Vector2(43, 32), 13));
+                        break;
+                    case MutationCategory.GettingThrough:
+                    {
+                        // An arrow through a wall of mucus.
+                        float wall = Mathf.Max(Mathf.Abs(p.x - 30) - 4, Mathf.Abs(p.y - 32) - 24);
+                        float shaft = Mathf.Max(Mathf.Abs(p.y - 32) - 4, Mathf.Max(8 - p.x, p.x - 44));
+                        float head = Mathf.Max(p.x - 58, Mathf.Abs(p.y - 32) - (58 - p.x) * 0.8f);
+                        head = Mathf.Max(head, 42 - p.x);
+                        d = Mathf.Min(Mathf.Min(shaft, head), wall + (Mathf.Abs(p.y - 32) < 7 ? 99 : 0));
+                        break;
+                    }
+                    case MutationCategory.Hiding:
+                    {
+                        // A virus whose coat is broken up (a changed shape): a dashed ring around a dot.
+                        float ang = Mathf.Atan2(p.y - 32, p.x - 32);
+                        bool gap = Mathf.Repeat(ang * 8f / Mathf.PI, 2f) < 0.7f;
+                        d = Mathf.Min(gap ? 99 : Ring(p, new Vector2(32, 32), 22, 4f), Disc(p, new Vector2(32, 32), 8));
+                        break;
+                    }
+                    default:
+                    {
+                        // A spiky virus.
+                        float ang = Mathf.Atan2(p.y - 32, p.x - 32);
+                        float spikes = 18 + 9 * Mathf.Pow(Mathf.Abs(Mathf.Cos(ang * 4f)), 6f);
+                        d = Vector2.Distance(p, new Vector2(32, 32)) - spikes;
+                        break;
+                    }
+                }
+                px[y * s + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(0.5f - d));
+            }
+            t.SetPixels32(px);
+            t.Apply();
+            categoryIcons[c] = t;
+            return t;
+        }
+
+        static float Disc(Vector2 p, Vector2 c, float r) => Vector2.Distance(p, c) - r;
+        static float Ring(Vector2 p, Vector2 c, float r, float thick) => Mathf.Abs(Vector2.Distance(p, c) - r) - thick;
 
         void DrawPause()
         {

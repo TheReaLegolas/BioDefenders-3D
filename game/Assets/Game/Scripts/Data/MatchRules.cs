@@ -17,6 +17,8 @@ namespace PathogenCommander
         public float fleeRadius = 4.5f;
         [Tooltip("How far they run before going back to what they were doing.")]
         public float fleeDistance = 5f;
+        [Tooltip("Speed boost while running away (1 = normal).")]
+        public float fleeSpeedMultiplier = 1.35f;
 
         [Header("Factories (infected cells, section 8.2)")]
         public float factoryFirstRelease = 2.5f;

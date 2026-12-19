@@ -137,6 +137,17 @@ namespace PathogenCommander.EditorTools
             // Two ways to get more viruses per cell: everywhere, or deep in the lungs. Pick one.
             if (mBurst.excludes == null) { mBurst.excludes = mDeep; EditorUtility.SetDirty(mBurst); }
 
+            // Short card lines (filled in when empty, so text the team edited is kept).
+            Short(mMutant, "A new shape antibodies don't know yet.");
+            Short(mFaster, "Infected cells copy you 30% faster.");
+            Short(mNa, "Mucus barely slows you down.");
+            Short(mQuick, "New viruses leave cells much sooner.");
+            Short(mNs1, "Weakens the cells' interferon alarm.");
+            Short(mPb1, "Macrophages that eat you get hurt.");
+            Short(mBurst, "+2 viruses from every infected cell.");
+            Short(mDeep, "+3 viruses from cells deep in the lungs.");
+            Short(mDrift, "A third shape: antibodies lose track again.");
+
             return CoreTestSetup.Asset<GameConfig>($"{dir}/Game config (flu).asset", g =>
             {
                 g.routeId = "flu"; g.routeName = "Droplet: flu";
@@ -148,6 +159,13 @@ namespace PathogenCommander.EditorTools
                 g.actNames = new[] { "Getting in", "Spreading", "The body fights back" };
                 g.actPlaces = new[] { "The nose", "The throat", "The lungs" };
             });
+        }
+
+        static void Short(MutationDefinition m, string text)
+        {
+            if (!string.IsNullOrEmpty(m.shortText)) return;
+            m.shortText = text;
+            EditorUtility.SetDirty(m);
         }
 
         // ================= Level =================

@@ -130,8 +130,11 @@ namespace PathogenCommander
         public bool WarpTo(Vector3 position)
         {
             if (!NavMesh.SamplePosition(position, out var hit, 4f, NavMesh.AllAreas)) return false;
+            // Put the unit on the NavMesh before switching its agent on; switching it on in mid-air
+            // makes Unity warn "Failed to create agent because it is not close enough to the NavMesh".
+            transform.position = hit.position;
             if (!agent.enabled) agent.enabled = true;
-            agent.Warp(hit.position);
+            else agent.Warp(hit.position);
             return true;
         }
 

@@ -124,14 +124,7 @@ namespace PathogenCommander
 
         void Land()
         {
-            // Land only where the unit can walk back to you from. Over a wall or behind a closed gate,
-            // step back along the shot until there is such a spot, else drop next to the commander.
-            bool landed = false;
-            var back = flightFrom - flightTo; back.y = 0f;
-            float dist = back.magnitude;
-            for (float d = 0f; d <= dist && !landed; d += 1.5f)
-                landed = TryLandReachable(flightTo + (dist > 0.01f ? back / dist * d : Vector3.zero));
-            if (!landed)
+            if (!Army.ResolveLanding(flightFrom, flightTo, out var spot) || !WarpTo(spot))
             {
                 var c = Commander.Instance;
                 if (c == null || !WarpTo(c.transform.position)) { Remove(); return; }
@@ -149,46 +142,72 @@ namespace PathogenCommander
             var session = GameSession.Instance;
             if (session == null) return false;
             var rules = session.Config.rules;
-            if (rules.fleeRadius <= 0f) return false;
+            float r = rules.fleeRadius;
+            if (r <= 0f || !AgentReady) { EndFlee(); return false; }
             if (targetCell != null && (targetCell.Position - transform.position).sqrMagnitude
-                < Definition.infectRange * Definition.infectRange * 4f) return false;
+                < Definition.infectRange * Definition.infectRange * 4f) { EndFlee(); return false; }
 
+            // Add up the push from every threat nearby, closer ones pushing harder.
             var pos = transform.position;
-            var threat = Nearest<ImmuneCell>(Blue, pos, rules.fleeRadius, IsThreat);
-            if (threat == null) return false;
-            var away = pos - threat.transform.position; away.y = 0f;
-            if (away.sqrMagnitude < 0.01f) away = Random.insideUnitSphere;
-            away.y = 0f;
-            var to = pos + away.normalized * rules.fleeDistance;
-            if (NavMesh.SamplePosition(to, out var hit, 2f, NavMesh.AllAreas)) MoveTo(hit.position);
-            else
+            Vector3 push = Vector3.zero;
+            bool any = false;
+            foreach (var u in Blue)
             {
-                // Cornered against a wall: run sideways instead.
-                var side = Vector3.Cross(Vector3.up, away.normalized) * (SlotIndex % 2 == 0 ? 1f : -1f);
-                if (NavMesh.SamplePosition(pos + side * rules.fleeDistance, out hit, 2f, NavMesh.AllAreas)) MoveTo(hit.position);
+                if (!(u is ImmuneCell cell) || !IsThreat(cell)) continue;
+                var v = pos - cell.transform.position; v.y = 0f;
+                float d = v.magnitude;
+                if (d > r) continue;
+                any = true;
+                push += (d > 0.01f ? v / d : Random.insideUnitSphere) * (1.2f - d / r);
             }
+            if (!any) { EndFlee(); return false; }
+            push.y = 0f;
+            var pushDir = push.sqrMagnitude > 0.0001f ? push.normalized : Vector3.zero;
+
+            // Try 12 directions; prefer away from the threats, toward the commander, with room to run,
+            // and not ending up next to another immune cell. This also gets units out of corners.
+            var c = Commander.Instance;
+            var toCommander = Vector3.zero;
+            if (c != null && c.IsAlive) { toCommander = c.transform.position - pos; toCommander.y = 0f; toCommander.Normalize(); }
+            float best = float.MinValue;
+            Vector3 bestEnd = pos;
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i * Mathf.PI / 6f;
+                var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+                float reach = rules.fleeDistance;
+                if (NavMesh.Raycast(pos, pos + dir * rules.fleeDistance, out var hit, NavMesh.AllAreas)) reach = hit.distance;
+                if (reach < 0.8f) continue;
+                var end = pos + dir * reach;
+                float score = Vector3.Dot(dir, pushDir) * 2f + Vector3.Dot(dir, toCommander) * 0.7f + reach / rules.fleeDistance;
+                foreach (var u in Blue)
+                {
+                    if (!(u is ImmuneCell cell) || !IsThreat(cell)) continue;
+                    var e = end - cell.transform.position; e.y = 0f;
+                    float d = e.magnitude;
+                    if (d < r) score -= 2.5f * (1f - d / r);
+                }
+                if (score > best) { best = score; bestEnd = end; }
+            }
+            if (best == float.MinValue) { EndFlee(); return false; }
+            fleeing = true;
+            SetSpeedMultiplier(rules.fleeSpeedMultiplier);
+            MoveTo(bestEnd);
             return true;
+        }
+
+        bool fleeing;
+        void EndFlee()
+        {
+            if (!fleeing) return;
+            fleeing = false;
+            SetSpeedMultiplier(1f);
         }
 
         static bool IsThreat(ImmuneCell c)
         {
             // Killer T cells only go for infected cells, and a dazed cell can't do anything for now.
             return c.Definition.behavior != ImmuneBehavior.KillerT && Time.time >= c.StaggeredUntil;
-        }
-
-        static NavMeshPath reachPath;
-
-        bool TryLandReachable(Vector3 point)
-        {
-            if (!NavMesh.SamplePosition(point, out var hit, 2.5f, NavMesh.AllAreas)) return false;
-            var c = Commander.Instance;
-            if (c != null && NavMesh.SamplePosition(c.transform.position, out var from, 4f, NavMesh.AllAreas))
-            {
-                reachPath ??= new NavMeshPath();
-                if (!NavMesh.CalculatePath(from.position, hit.position, NavMesh.AllAreas, reachPath)
-                    || reachPath.status != NavMeshPathStatus.PathComplete) return false;
-            }
-            return WarpTo(hit.position);
         }
 
         void Seek()

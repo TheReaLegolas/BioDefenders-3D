@@ -9,12 +9,21 @@ namespace PathogenCommander
     /// units and cells that already exist, so a choice is always noticeable (section 3.8).
     /// Every effect here must match real biology: list new ones in docs/biology_to_check.md.
     /// </summary>
+    /// <summary>The columns of the mutation screen. Auto picks one from the effects.</summary>
+    public enum MutationCategory { Auto, Copying, GettingThrough, Hiding, FightingBack }
+
     [CreateAssetMenu(menuName = "Pathogen Commander/Mutation", fileName = "New mutation")]
     public class MutationDefinition : ScriptableObject
     {
         public string displayName = "Mutation";
         public string id = "mutation";
+        [Tooltip("One short line on the card (about 6 words). Empty = the first sentence of the description.")]
+        public string shortText = "";
+        [Tooltip("The full explanation, shown when the mouse is over the card.")]
         [TextArea(2, 4)] public string description = "";
+        public MutationCategory category = MutationCategory.Auto;
+        [Tooltip("Picture on the card (optional; a placeholder for the category is drawn until there is art).")]
+        public Texture2D icon;
         public int cost = 1;
         [Tooltip("Must be bought first (optional).")]
         public MutationDefinition requires;
@@ -38,6 +47,53 @@ namespace PathogenCommander
         public float interferonBlock;
         [Tooltip("A macrophage that swallows one of your viruses takes this much damage.")]
         public float damageToPhagocytes;
+    }
+
+    public static class MutationInfo
+    {
+        public static MutationCategory CategoryOf(MutationDefinition m)
+        {
+            if (m.category != MutationCategory.Auto) return m.category;
+            if (m.damageToPhagocytes > 0f) return MutationCategory.FightingBack;
+            if (m.unlocksForm != null || m.interferonBlock > 0f) return MutationCategory.Hiding;
+            if (m.mucusResistance > 0f || m.extraReleasesDeepLung > 0) return MutationCategory.GettingThrough;
+            return MutationCategory.Copying;
+        }
+
+        public static string Short(MutationDefinition m)
+        {
+            if (!string.IsNullOrEmpty(m.shortText)) return m.shortText;
+            var d = m.description ?? "";
+            int dot = d.IndexOf(". ");
+            return dot > 0 ? d.Substring(0, dot + 1) : d;
+        }
+
+        public static string Title(MutationCategory c) => c switch
+        {
+            MutationCategory.Copying => "Copying",
+            MutationCategory.GettingThrough => "Getting through",
+            MutationCategory.Hiding => "Hiding",
+            MutationCategory.FightingBack => "Fighting back",
+            _ => "Other",
+        };
+
+        public static string Subtitle(MutationCategory c) => c switch
+        {
+            MutationCategory.Copying => "make more viruses",
+            MutationCategory.GettingThrough => "pass the body's barriers",
+            MutationCategory.Hiding => "dodge the alarm and antibodies",
+            MutationCategory.FightingBack => "hurt immune cells",
+            _ => "",
+        };
+
+        public static Color ColorOf(MutationCategory c) => c switch
+        {
+            MutationCategory.Copying => new Color(0.95f, 0.45f, 0.75f),
+            MutationCategory.GettingThrough => new Color(0.45f, 0.8f, 0.95f),
+            MutationCategory.Hiding => new Color(0.6f, 0.95f, 0.5f),
+            MutationCategory.FightingBack => new Color(1f, 0.6f, 0.3f),
+            _ => Color.gray,
+        };
     }
 
     /// <summary>The sum of all owned mutations. Read through GameSession.Instance.Mods.</summary>
