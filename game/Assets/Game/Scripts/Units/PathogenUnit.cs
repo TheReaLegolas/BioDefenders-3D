@@ -101,24 +101,56 @@ namespace PathogenCommander
             if (t >= 1f) { Land(); return; }
             var p = Vector3.Lerp(flightFrom, flightTo, t);
             p.y += Mathf.Sin(t * Mathf.PI) * flightArc;
-            transform.position = p;
             if (NoseHair.All.Count > 0 && NoseHair.Catches(p))
             {
                 Effects.Pop(p, Definition.color, Definition.size);
                 Remove();
+                return;
             }
+            var last = transform.position;
+            // Hit a wall on the way: drop down on this side of it instead of flying through.
+            if (Physics.Linecast(last, p, out var wall, ~0, QueryTriggerInteraction.Ignore)
+                && !(wall.collider is CharacterController) && wall.normal.y < 0.5f)
+            {
+                transform.position = wall.point + wall.normal * 0.6f;
+                flightTo = transform.position;
+                Land();
+                return;
+            }
+            transform.position = p;
         }
 
         void Land()
         {
-            if (!WarpTo(flightTo))
+            // Land only where the unit can walk back to you from. Over a wall or behind a closed gate,
+            // step back along the shot until there is such a spot, else drop next to the commander.
+            bool landed = false;
+            var back = flightFrom - flightTo; back.y = 0f;
+            float dist = back.magnitude;
+            for (float d = 0f; d <= dist && !landed; d += 1.5f)
+                landed = TryLandReachable(flightTo + (dist > 0.01f ? back / dist * d : Vector3.zero));
+            if (!landed)
             {
-                // Landed somewhere with no floor (e.g. a wall top): drop back next to the commander.
                 var c = Commander.Instance;
                 if (c == null || !WarpTo(c.transform.position)) { Remove(); return; }
             }
             Current = State.Seeking;
             nextThink = 0f;
+        }
+
+        static NavMeshPath reachPath;
+
+        bool TryLandReachable(Vector3 point)
+        {
+            if (!NavMesh.SamplePosition(point, out var hit, 2.5f, NavMesh.AllAreas)) return false;
+            var c = Commander.Instance;
+            if (c != null && NavMesh.SamplePosition(c.transform.position, out var from, 4f, NavMesh.AllAreas))
+            {
+                reachPath ??= new NavMeshPath();
+                if (!NavMesh.CalculatePath(from.position, hit.position, NavMesh.AllAreas, reachPath)
+                    || reachPath.status != NavMeshPathStatus.PathComplete) return false;
+            }
+            return WarpTo(hit.position);
         }
 
         void Seek()

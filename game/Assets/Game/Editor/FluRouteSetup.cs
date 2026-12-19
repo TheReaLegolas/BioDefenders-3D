@@ -267,6 +267,21 @@ namespace PathogenCommander.EditorTools
             for (int i = 0; i < r.Count; i++) r[i].order = i;
             for (int i = 6; i < 9; i++) r[i].lowerAirway = true;
 
+            // Body map (HUD), front view: the person's right lung is on the viewer's left, and it's the bigger one.
+            var map = new[]
+            {
+                new[] { new Vector2(0.5f, 0.29f) },                              // Nostril
+                new[] { new Vector2(0.5f, 0.17f) },                              // Nasal cavity
+                new[] { new Vector2(0.5f, 0.23f) },                              // Back of the nose
+                new[] { new Vector2(0.5f, 0.36f) },                              // Throat
+                new[] { new Vector2(0.5f, 0.43f) },                              // Voice box
+                new[] { new Vector2(0.5f, 0.53f) },                              // Windpipe
+                new[] { new Vector2(0.42f, 0.62f), new Vector2(0.58f, 0.62f) },  // Bronchi
+                new[] { new Vector2(0.36f, 0.72f), new Vector2(0.65f, 0.72f) },  // Bronchioles
+                new[] { new Vector2(0.33f, 0.83f), new Vector2(0.67f, 0.83f) },  // Air sacs
+            };
+            for (int i = 0; i < r.Count; i++) r[i].bodyMapPoints = map[i];
+
             Goal(r[0], new Vector3(0f, Y1, 21f), 10);
             Goal(r[4], new Vector3(0f, Y2, 156f), 14);
 

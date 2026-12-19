@@ -204,6 +204,25 @@ namespace PathogenCommander
             EventBus.Publish(new MutationPointsChanged { points = MutationPoints });
         }
 
+        /// <summary>A new form arrives with a first batch next to the commander, so it can be used right away.</summary>
+        void GiveStarterUnits(UnitDefinition form)
+        {
+            var c = Commander.Instance;
+            int n = 0;
+            if (c != null)
+                for (int i = 0; i < config.rules.newFormStarterUnits && !Army.AtCap; i++)
+                {
+                    var u = Army.Spawn(form, c.transform.position - c.FlatForward * 2f + Army.SlotOffset(i, 2f));
+                    if (u == null) continue;
+                    u.Follow();
+                    n++;
+                }
+            int key = config.playerForms.IndexOf(form) + 1;
+            Radio.Say(n > 0
+                ? $"Copying errors made {n} {form.displayName.ToLower()}es. They're with you: press {key}. Fire them into cells to make more."
+                : $"{form.displayName} unlocked: press {key}. Fire them into cells to make more.");
+        }
+
         public bool IsFormUnlocked(UnitDefinition def) => unlockedForms.Contains(def);
         public bool IsBought(MutationDefinition m) => bought.Contains(m);
 
@@ -225,7 +244,11 @@ namespace PathogenCommander
             MutationPoints -= m.cost;
             bought.Add(m);
             Mods.Add(m);
-            if (m.unlocksForm != null) unlockedForms.Add(m.unlocksForm);
+            if (m.unlocksForm != null)
+            {
+                unlockedForms.Add(m.unlocksForm);
+                GiveStarterUnits(m.unlocksForm);
+            }
             EventBus.Publish(new MutationBought { mutation = m });
             EventBus.Publish(new MutationPointsChanged { points = MutationPoints });
             return true;

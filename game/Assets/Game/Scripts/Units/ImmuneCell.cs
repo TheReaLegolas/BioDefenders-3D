@@ -46,6 +46,12 @@ namespace PathogenCommander
                 return;
             }
 
+            if (knockback.sqrMagnitude > 0.01f)
+            {
+                if (AgentReady) agent.Move(knockback * Time.deltaTime);
+                knockback = Vector3.MoveTowards(knockback, Vector3.zero, 40f * Time.deltaTime);
+            }
+
             if (Time.time < busyUntil) { Stop(); return; }
 
             if (Time.time >= nextThink)
@@ -132,6 +138,21 @@ namespace PathogenCommander
             busyUntil = Time.time + (Definition.behavior == ImmuneBehavior.Phagocyte ? Definition.digestTime : Definition.attackCooldown);
             if (!t.IsAlive) target = null;
         }
+
+        /// <summary>Hit by the commander's melee: drop the target, stop for a moment, get pushed back.</summary>
+        public void Stagger(float seconds, Vector3 push)
+        {
+            busyUntil = Mathf.Max(busyUntil, Time.time + seconds);
+            nextThink = busyUntil;
+            target = null;
+            StaggeredUntil = busyUntil;
+            knockback = push * 5f;   // slides about 'push' metres over a quarter second
+        }
+
+        Vector3 knockback;
+
+        /// <summary>For the HUD/visuals: the cell is dazed until this time.</summary>
+        public float StaggeredUntil { get; private set; }
 
         void Roam()
         {

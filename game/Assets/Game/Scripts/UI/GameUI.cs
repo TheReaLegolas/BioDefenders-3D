@@ -398,7 +398,99 @@ namespace PathogenCommander
                 GUI.Label(new Rect(W - cw - 12 * scale, 48 * scale, cw, 80 * scale), cardUnit.cardText, small);
             }
 
+            DrawBodyMap(c);
             DrawUnderAttackArrow(c);
+        }
+
+        // ---------- Body map: where you are inside Ali, instead of a game-style minimap ----------
+
+        static Texture2D bodyTexture, dotTexture;
+
+        /// <summary>A front view of the head and chest, drawn once in code (placeholder until real art).</summary>
+        static Texture2D BodyTexture()
+        {
+            if (bodyTexture != null) return bodyTexture;
+            const int w = 128, h = 192;
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                float fy = h - 1 - y; // texture rows go bottom-up; work top-down
+                bool head = Sq((x - 64f) / 27f) + Sq((fy - 38f) / 33f) <= 1f;
+                bool neck = x >= 52 && x <= 76 && fy >= 66 && fy <= 96;
+                bool chest = fy >= 92 && Mathf.Abs(x - 64f) <= 58f - Mathf.Max(0f, 104f - fy) * 1.4f;
+                bool lungL = Sq((x - 44f) / 19f) + Sq((fy - 146f) / 34f) <= 1f;
+                bool lungR = Sq((x - 84f) / 17f) + Sq((fy - 146f) / 34f) <= 1f;
+                bool airway = (Mathf.Abs(x - 64f) <= 3f && fy >= 44f && fy <= 118f) || (fy <= 50f && fy >= 30f && Mathf.Abs(x - 64f) <= 7f);
+                Color c = Color.clear;
+                if (head || neck || chest) c = new Color(1f, 0.85f, 0.85f, 0.22f);
+                if (lungL || lungR) c = new Color(1f, 0.55f, 0.65f, 0.38f);
+                if (airway) c = new Color(1f, 0.7f, 0.75f, 0.55f);
+                px[y * w + x] = c;
+            }
+            t.SetPixels32(px);
+            t.Apply();
+            return bodyTexture = t;
+        }
+
+        static float Sq(float v) => v * v;
+
+        static Texture2D DotTexture()
+        {
+            if (dotTexture != null) return dotTexture;
+            const int s = 32;
+            var t = new Texture2D(s, s, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear };
+            var px = new Color32[s * s];
+            for (int y = 0; y < s; y++)
+            for (int x = 0; x < s; x++)
+            {
+                float d = new Vector2(x - 15.5f, y - 15.5f).magnitude;
+                px[y * s + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(15.5f - d));
+            }
+            t.SetPixels32(px);
+            t.Apply();
+            return dotTexture = t;
+        }
+
+        void DrawBodyMap(Commander c)
+        {
+            bool any = false;
+            foreach (var r in session.Regions) if (r.bodyMapPoints != null && r.bodyMapPoints.Length > 0) { any = true; break; }
+            if (!any) return;
+
+            float mw = 150 * scale, mh = 225 * scale;
+            float mx = W - mw - 18 * scale, my = H * 0.5f - mh * 0.62f;
+            Panel(new Rect(mx - 6, my - 26 * scale, mw + 12, mh + 32 * scale), 0.45f);
+            GUI.Label(new Rect(mx, my - 24 * scale, mw, 22 * scale), "<b>Inside Ali</b>", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
+            GUI.DrawTexture(new Rect(mx, my, mw, mh), BodyTexture());
+
+            var here = c != null && c.IsAlive ? Region.At(c.transform.position) : null;
+            bool blink = Mathf.Repeat(Time.unscaledTime, 0.8f) < 0.5f;
+            var old = GUI.color;
+            foreach (var r in session.Regions)
+            {
+                if (r.bodyMapPoints == null) continue;
+                Color col = r.State == RegionState.Captured ? new Color(0.85f, 0.3f, 0.75f)
+                          : r.IsFront ? new Color(1f, 0.85f, 0.3f)
+                          : new Color(0.55f, 0.55f, 0.6f);
+                foreach (var p in r.bodyMapPoints)
+                {
+                    var center = new Vector2(mx + p.x * mw, my + p.y * mh);
+                    float d = (r == here ? 14f : 9f) * scale;
+                    if (r == here)
+                    {
+                        GUI.color = blink ? Color.white : new Color(1f, 1f, 1f, 0.35f);
+                        GUI.DrawTexture(new Rect(center.x - d, center.y - d, d * 2, d * 2), DotTexture());
+                        d *= 0.6f;
+                    }
+                    GUI.color = col;
+                    GUI.DrawTexture(new Rect(center.x - d / 2, center.y - d / 2, d, d), DotTexture());
+                }
+            }
+            GUI.color = old;
+            string where = here != null ? here.displayName : "Between areas";
+            GUI.Label(new Rect(mx - 4, my + mh - 4 * scale, mw + 8, 24 * scale), $"You: <b>{where}</b>", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
         }
 
         /// <summary>An arrow at the screen edge toward units of yours that were just hit (section 5).</summary>

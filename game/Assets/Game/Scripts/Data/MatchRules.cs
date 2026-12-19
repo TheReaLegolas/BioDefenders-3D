@@ -10,6 +10,9 @@ namespace PathogenCommander
         public int startingUnits = 20;
         [Tooltip("Factories stop releasing when the army is this big. The engine test ran 1000 at 60 fps; 400 leaves room for effects.")]
         public int armyCap = 400;
+        [Tooltip("When a mutation unlocks a new form, this many of it join you at once (copies made with the new mutation). "
+               + "After that, more come from cells you infect with that form: a cell copies the virus that got into it.")]
+        public int newFormStarterUnits = 8;
 
         [Header("Factories (infected cells, section 8.2)")]
         public float factoryFirstRelease = 2.5f;

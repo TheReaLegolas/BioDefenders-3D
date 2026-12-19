@@ -31,10 +31,18 @@ namespace PathogenCommander
         public float recallHalfAngle = 30f;
 
         [Header("Melee (Q)")]
-        public float meleeDamage = 12f;
+        public float meleeDamage = 20f;
         public float meleeRange = 3f;
         public float meleeHalfAngle = 50f;
-        public float meleeCooldown = 0.5f;
+        public float meleeCooldown = 0.45f;
+        [Tooltip("A hit immune cell drops what it was doing for this long (it can't eat your units).")]
+        public float meleeStun = 0.9f;
+        [Tooltip("How far a hit pushes the immune cell back, in metres.")]
+        public float meleeKnockback = 2.5f;
+        [Tooltip("Every 3rd hit in a row (each within this many seconds) is a heavy hit.")]
+        public float comboWindow = 1.2f;
+        public float comboDamageMultiplier = 2f;
+        public float comboKnockbackMultiplier = 2f;
 
         [Header("Army around you")]
         [Tooltip("How far behind you the following swarm stays.")]

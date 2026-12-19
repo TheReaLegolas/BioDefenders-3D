@@ -51,6 +51,10 @@ namespace PathogenCommander
         [Tooltip("Units that must reach the far side together.")]
         public int crossRequired = 14;
 
+        [Tooltip("Where this area is on the body map (HUD): 0-1 across, 0-1 down a front view of the head and chest. "
+               + "Two points for areas that are on both sides (left and right lung).")]
+        public Vector2[] bodyMapPoints = new Vector2[0];
+
         public float Control { get; private set; }
         public RegionState State { get; private set; } = RegionState.Enemy;
         public bool HadFoothold { get; private set; }

@@ -48,3 +48,4 @@ When a cell gets infected it warns healthy cells within `MatchRules.interferonRa
 - **A new mutation:** Assets → Create → Pathogen Commander → Mutation, add it to the Game config's Mutations list.
 - **A new region:** an empty object with a BoxCollider and a `Region`; set its order, rally point, gate and spawn points. Put body cells (spheres with `HostCell`) inside its box, but not under the Level object.
 - **The flu map:** menu **Pathogen Commander → Flu → Create flu route scene** rebuilds `Scenes/Flu.unity` (build index 0) and the flu data (`Game config (flu)`, `Data/Mutations`). It is a grey-box: reshape it in the editor, but note that running the menu again replaces the scene.
+- **The body map (HUD):** set `Region.bodyMapPoints` (0-1 on a front view of the head and chest). Regions without points don't show; a scene with none hides the map.
