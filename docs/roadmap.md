@@ -46,7 +46,7 @@ Sizes are rough: **S** = one sitting, **M** = a few sittings, **L** = a week or 
 
 | # | Task | Who | Size |
 |---|---|---|---|
-| 12 | Defense mode in the same airway: you command immune cells, flu viruses come in waves, energy for upgrades between waves, the healthy-cell pile, win and lose rules | Claude | L |
+| 12 | Defense mode in the same airway: you command immune cells, flu viruses come in waves, energy for upgrades between waves, the healthy-cell pile, win and lose rules. *Build plan ready: `docs/plan_step_4.md` (5 choices to tick at the end).* | Claude | L |
 | 13 | Defense teaching: antibiotics (R) do nothing to flu, fever (F) slows pathogens but drains energy, vaccine as a pre-match option, the lymph-node carry for killer T and B cells | Claude | M |
 | 14 | Unlocks after the first win; logging for defense matches | Claude | S |
 | 15 | Playtest defense | You | M |
