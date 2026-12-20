@@ -117,3 +117,13 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 80 | Lymph nodes (e.g. the glands in the neck) can swell while they are busy with an immune response. | Patient log (news ticker), `NewsSettings`. | |
 | 81 | A sore throat, losing appetite, and chills (shivering) with a rising fever are common flu symptoms. | Patient log (news ticker), `NewsSettings`. | |
 | 82 | Defeat lines: macrophages eat microbes whole (phagocytosis); antibodies stick to the virus surface so it can't enter a cell; killer T cells target infected cells; neutrophils arrive first and in huge numbers. | Defeat line at the end of a lost match (`LossCauses`). | |
+| 83 | The flu vaccine is updated every year because flu's surface keeps changing (antigenic drift). | Doctor's report on the end screen (`DoctorReport.cs`). | |
+| 84 | Blocking the interferon alarm with NS1 buys flu time before the body reacts. | Doctor's report on the end screen (`DoctorReport.cs`). | |
+| 85 | Flu medicines such as oseltamivir block neuraminidase, so new viruses stay stuck on the cell they came from. | Doctor's report on the end screen (`DoctorReport.cs`). | |
+| 86 | PB1-F2 can kill immune cells; some studies link it to more severe illness. | Doctor's report on the end screen (`DoctorReport.cs`). | |
+| 87 | A flu-infected cell starts releasing new viruses within hours; flu often starts suddenly. | Doctor's report on the end screen (`DoctorReport.cs`). | |
+| 88 | Human flu mostly binds receptors in the nose and throat; bird flu prefers receptors deep in the lungs, making people sicker but spreading between people less easily. | Doctor's report on the end screen (`DoctorReport.cs`). | |
+| 89 | M1 is the most common protein in a flu particle and holds its shape from the inside. | Doctor's report on the end screen (`DoctorReport.cs`). | |
+| 90 | Over the years, real flu (e.g. H3N2) has added sugar chains to its hemagglutinin, which helps it hide from antibodies. | Doctor's report on the end screen (`DoctorReport.cs`). | |
+| 91 | PA-X shuts down the infected cell's own protein making, which weakens the cell's alarm. | Doctor's report on the end screen (`DoctorReport.cs`). | |
+| 92 | Most healthy people get over flu in less than two weeks; the flu vaccine lowers the chance of getting sick; a vaccine trains the body before the real virus comes. | Doctor's report on the end screen (`DoctorReport.cs`). | |

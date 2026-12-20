@@ -1002,7 +1002,7 @@ namespace PathogenCommander
         void DrawEnd()
         {
             Panel(new Rect(0, 0, W, H), 0.7f);
-            float w = 700 * scale, x = (W - w) / 2, y = H * 0.18f;
+            float w = 700 * scale, x = (W - w) / 2, y = H * 0.1f;
             string head = session.Result == MatchResult.Win ? "ALI IS SICK. YOU WIN!" : session.Result == MatchResult.Quit ? "MATCH ENDED" : "THE BODY WON";
             GUI.Label(new Rect(0, y, W, 70 * scale), head, big); y += 80 * scale;
             GUI.Label(new Rect(x, y, w, 90 * scale), session.ResultReason, centered); y += 100 * scale;
@@ -1015,7 +1015,18 @@ namespace PathogenCommander
                     $"Regions captured {r.regionsCaptured} · lost {r.regionsLost} · retreats {r.retreats}\n" +
                     $"Cells infected {r.cellsInfected} · viruses fired {r.unitsFiredTotal} · lost to the immune system {r.unitsLostToImmuneSystem}",
                     centered);
-                y += 130 * scale;
+                y += 120 * scale;
+
+                // The doctor's report (section 13): what really happened, in 3 lines.
+                var report = DoctorReport.Lines(r);
+                if (report.Length > 0)
+                {
+                    float rh = 150 * scale;
+                    Panel(new Rect(x - 10 * scale, y, w + 20 * scale, rh), 0.55f);
+                    GUI.Label(new Rect(x, y + 6 * scale, w, 24 * scale), "<color=#9fe8ff>DOCTOR'S REPORT</color>", small);
+                    GUI.Label(new Rect(x, y + 28 * scale, w, rh - 30 * scale), "- " + string.Join("\n- ", report), small);
+                    y += rh + 16 * scale;
+                }
             }
 
             if (GUI.Button(new Rect(x, y, w, 56 * scale), "Play again", button))

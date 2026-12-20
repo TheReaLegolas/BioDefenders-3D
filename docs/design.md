@@ -399,7 +399,7 @@ Real biology: **dendritic cells grab a piece of the pathogen and carry it to the
 | **Patient log (news ticker)** | *"Ali's temperature: 38.5°C"*, *"Doctor prescribed antibiotics… but you're a virus."* *Built in 2.3:* `PatientLog` posts lines from `News settings` on new days, quiet calms, mutations, lost areas, the boss, dendritic cells and symptom milestones (cells infected). Lines never repeat back to back. |
 | **Commander radio lines** | *"Macrophage incoming!"*, *"Antibodies can't see our mutants!"* |
 | **Defeat line** | One-sentence reason: *"Killer T cells destroyed your factories: infected cells are their targets."* *Built in 2.3:* `LossCauses` counts how your viruses died and which factories killer T cells destroyed; the biggest cause is added to the loss reason and logged as `defeat_cause`. |
-| **Post-match doctor's report** | "What really happened in this match?" in 3 lines |
+| **Post-match doctor's report** | "What really happened in this match?" in 3 lines. *Built in 2.3:* how far the infection got; what the body did (killer T cells, dendritic cells, antibiotics, or the innate defence); one real flu fact from the last mutation you bought (or about the vaccine). |
 | **Encyclopedia** | A card for everything met. Optional, collectible. |
 
 All text short, witty, in game language, and **checked by the biology teacher**.
