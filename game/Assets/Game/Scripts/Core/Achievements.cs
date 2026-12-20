@@ -104,8 +104,22 @@ namespace PathogenCommander
             PlayerPrefs.Save();
             EarnedThisMatch.Add(id);
             var info = System.Array.Find(All, a => a.id == id);
+            // A gun this achievement opens (8.6, only when guns come from achievements).
+            string gun = OpensGun(id, out int key);
             if (info != null && session.Phase != MatchPhase.Ended)
-                EventBus.Publish(new BannerMessage { main = "Achievement!", sub = info.name });
+                EventBus.Publish(new BannerMessage { main = "Achievement!", sub = gun == null ? info.name : $"{info.name} · new gun: {gun} ({key})" });
+            if (gun != null) Radio.Say($"New gun: {gun}! Press {key} to try it.");
+        }
+
+        /// <summary>The gun an achievement opens, if guns come from achievements (else null). key = its number key.</summary>
+        public string OpensGun(string id, out int key)
+        {
+            key = 0;
+            var w = session != null ? session.Weapons : null;
+            if (w == null || !w.gunsFromAchievements) return null;
+            for (int i = 0; i < w.guns.Length; i++)
+                if (!w.guns[i].startsUnlocked && w.guns[i].unlockAchievement == id) { key = i + 1; return w.guns[i].displayName; }
+            return null;
         }
 
         // ---------- During the match ----------

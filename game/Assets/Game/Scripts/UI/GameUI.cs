@@ -572,7 +572,8 @@ namespace PathogenCommander
                 string grey(string t) => unlocked ? t : $"<color=#777777>{t}</color>";
                 GUI.Label(new Rect(r.x + 6 * scale, r.y + 2 * scale, bw - 8 * scale, 20 * scale), grey($"<b>{i + 1}</b>  {g.shortText}"), keyStyle);
                 GUI.Label(new Rect(r.x + 6 * scale, r.y + 18 * scale, bw - 8 * scale, 22 * scale), grey(selected ? $"<b>{g.displayName}</b>" : g.displayName), nameStyle);
-                GUI.Label(new Rect(r.x + 6 * scale, r.y, bw - 8 * scale, bh - 6 * scale), grey($"<color=#cccccc>RMB: {WeaponSettings.Name(g.special)}</color>"), specialStyle);
+                GUI.Label(new Rect(r.x + 6 * scale, r.y, bw - 8 * scale, bh - 6 * scale),
+                    unlocked ? $"<color=#cccccc>RMB: {WeaponSettings.Name(g.special)}</color>" : "<color=#777777>locked · Tab: achievements</color>", specialStyle);
                 x += bw + gap;
             }
             DrawHookBox(weapons, x, y, bh, keyStyle, nameStyle);
@@ -1046,6 +1047,8 @@ namespace PathogenCommander
                 GUI.color = old;
                 string name = have ? $"<b>{a.name}</b>  <color=#ffd34d>done</color>" : later ? $"<color=#888888>{a.name}</color>" : a.name;
                 string how = later ? $"<color=#777777>{a.how} (comes with {a.comesWith})</color>" : $"<color=#bbbbbb>{a.how}</color>";
+                string gun = ach.OpensGun(a.id, out int key);
+                if (gun != null) how += have ? $"  <color=#9fe8ff>Opened: {gun} ({key})</color>" : $"  <color=#9fe8ff>Opens: {gun} ({key})</color>";
                 GUI.Label(new Rect(r.x + 14 * scale, r.y + 4 * scale, r.width - 20 * scale, 26 * scale), name, label);
                 GUI.Label(new Rect(r.x + 14 * scale, r.y + 30 * scale, r.width - 20 * scale, 24 * scale), how, small);
             }

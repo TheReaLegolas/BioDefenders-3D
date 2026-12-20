@@ -136,6 +136,12 @@ def summarise(rows):
         if c:
             total = sum(c.values())
             out += table([head, "Times", "Share"], [(k, v, pct(v, total)) for k, v in c.most_common()])
+    if has(rows, "guns_open"):
+        opened = Counter(r.get("guns_open") or "-" for r in rows if r.get("guns_open") not in (None, ""))
+        if len(opened) > 1:
+            P("- Guns open at the end (8.6 unlocks are on, so players didn't all have the same guns): "
+              + ", ".join(f"{k}: {v}" for k, v in opened.most_common()) + ".")
+            P("")
     muts = Counter()
     for r in rows:
         for m in (r.get("mutations") or "").split(";"):

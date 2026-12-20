@@ -103,7 +103,7 @@ namespace PathogenCommander
             if (index >= guns.Length) return;
             if (!session.IsGunUnlocked(index))
             {
-                Radio.Say($"{guns[index].displayName} is locked.");
+                Radio.Say($"{guns[index].displayName} is locked. {session.GunUnlockHint(index)}");
                 return;
             }
             if (index == SelectedGunIndex) return;

@@ -18,8 +18,9 @@ namespace PathogenCommander
         public string shortText = "";
         [Tooltip("The real biology behind it.")]
         [TextArea(2, 3)] public string biology = "";
+        [Tooltip("Open even when Guns From Achievements is on (the first gun should always be).")]
         public bool startsUnlocked = true;
-        [Tooltip("Later (section 13.5): an achievement id that opens this gun, e.g. never_look_back. Only used when Starts Unlocked is off.")]
+        [Tooltip("The achievement id that opens this gun (section 8.6 / 13.5), e.g. caught_red_handed. Only used when Guns From Achievements is on and Starts Unlocked is off.")]
         public string unlockAchievement = "";
         public Color color = Color.white;
         [Header("Shooting")]
@@ -49,6 +50,13 @@ namespace PathogenCommander
     [CreateAssetMenu(menuName = "Pathogen Commander/Weapon settings", fileName = "Weapon settings")]
     public class WeaponSettings : ScriptableObject
     {
+        [Header("Unlocks (section 8.6)")]
+        [Tooltip("Off: every gun is open (for testing, and the experiment, so everyone sees every flu protein). On: a gun with Starts Unlocked off opens with its achievement.")]
+        public bool gunsFromAchievements = false;
+
+        /// <summary>Claude's pick for which achievement opens which gun (design 8.6, Open): the setup menu fills it in where nothing is set.</summary>
+        public static readonly string[] SuggestedUnlocks = { "", "caught_red_handed", "fast_and_furious", "one_of_a_kind" };
+
         [Header("Guns (keys 1-4)")]
         public GunSettings[] guns =
         {
@@ -172,5 +180,14 @@ namespace PathogenCommander
             WeaponKind.Silencer => new Color(0.5f, 0.8f, 1f),
             _ => Color.white,
         };
+
+        void OnValidate()
+        {
+            if (guns == null) return;
+            foreach (var g in guns)
+                if (g != null && !string.IsNullOrEmpty(g.unlockAchievement)
+                    && System.Array.Find(Achievements.All, a => a.id == g.unlockAchievement) == null)
+                    Debug.LogWarning($"Weapon settings: \"{g.unlockAchievement}\" (on {g.displayName}) is not an achievement id. See Achievements.All.", this);
+        }
     }
 }

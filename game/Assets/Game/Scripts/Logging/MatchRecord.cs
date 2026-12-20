@@ -71,6 +71,7 @@ namespace PathogenCommander
         public int samplesCarried;        // virus forms carried to the lymph node
         public int feverSeconds;
         public bool antibioticUsed;
+        public string gunsOpen;           // attack: the guns open at the end, e.g. "1;2;4" (8.6 unlocks)
     }
 
     [Serializable]

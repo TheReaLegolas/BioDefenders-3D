@@ -209,6 +209,17 @@ namespace PathogenCommander.EditorTools
             // Weapons (section 8.6): one settings asset with the four guns and their specials (right click).
             // Since playtest 6 the guns are open from the start (later: achievements), so there are no weapon cards.
             var weapons = CoreTestSetup.Asset<WeaponSettings>($"{dir}/Weapon settings.asset", w => { });
+            // Which achievement opens which gun (8.6): Claude's pick, filled in only where nothing is set yet.
+            // It does nothing until "Guns From Achievements" is ticked.
+            bool weaponsChanged = false;
+            for (int i = 1; i < weapons.guns.Length && i < WeaponSettings.SuggestedUnlocks.Length; i++)
+            {
+                if (!string.IsNullOrEmpty(weapons.guns[i].unlockAchievement)) continue;
+                weapons.guns[i].unlockAchievement = WeaponSettings.SuggestedUnlocks[i];
+                weapons.guns[i].startsUnlocked = false;
+                weaponsChanged = true;
+            }
+            if (weaponsChanged) EditorUtility.SetDirty(weapons);
             // Step 2.3: Ali's patient log (news ticker lines), editable by the team.
             var news = CoreTestSetup.Asset<NewsSettings>($"{dir}/News settings.asset", n => { });
             // Defense mode (design 14, plan_step_4.md parts 1-3): your immune army, the shop and the flu waves.

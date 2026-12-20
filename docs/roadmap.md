@@ -29,7 +29,7 @@ Sizes are rough: **S** = one sitting, **M** = a few sittings, **L** = a week or 
 
 **Claude can do these while you're away, before the playtests:**
 - **Done (achievements branch): achievements and records** (design 13.5): the approved list that fits flu (Never look back, One of a kind, Shot through, Fast and furious, Caught red-handed), the fastest-time record, and an achievements page next to the encyclopedia. **M**
-- **Weapon unlocks through achievements** (Planned in 8.6): which gun each achievement opens is a decision for you; Claude can build the system with everything unlocked until you choose. **S**
+- **Done (defense branch): weapon unlocks through achievements** (8.6): built, switched off (`Weapon settings → Guns From Achievements`). Claude's pick for which achievement opens which gun is in design 8.6 for you to change. Not tested in Unity yet. **S**
 - **Done (away-work branch): a playtest helper:** a one-page sheet for the person watching (what to note), plus a small script that summarises a folder of CSVs. **S**
 - **Done (away-work branch): teacher document:** `biology_to_check.md` (99 facts) turned into a clean document for the biology teacher, grouped by topic, with a column to tick. **S**
 

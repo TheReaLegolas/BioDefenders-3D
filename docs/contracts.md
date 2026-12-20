@@ -94,3 +94,9 @@ Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty): `guns[
 - Fever in defense: `DefenseMode.ToggleFever` (F) sets `HostCell.FactorySpeed` and publishes `FeverChanged`; it is reset when the match ends. The antibiotic: `DefenseMode.GiveAntibiotic` publishes `AntibioticGiven { unitsHurt = 0 }`.
 - Waves come in at `session.commanderStart` (the nose); from `deepLandingFromDay`, a `deepLandingShare` of each wave lands next to a random cell in an area from the throat on (`DefenseMode.DeepLandingRegion`).
 - `DefenseMode.AgingPaused`: while true (defense, `ageOnlyInWaves`, not in a wave) allied cells with a lifetime push their end back, so they only age during waves.
+
+## Contract 14: gun unlocks (design 8.6)
+- `WeaponSettings.gunsFromAchievements` (off by default): when off, `GameSession.IsGunUnlocked` is always true. When on, a gun is open if `startsUnlocked`, or its `unlockAchievement` is earned (`Achievements.Has`).
+- `GameSession.GunUnlockHint(i)` is the "Earn ..." line for a locked gun; `GameSession.OpenGuns()` gives "1;2;4" for the CSV column `guns_open` (attack matches only).
+- `Achievements.OpensGun(id, out key)`: the gun an achievement opens (null when the switch is off). `Earn` adds it to the banner and the radio.
+- `WeaponSettings.SuggestedUnlocks` is Claude's pick; the flu setup menu copies it only into guns that have no `unlockAchievement` yet. `OnValidate` warns about ids that aren't in `Achievements.All`.

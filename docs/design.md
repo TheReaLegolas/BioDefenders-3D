@@ -265,7 +265,12 @@ High on Life style shooting, with heavy area hits in the spirit of *Hold the Wal
 - **E: HA hook (an item, not a gun).** Like a traversal item in High on Life, it works whatever gun you hold: grapple onto any cell or the airway wall and pull yourself to it; Space lets go with a jump. Hemagglutinin (HA) grabs the cell's sialic acid receptors. It was gun 1's special until playtest 6b (Decided by the team: "the grappling hook is fine, but as an item"). Gun 1's new special, the budding burst, is *Builder's choice*, open to change.
 - **F** switches the strain you shoot. **Q** is the knife. **R** calls everyone back.
 - A virus that hits an immune cell does *Infection* damage (cells can resist it per type later). Killer T cells ignore decoys: they look for infected cells, not particles.
-- All four guns are **open from the start for testing**; later they are earned through achievements (Planned).
+- All four guns are **open from the start**. Earning them through achievements is built but switched off: tick **Guns From Achievements** in `Weapon settings`. Then gun 1 is always open and the others open with an achievement. A banner and the radio say so the moment you earn it, the gun bar says "locked", and the achievements page shows what each one opens. The CSV logs `guns_open`.
+  - *Open (Claude's pick, change it in `Weapon settings`):*
+    - **2 Virus clump** ← Caught red-handed (it can be earned during a match);
+    - **3 Filament virions** ← Fast and furious;
+    - **4 Decoy particles** ← One of a kind (a first win is often with one form).
+  - *Suggestion:* keep the switch **off** in the experiment sessions. Each special teaches a flu protein (PB1-F2, NS1, NA), so locking guns means some players never see that biology, and players would no longer all play the same game.
 - Numbers live in `Weapon settings` (guns list and specials). The gun bar at the bottom shows the 4 guns, the selected one framed, and each special's cooldown as a thin line.
 - Other microbes get their own sets later (e.g. bacterial toxins, flagellum dash).
 

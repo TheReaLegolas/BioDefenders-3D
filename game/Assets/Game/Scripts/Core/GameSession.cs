@@ -363,14 +363,32 @@ namespace PathogenCommander
 
         readonly HashSet<int> unlockedGuns = new HashSet<int>();
 
-        /// <summary>Guns open from the start for now; later they come from achievements (playtest 6).</summary>
+        /// <summary>Every gun is open unless WeaponSettings.gunsFromAchievements is on; then a gun opens with its achievement (8.6).</summary>
         public bool IsGunUnlocked(int index)
         {
             var guns = Weapons.guns;
             if (index < 0 || index >= guns.Length) return false;
+            if (!Weapons.gunsFromAchievements) return true;
             var g = guns[index];
             if (g.startsUnlocked || unlockedGuns.Contains(index)) return true;
             return !string.IsNullOrEmpty(g.unlockAchievement) && Achievements.Instance != null && Achievements.Instance.Has(g.unlockAchievement);
+        }
+
+        /// <summary>What opens a locked gun, for the radio and the gun bar ("" if it's open).</summary>
+        public string GunUnlockHint(int index)
+        {
+            if (IsGunUnlocked(index)) return "";
+            var g = Weapons.guns[index];
+            var info = System.Array.Find(Achievements.All, a => a.id == g.unlockAchievement);
+            return info != null ? $"Earn \"{info.name}\": {info.how}" : "Locked.";
+        }
+
+        /// <summary>The 1-based numbers of the guns open now, e.g. "1;2;4" (for the log).</summary>
+        public string OpenGuns()
+        {
+            var list = new List<string>();
+            for (int i = 0; i < Weapons.guns.Length; i++) if (IsGunUnlocked(i)) list.Add((i + 1).ToString());
+            return string.Join(";", list);
         }
 
         /// <summary>A special is usable when a gun you have carries it (or a card unlocked it).</summary>
