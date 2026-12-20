@@ -399,7 +399,44 @@ namespace PathogenCommander
             }
 
             DrawBodyMap(c);
+            DrawWeaponBar(c);
             DrawUnderAttackArrow(c);
+        }
+
+        // ---------- Weapon bar (bottom centre): key, name, cooldown ----------
+
+        void DrawWeaponBar(Commander c)
+        {
+            var weapons = CommanderWeapons.Instance;
+            if (weapons == null || c == null) return;
+            var list = CommanderWeapons.All;
+            float bw = 128 * scale, bh = 50 * scale, gap = 8 * scale;
+            float total = list.Length * bw + (list.Length - 1) * gap;
+            float x = (W - total) / 2, y = H - bh - 14 * scale;
+            var keyStyle = new GUIStyle(small) { alignment = TextAnchor.UpperLeft, fontSize = Mathf.RoundToInt(13 * scale) };
+            var nameStyle = new GUIStyle(small) { alignment = TextAnchor.LowerLeft, fontSize = Mathf.RoundToInt(14 * scale) };
+            foreach (var k in list)
+            {
+                var r = new Rect(x, y, bw, bh);
+                bool unlocked = weapons.IsUnlocked(k);
+                float cd = weapons.Cooldown01(k);
+                var col = WeaponSettings.ColorOf(k);
+                var old = GUI.color;
+                GUI.color = new Color(0.08f, 0.02f, 0.06f, 0.7f);
+                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                if (unlocked)
+                {
+                    // Fill shows how ready it is.
+                    GUI.color = new Color(col.r, col.g, col.b, cd > 0f ? 0.25f : 0.45f);
+                    GUI.DrawTexture(new Rect(r.x, r.y, r.width * (1f - cd), r.height), Texture2D.whiteTexture);
+                }
+                GUI.color = old;
+                string key = WeaponSettings.Key(k);
+                GUI.Label(new Rect(r.x + 6 * scale, r.y + 2 * scale, bw - 8 * scale, 20 * scale), unlocked ? $"<b>{key}</b>" : $"<color=#777777>{key}</color>", keyStyle);
+                GUI.Label(new Rect(r.x + 6 * scale, r.y, bw - 8 * scale, bh - 3 * scale),
+                    unlocked ? WeaponSettings.Name(k) : $"<color=#777777>{WeaponSettings.Name(k)} (Tab)</color>", nameStyle);
+                x += bw + gap;
+            }
         }
 
         // ---------- Body map: where you are inside Ali, instead of a game-style minimap ----------
@@ -519,12 +556,12 @@ namespace PathogenCommander
         // ---------- Mutation screen: one column per kind, everything visible at once ----------
 
         static readonly MutationCategory[] Columns =
-            { MutationCategory.Copying, MutationCategory.GettingThrough, MutationCategory.Hiding, MutationCategory.FightingBack };
+            { MutationCategory.Weapons, MutationCategory.Copying, MutationCategory.GettingThrough, MutationCategory.Hiding, MutationCategory.FightingBack };
         static readonly Dictionary<MutationCategory, Texture2D> categoryIcons = new Dictionary<MutationCategory, Texture2D>();
 
         void DrawTab()
         {
-            float w = Mathf.Min(W - 40, 1200 * scale), h = Mathf.Min(H - 40, 660 * scale);
+            float w = Mathf.Min(W - 40, 1440 * scale), h = Mathf.Min(H - 40, 660 * scale);
             float x = (W - w) / 2, y = (H - h) / 2;
             Panel(new Rect(x, y, w, h), 0.9f);
             GUI.Label(new Rect(x, y + 8 * scale, w, 40 * scale), "Mutations", title);
@@ -666,6 +703,15 @@ namespace PathogenCommander
                         d = Mathf.Min(Mathf.Min(shaft, head), wall + (Mathf.Abs(p.y - 32) < 7 ? 99 : 0));
                         break;
                     }
+                    case MutationCategory.Weapons:
+                    {
+                        // A crosshair: a ring with four ticks.
+                        float ring = Ring(p, new Vector2(32, 32), 18, 3f);
+                        float v = Mathf.Max(Mathf.Abs(p.x - 32) - 3f, Mathf.Abs(Mathf.Abs(p.y - 32) - 20) - 9f);
+                        float hz = Mathf.Max(Mathf.Abs(p.y - 32) - 3f, Mathf.Abs(Mathf.Abs(p.x - 32) - 20) - 9f);
+                        d = Mathf.Min(Mathf.Min(ring, Disc(p, new Vector2(32, 32), 4)), Mathf.Min(v, hz));
+                        break;
+                    }
                     case MutationCategory.Hiding:
                     {
                         // A virus whose coat is broken up (a changed shape): a dashed ring around a dot.
@@ -706,6 +752,10 @@ namespace PathogenCommander
             { "G", "army holds this spot / follows you" },
             { "1 2 3", "choose the virus form" },
             { "Q", "hit (3 in a row = heavy hit)" },
+            { "F", "HA hook: pull yourself to a cell or wall" },
+            { "R", "NA spray: clear mucus, free new viruses" },
+            { "Jump + Q", "PB1-F2 slam (when unlocked)" },
+            { "V", "NS1 silencer: blue cells forget the alarm" },
             { "Tab", "mutations (the game waits)" },
             { "Esc", "pause / resume" },
         };

@@ -272,6 +272,25 @@ namespace PathogenCommander
         }
 
         public bool IsFormUnlocked(UnitDefinition def) => unlockedForms.Contains(def);
+
+        // ---------- Weapons (section 8.6) ----------
+
+        readonly HashSet<WeaponKind> unlockedWeapons = new HashSet<WeaponKind>();
+        WeaponSettings fallbackWeapons;
+
+        /// <summary>The weapon numbers: the config's asset, or defaults if it has none (e.g. the core test).</summary>
+        public WeaponSettings Weapons
+        {
+            get
+            {
+                if (config.weapons != null) return config.weapons;
+                if (fallbackWeapons == null) fallbackWeapons = ScriptableObject.CreateInstance<WeaponSettings>();
+                return fallbackWeapons;
+            }
+        }
+
+        public bool IsWeaponUnlocked(WeaponKind k) =>
+            unlockedWeapons.Contains(k) || (k == WeaponKind.Hook && Weapons.hookStartsUnlocked);
         public bool IsBought(MutationDefinition m) => bought.Contains(m);
 
         /// <summary>Why a mutation can't be bought right now, or null if it can.</summary>
@@ -292,6 +311,11 @@ namespace PathogenCommander
             MutationPoints -= m.cost;
             bought.Add(m);
             Mods.Add(m);
+            if (m.unlocksWeapon != WeaponKind.None)
+            {
+                unlockedWeapons.Add(m.unlocksWeapon);
+                Radio.Say($"New weapon: {WeaponSettings.Name(m.unlocksWeapon)}. Key: {WeaponSettings.Key(m.unlocksWeapon)}.");
+            }
             if (m.unlocksForm != null)
             {
                 unlockedForms.Add(m.unlocksForm);

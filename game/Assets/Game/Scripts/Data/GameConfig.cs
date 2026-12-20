@@ -16,6 +16,8 @@ namespace PathogenCommander
         public CommanderSettings commander;
         public MatchRules rules;
         public WaveSettings waves;
+        [Tooltip("The commander's weapons (optional: defaults are used when empty).")]
+        public WeaponSettings weapons;
 
         [Tooltip("The forms on keys 1-4, in order.")]
         public List<UnitDefinition> playerForms = new List<UnitDefinition>();

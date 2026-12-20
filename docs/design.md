@@ -257,12 +257,12 @@ The commander's arm gets several weapons, High on Life style, with heavy area hi
 | Weapon | What it does | Biology |
 |---|---|---|
 | Launcher | Fires your viruses into cells (what exists now) | Viruses spread by getting into cells |
-| Hemagglutinin hook | Grapple onto a body cell and pull yourself to it (gaps, ledges) | Hemagglutinin (HA) grabs the cell's sialic acid receptors |
-| Neuraminidase spray | Short cone that dissolves mucus for a few seconds | Neuraminidase (NA) cuts through mucus |
-| PB1-F2 slam | Ground pound: damages and knocks back every immune cell around you (replaces Q melee) | PB1-F2 harms immune cells |
-| NS1 silencer | Shoot an infected cell: its interferon alarm is cancelled, the neighbours stay infectable | NS1 blocks interferon |
+| Hemagglutinin hook (**F**, free from the start) | Grapple onto any cell or the airway wall and pull yourself to it (gaps, ledges); Space lets go with a jump | Hemagglutinin (HA) grabs the cell's sialic acid receptors; the airway wall is lined with cells |
+| Neuraminidase spray (**R**) | A spot in front of you stops pushing (mucus dissolved for 8 s), and infected cells there release their next virus at once | Neuraminidase (NA) cuts through mucus and frees new viruses from the cell |
+| PB1-F2 slam (**jump + Q**) | Ground pound: damages, dazes and knocks back every immune cell around you. Q on the ground stays the normal hit | PB1-F2 harms immune cells |
+| NS1 silencer (**V**) | Warned (blue) cells near where it hits forget the interferon alarm and ignore new ones for 10 s | NS1 blocks interferon |
 
-Unlocked and upgraded in a **Weapons** column of the mutation screen. Other microbes get their own sets later (e.g. bacterial toxins, flagellum dash).
+Each runs on its own cooldown, shown in the weapon bar at the bottom of the screen. Unlocked in a **Weapons** column of the mutation screen (first version built in step 2.2; upgrades later). Other microbes get their own sets later (e.g. bacterial toxins, flagellum dash).
 
 ---
 
@@ -503,6 +503,7 @@ Pre/post test: 2 questions per goal, in English, written with the biology teache
 1. **Core systems:** first-person commander, fire / recall / hold orders, damage, regions, waves, event bus, data logging.
 2. **Flu attack route:** 3D airway map, three acts, mutation tree, cards and news lines, boss.
 3. **Playtest flu with real people:** time real runs, see where players get stuck or bored, fix it. Repeat until it's good.
+3.5. **Map redesign, High on Life style (Decided after playtest 5):** real level design for the flu airway (height, side paths, moving and breathing walls, shortcuts, grapple points for the HA hook) and the art pass (wet tissue, real models, lighting). After the playtests (they show what to change) and before defense mode (it uses the same airway).
 4. **Flu defense mode** in the same airway.
 5. **Polish:** sound, effects, game feel.
 6. **Then the other routes, one at a time:** norovirus → salmonella → staphylococcus → malaria → tuberculosis, rabies, MRSA. Each finished and playtested before the next.
@@ -551,7 +552,7 @@ Ask for every new mechanic:
 |---|---|
 | v3 2D prototype (Godot) | Built and online. Not continued. |
 | Engine test (`game/Assets/EngineTest`, see `docs/engine-test.md`) | **Passed** on an Apple M4 Mac (19 December 2026). Editor: about 940 units at 159 fps. **Web build (9.6 MB): 60 fps (the browser's limit) with up to 1000 units in both Chrome and Safari.** Chrome showed the first frame 3.0 s after opening the page (served from the same Mac). Still to check: load time from GitHub Pages over school Wi-Fi. |
-| v4 3D game (Unity) | **Step 1, core systems: first version built** (`game/Assets/Game`, see `docs/contracts.md`). Commander, fire/recall/hold, damage, regions with retreat, waves with calm and cough, mutation shop, data logging with CSV/JSON download, grey-box test map (menu **Pathogen Commander → Core**). Playtested and tuned. **Step 2.1, flu route: built** (menu **Pathogen Commander → Flu**): 9 areas in 3 acts going downhill, act banners, Ali's symptoms, nose hairs, mucus escalator, interferon, resident alveolar macrophages, the 9-choice flu mutation tree. Next: 2.2 (fever, antibiotic event, dendritic cell, air-sac boss) and 2.3 (cards, news, balance). |
+| v4 3D game (Unity) | **Step 1, core systems: first version built** (`game/Assets/Game`, see `docs/contracts.md`). Commander, fire/recall/hold, damage, regions with retreat, waves with calm and cough, mutation shop, data logging with CSV/JSON download, grey-box test map (menu **Pathogen Commander → Core**). Playtested and tuned. **Step 2.1, flu route: built** (menu **Pathogen Commander → Flu**): 9 areas in 3 acts going downhill, act banners, Ali's symptoms, nose hairs, mucus escalator, interferon, resident alveolar macrophages, the 9-choice flu mutation tree. Playtests 1-5 fixes (throws, fleeing, E to gather, Tab pause, reinforcements, momentum, body map, mutation screen in columns). **Step 2.2 started:** the four weapons (section 8.6). Next in 2.2: fever, antibiotic event, dendritic cell, air-sac boss; then 2.3 (cards, news, balance). |
 | Design | This document |
 | Biology check and teacher review | Not done |
 

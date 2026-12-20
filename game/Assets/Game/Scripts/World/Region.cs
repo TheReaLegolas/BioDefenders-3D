@@ -125,6 +125,8 @@ namespace PathogenCommander
             nextUpdate = Time.time + 0.25f;
 
             Control = Mathf.Clamp01(MeasureControl(session.Config.rules));
+            // A "get through" region stays full once taken, even after your units walk on.
+            if (kind == RegionKind.Cross && State == RegionState.Captured) Control = 1f;
             if (!IsOpen) return;
 
             var rules = session.Config.rules;

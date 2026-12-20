@@ -93,13 +93,51 @@ namespace PathogenCommander
             float radius = rules.interferonRadius * Mathf.Lerp(1f, factor, 0.5f), duration = rules.interferonDuration * factor;
             if (radius <= 0.1f || duration <= 0.1f) return;
             float r2 = radius * radius;
+            // Everything in range is warned, and always at least the 2 nearest healthy cells (within twice the range),
+            // so the alarm also shows where cells are far apart (e.g. the windpipe).
+            HostCell near1 = null, near2 = null;
+            float d1 = 4f * r2, d2 = 4f * r2;
+            int warned = 0;
             foreach (var c in All)
-                if (c != this && c.State == CellState.Healthy && (c.transform.position - transform.position).sqrMagnitude <= r2)
-                    c.Warn(duration);
+            {
+                if (c == this || c.State != CellState.Healthy) continue;
+                float d = (c.transform.position - transform.position).sqrMagnitude;
+                if (d <= r2) { c.Warn(duration); warned++; continue; }
+                if (d < d1) { near2 = near1; d2 = d1; near1 = c; d1 = d; }
+                else if (d < d2) { near2 = c; d2 = d; }
+            }
+            if (warned < 2 && near1 != null) { near1.Warn(duration); warned++; }
+            if (warned < 2 && near2 != null) near2.Warn(duration);
+        }
+
+        /// <summary>NS1 silencer: forget any interferon warning, and ignore new ones for a while.</summary>
+        public void Silence(float immunity)
+        {
+            SilencedUntil = Mathf.Max(SilencedUntil, Time.time + immunity);
+            if (Time.time >= ProtectedUntil) return;
+            ProtectedUntil = Time.time;
+            if (warnRoutine != null) { StopCoroutine(warnRoutine); warnRoutine = null; }
+            var cfg = GameSession.Instance != null ? GameSession.Instance.Config : null;
+            if (State == CellState.Healthy && cfg != null) SetMaterial(cfg.cellMaterial);
+        }
+
+        public float SilencedUntil { get; private set; }
+        public bool IsWarned => State == CellState.Healthy && Time.time < ProtectedUntil;
+
+        /// <summary>NA spray: neuraminidase frees the next new virus from this infected cell right away.</summary>
+        public void ReleaseNow() { if (State == CellState.Infected) releaseNow = true; }
+        bool releaseNow;
+
+        IEnumerator WaitOrRelease(float seconds)
+        {
+            float end = Time.time + seconds;
+            while (Time.time < end && !releaseNow) yield return null;
+            releaseNow = false;
         }
 
         void Warn(float duration)
         {
+            if (Time.time < SilencedUntil) return;
             ProtectedUntil = Mathf.Max(ProtectedUntil, Time.time + duration);
             if (warnRoutine != null) StopCoroutine(warnRoutine);
             warnRoutine = StartCoroutine(WarnLook());
@@ -154,7 +192,7 @@ namespace PathogenCommander
             var session = GameSession.Instance;
             var rules = session.Config.rules;
             var mods = session.Mods;
-            yield return new WaitForSeconds(rules.factoryFirstRelease * mods.FirstReleaseFactor);
+            yield return WaitOrRelease(rules.factoryFirstRelease * mods.FirstReleaseFactor);
             // Mutations count at release time, so they also speed up factories that already exist.
             for (int i = 0; i < rules.factoryReleaseCount + mods.extraReleases
                      + (Region != null && Region.lowerAirway ? mods.extraReleasesDeepLung : 0); i++)
@@ -173,7 +211,7 @@ namespace PathogenCommander
                         EventBus.Publish(new CellReleasedUnit { cell = this, unit = unit });
                     }
                 }
-                yield return new WaitForSeconds(rules.factoryReleaseInterval / (FactorySpeed * mods.FactorySpeed));
+                yield return WaitOrRelease(rules.factoryReleaseInterval / (FactorySpeed * mods.FactorySpeed));
             }
             // The used-up cell bursts and dies.
             SetState(CellState.Burst);

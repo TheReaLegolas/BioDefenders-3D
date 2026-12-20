@@ -160,7 +160,28 @@ namespace PathogenCommander.EditorTools
             Short(mDeep, "+3 viruses from cells deep in the lungs.");
             Short(mDrift, "A third shape: antibodies lose track again.");
 
-            return CoreTestSetup.Asset<GameConfig>($"{dir}/Game config (flu).asset", g =>
+            // Weapons (section 8.6): one settings asset, and a card for each weapon you unlock (the hook is free).
+            var weapons = CoreTestSetup.Asset<WeaponSettings>($"{dir}/Weapon settings.asset", w => { });
+            var wSpray = CoreTestSetup.Asset<MutationDefinition>($"{md}/Weapon - NA spray.asset", m =>
+            {
+                m.displayName = "NA spray"; m.id = "weapon_na_spray"; m.cost = 2; m.unlocksWeapon = WeaponKind.Spray;
+                m.shortText = "R: dissolve mucus, free new viruses.";
+                m.description = "Spray neuraminidase (R). It cuts through mucus, so a spot stops pushing you back, and it frees new viruses stuck on infected cells right away.";
+            });
+            var wSlam = CoreTestSetup.Asset<MutationDefinition>($"{md}/Weapon - PB1-F2 slam.asset", m =>
+            {
+                m.displayName = "PB1-F2 slam"; m.id = "weapon_pb1f2_slam"; m.cost = 3; m.unlocksWeapon = WeaponKind.Slam;
+                m.shortText = "Jump + Q: ground pound on immune cells.";
+                m.description = "Jump, then press Q: you slam into the ground with PB1-F2, a flu protein that harms immune cells. Every immune cell around you is hurt and knocked back.";
+            });
+            var wSilencer = CoreTestSetup.Asset<MutationDefinition>($"{md}/Weapon - NS1 silencer.asset", m =>
+            {
+                m.displayName = "NS1 silencer"; m.id = "weapon_ns1_silencer"; m.cost = 2; m.unlocksWeapon = WeaponKind.Silencer;
+                m.shortText = "V: blue cells forget the alarm.";
+                m.description = "Shoot NS1 (V), the flu protein that blocks interferon. Warned (blue) cells near where it hits forget the alarm and can be infected again, and ignore new alarms for a while.";
+            });
+
+            var config = CoreTestSetup.Asset<GameConfig>($"{dir}/Game config (flu).asset", g =>
             {
                 g.routeId = "flu"; g.routeName = "Droplet: flu";
                 g.commander = core.commander; g.rules = core.rules; g.waves = core.waves;
@@ -171,6 +192,13 @@ namespace PathogenCommander.EditorTools
                 g.actNames = new[] { "Getting in", "Spreading", "The body fights back" };
                 g.actPlaces = new[] { "The nose", "The throat", "The lungs" };
             });
+            // Bring an existing config up to date without touching what the team tuned: add what's missing.
+            bool changed = false;
+            if (config.weapons == null) { config.weapons = weapons; changed = true; }
+            foreach (var m in new[] { wSpray, wSlam, wSilencer })
+                if (!config.mutations.Contains(m)) { config.mutations.Add(m); changed = true; }
+            if (changed) EditorUtility.SetDirty(config);
+            return config;
         }
 
         static void Short(MutationDefinition m, string text)

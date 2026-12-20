@@ -10,7 +10,7 @@ namespace PathogenCommander
     /// Every effect here must match real biology: list new ones in docs/biology_to_check.md.
     /// </summary>
     /// <summary>The columns of the mutation screen. Auto picks one from the effects.</summary>
-    public enum MutationCategory { Auto, Copying, GettingThrough, Hiding, FightingBack }
+    public enum MutationCategory { Auto, Copying, GettingThrough, Hiding, FightingBack, Weapons }
 
     [CreateAssetMenu(menuName = "Pathogen Commander/Mutation", fileName = "New mutation")]
     public class MutationDefinition : ScriptableObject
@@ -31,6 +31,8 @@ namespace PathogenCommander
         public MutationDefinition excludes;
 
         [Header("Effects")]
+        [Tooltip("Unlocks this weapon for the commander (section 8.6).")]
+        public WeaponKind unlocksWeapon = WeaponKind.None;
         [Tooltip("Unlocks this form for firing (e.g. the mutant virus).")]
         public UnitDefinition unlocksForm;
         [Tooltip("Infected cells release viruses this much faster (0.25 = 25% faster).")]
@@ -54,6 +56,7 @@ namespace PathogenCommander
         public static MutationCategory CategoryOf(MutationDefinition m)
         {
             if (m.category != MutationCategory.Auto) return m.category;
+            if (m.unlocksWeapon != WeaponKind.None) return MutationCategory.Weapons;
             if (m.damageToPhagocytes > 0f) return MutationCategory.FightingBack;
             if (m.unlocksForm != null || m.interferonBlock > 0f) return MutationCategory.Hiding;
             if (m.mucusResistance > 0f || m.extraReleasesDeepLung > 0) return MutationCategory.GettingThrough;
@@ -74,6 +77,7 @@ namespace PathogenCommander
             MutationCategory.GettingThrough => "Getting through",
             MutationCategory.Hiding => "Hiding",
             MutationCategory.FightingBack => "Fighting back",
+            MutationCategory.Weapons => "Weapons",
             _ => "Other",
         };
 
@@ -83,6 +87,7 @@ namespace PathogenCommander
             MutationCategory.GettingThrough => "pass the body's barriers",
             MutationCategory.Hiding => "dodge the alarm and antibodies",
             MutationCategory.FightingBack => "hurt immune cells",
+            MutationCategory.Weapons => "flu proteins in your arm",
             _ => "",
         };
 
@@ -92,6 +97,7 @@ namespace PathogenCommander
             MutationCategory.GettingThrough => new Color(0.45f, 0.8f, 0.95f),
             MutationCategory.Hiding => new Color(0.6f, 0.95f, 0.5f),
             MutationCategory.FightingBack => new Color(1f, 0.6f, 0.3f),
+            MutationCategory.Weapons => new Color(1f, 0.85f, 0.35f),
             _ => Color.gray,
         };
     }

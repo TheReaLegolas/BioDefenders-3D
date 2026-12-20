@@ -32,6 +32,63 @@ namespace PathogenCommander
         CharacterController body;
         float pitch, verticalVelocity;
         Vector3 planarVelocity;
+
+        // ---------- Moves driven by weapons (section 8.6) ----------
+
+        bool pulling, slamming;
+        Vector3 pullTarget;
+        float pullSpeed, pullUntil;
+
+        public bool IsGrounded => body != null && body.isGrounded;
+        public bool IsPulling => pulling;
+        public Vector3 PullTarget => pullTarget;
+        /// <summary>Called when a slam hits the ground.</summary>
+        public System.Action SlamLanded;
+
+        /// <summary>HA hook: fly toward a point, ignoring gravity, until you arrive or bump into something.</summary>
+        public void StartPull(Vector3 target, float speed, float maxTime)
+        {
+            pulling = true;
+            slamming = false;
+            pullTarget = target;
+            pullSpeed = speed;
+            pullUntil = Time.time + maxTime;
+            verticalVelocity = 0f;
+        }
+
+        /// <summary>PB1-F2 slam: drive straight down; SlamLanded is called on impact.</summary>
+        public void StartSlam(float fallSpeed)
+        {
+            pulling = false;
+            slamming = true;
+            verticalVelocity = -fallSpeed;
+            planarVelocity *= 0.3f;
+        }
+
+        /// <summary>Returns true while the hook is moving the commander (normal movement is skipped).</summary>
+        bool UpdatePull(float dt)
+        {
+            if (!pulling) return false;
+            var from = transform.position + Vector3.up * 1f;
+            var to = pullTarget - from;
+            float dist = to.magnitude;
+            bool jumpOff = GameInput.JumpDown;
+            if (dist < 1.2f || Time.time >= pullUntil || jumpOff)
+            {
+                // Let go with the speed you had: you fly on a little (and jump if you pressed Space).
+                var dir = dist > 0.01f ? to / dist : transform.forward;
+                planarVelocity = new Vector3(dir.x, 0f, dir.z) * pullSpeed * 0.55f;
+                verticalVelocity = Mathf.Max(dir.y * pullSpeed * 0.5f, jumpOff ? Mathf.Sqrt(2f * Settings.gravity * Settings.jumpHeight) : 3f);
+                pulling = false;
+                return false;
+            }
+            var step = to / dist * Mathf.Min(pullSpeed * dt, dist);
+            var before = transform.position;
+            body.Move(step);
+            // Stuck against something: let go.
+            if ((transform.position - before).sqrMagnitude < step.sqrMagnitude * 0.1f) { pulling = false; verticalVelocity = 0f; }
+            return true;
+        }
         float lastGroundedTime = -999f, jumpPressedTime = -999f, landDip;
         bool wasGrounded = true;
 
@@ -71,6 +128,7 @@ namespace PathogenCommander
 
             CommanderLauncher.Build(eyeGo.transform);
             go.AddComponent<CommanderOrders>();
+            go.AddComponent<CommanderWeapons>();
             Instance = c;
             return c;
         }
@@ -111,6 +169,7 @@ namespace PathogenCommander
         {
             var s = Settings;
             float dt = Time.deltaTime;
+            if (UpdatePull(dt)) return;
             var input = GameInput.Move();
             float speed = GameInput.Sprint ? s.sprintSpeed : s.walkSpeed;
             var wish = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f) * speed;
@@ -139,14 +198,20 @@ namespace PathogenCommander
                 verticalVelocity = Mathf.Sqrt(2f * s.gravity * s.jumpHeight);
                 jumpPressedTime = lastGroundedTime = -999f;
             }
-            verticalVelocity -= s.gravity * dt;
+            if (!slamming) verticalVelocity -= s.gravity * dt;
             var move = planarVelocity;
             move.y = verticalVelocity;
 
             // Mucus floor: the cilia sweep you back (section 9.1).
             if (grounded) move += MucusZone.PushAt(transform.position);
 
+            if (slamming) move = new Vector3(planarVelocity.x, verticalVelocity, planarVelocity.z);
             var flags = body.Move(move * dt);
+            if (slamming && body.isGrounded)
+            {
+                slamming = false;
+                SlamLanded?.Invoke();
+            }
             if ((flags & CollisionFlags.Above) != 0 && verticalVelocity > 0f) verticalVelocity = 0f;   // bumped your head
             if ((flags & CollisionFlags.Sides) != 0) planarVelocity = Vector3.Lerp(planarVelocity, body.velocity.WithY(0f), 0.5f);
 
@@ -197,6 +262,7 @@ namespace PathogenCommander
             body.enabled = true;
             verticalVelocity = 0f;
             planarVelocity = Vector3.zero;
+            pulling = slamming = false;
         }
     }
 

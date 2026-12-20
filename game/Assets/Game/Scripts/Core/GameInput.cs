@@ -53,6 +53,9 @@ namespace PathogenCommander
         public static bool MeleeDown => GameplayEnabled && Down(k => k.qKey);
         public static bool UseDown => GameplayEnabled && Down(k => k.eKey);
         public static bool AbilityDown => GameplayEnabled && Down(k => k.rKey);
+        public static bool HookDown => GameplayEnabled && Down(k => k.fKey);
+        public static bool SprayDown => AbilityDown;
+        public static bool SilencerDown => GameplayEnabled && Down(k => k.vKey);
         public static bool HoldToggleDown => GameplayEnabled && Down(k => k.gKey);
         public static bool TabDown => Down(k => k.tabKey);
         public static bool EscapeDown => Down(k => k.escapeKey);
@@ -85,6 +88,9 @@ namespace PathogenCommander
         public static bool MeleeDown => GameplayEnabled && Input.GetKeyDown(KeyCode.Q);
         public static bool UseDown => GameplayEnabled && Input.GetKeyDown(KeyCode.E);
         public static bool AbilityDown => GameplayEnabled && Input.GetKeyDown(KeyCode.R);
+        public static bool HookDown => GameplayEnabled && Input.GetKeyDown(KeyCode.F);
+        public static bool SprayDown => AbilityDown;
+        public static bool SilencerDown => GameplayEnabled && Input.GetKeyDown(KeyCode.V);
         public static bool HoldToggleDown => GameplayEnabled && Input.GetKeyDown(KeyCode.G);
         public static bool TabDown => Input.GetKeyDown(KeyCode.Tab);
         public static bool EscapeDown => Input.GetKeyDown(KeyCode.Escape);

@@ -10,7 +10,7 @@ The code contracts from design doc section 15, as built. Code is in `game/Assets
 | `Data/` | ScriptableObjects: `UnitDefinition`, `MutationDefinition`, `CommanderSettings`, `MatchRules`, `WaveSettings`, `GameConfig` |
 | `Combat/` | `Damage.Deal`, the one shared damage function, plus `DamageInfo` and `IDamageable` |
 | `Units/` | `Unit` (base), `PathogenUnit` (your army), `ImmuneCell` (immune system), `HostCell` (body cells and factories), `Army` (orders and counts), `UnitVisuals` |
-| `Commander/` | `Commander` (movement, health, respawn), `CommanderOrders` (fire, recall, hold, forms, melee), `CommanderLauncher` (the arm you see) |
+| `Commander/` | `Commander` (movement, health, respawn, hook pull and slam moves), `CommanderOrders` (fire, recall, hold, forms, melee), `CommanderWeapons` (HA hook, NA spray, PB1-F2 slam, NS1 silencer), `CommanderLauncher` (the arm you see) |
 | `World/` | `Region` (areas and control), `RuntimeNavMesh`, `MucusZone`, `NoseHair` (catches fired viruses) |
 | `Waves/` | `WaveDirector` (days, waves, calm, cough) |
 | `Logging/` | `MatchRecord`, `MatchLogger`, `FileDownload` (+ `Plugins/WebGL/FileDownload.jslib`) |
@@ -42,6 +42,9 @@ A `MutationDefinition` only holds numbers (unlocks a form, factory speed, faster
 
 ## Contract 7: interferon
 When a cell gets infected it warns healthy cells within `MatchRules.interferonRadius` for `interferonDuration` (both × `Mods.InterferonFactor`). Warned cells use the Warned material and `IsInfectable` is false until `ProtectedUntil`.
+
+## Contract 8: weapons
+Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty). A weapon is unlocked by a mutation card with `unlocksWeapon` set (it shows in the Weapons column); `GameSession.IsWeaponUnlocked`. `CommanderWeapons` does the effects through existing pieces: `Commander.StartPull/StartSlam`, `MucusZone.Clear`, `HostCell.ReleaseNow/Silence`, `ImmuneCell.Stagger`.
 
 ## Adding things
 - **A new immune cell:** Assets → Create → Pathogen Commander → Unit, pick a behaviour, add it to Wave settings → Entries.

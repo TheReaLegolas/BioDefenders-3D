@@ -1,0 +1,217 @@
+using UnityEngine;
+
+namespace PathogenCommander
+{
+    /// <summary>
+    /// The commander's weapons (design doc section 8.6). Each one is a real flu protein, runs on its own
+    /// cooldown and never uses up your army (only left click fires units):
+    /// - F  Hemagglutinin hook: HA grabs the cell's receptors, so you can grab any cell or airway wall and pull yourself to it.
+    /// - R  Neuraminidase spray: NA cuts through mucus (a spot stops pushing) and frees new viruses from infected cells.
+    /// - Q in the air  PB1-F2 slam: a ground pound that hurts and knocks back immune cells around you.
+    /// - V  NS1 silencer: NS1 blocks interferon, so warned (blue) cells near where it hits forget the alarm.
+    /// The hook is free from the start; the others are unlocked in the Weapons column (Tab).
+    /// </summary>
+    [RequireComponent(typeof(Commander))]
+    public class CommanderWeapons : MonoBehaviour
+    {
+        public static CommanderWeapons Instance { get; private set; }
+
+        public static readonly WeaponKind[] All = { WeaponKind.Hook, WeaponKind.Spray, WeaponKind.Slam, WeaponKind.Silencer };
+
+        Commander commander;
+        readonly float[] readyAt = new float[5];
+        LineRenderer rope;
+        float beamUntil;
+        Vector3 beamEnd;
+
+        void Awake()
+        {
+            commander = GetComponent<Commander>();
+            Instance = this;
+            commander.SlamLanded += OnSlamLanded;
+
+            rope = new GameObject("Hook rope").AddComponent<LineRenderer>();
+            rope.transform.SetParent(transform, false);
+            rope.positionCount = 2;
+            rope.widthMultiplier = 0.06f;
+            rope.sharedMaterial = UnitVisuals.MaterialFor(new Color(1f, 0.55f, 0.8f));
+            rope.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            rope.enabled = false;
+        }
+
+        void OnDestroy() { if (Instance == this) Instance = null; }
+
+        static GameSession Session => GameSession.Instance;
+        WeaponSettings W => Session.Weapons;
+
+        public bool IsUnlocked(WeaponKind k) => Session != null && Session.IsWeaponUnlocked(k);
+
+        /// <summary>0 = ready, 1 = just used (for the HUD).</summary>
+        public float Cooldown01(WeaponKind k)
+        {
+            if (Session == null) return 0f;
+            float left = readyAt[(int)k] - Time.time;
+            return left <= 0f ? 0f : Mathf.Clamp01(left / Mathf.Max(0.01f, W.Cooldown(k)));
+        }
+
+        bool Ready(WeaponKind k)
+        {
+            if (!IsUnlocked(k))
+            {
+                Radio.Say($"{WeaponSettings.Name(k)} is locked. Unlock it in the Weapons column (Tab).");
+                return false;
+            }
+            return Time.time >= readyAt[(int)k];
+        }
+
+        void Used(WeaponKind k) => readyAt[(int)k] = Time.time + W.Cooldown(k);
+
+        void Update()
+        {
+            DrawRope();
+            var s = Session;
+            if (s == null || s.Phase == MatchPhase.NotStarted || s.Phase == MatchPhase.Ended) return;
+            if (!commander.IsAlive || Cursor.lockState != CursorLockMode.Locked) return;
+
+            if (GameInput.HookDown && Ready(WeaponKind.Hook)) Hook();
+            if (GameInput.SprayDown && Ready(WeaponKind.Spray)) Spray();
+            if (GameInput.SilencerDown && Ready(WeaponKind.Silencer)) Silencer();
+        }
+
+        Ray AimRay() => commander.Eye.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+
+        Vector3 ArmTip => commander.Eye.transform.TransformPoint(new Vector3(0.32f, -0.28f, 0.85f));
+
+        // ---------- F: hemagglutinin hook ----------
+
+        void Hook()
+        {
+            if (!Physics.Raycast(AimRay(), out var hit, W.hookRange, ~0, QueryTriggerInteraction.Ignore))
+            {
+                Radio.Say("Nothing to grab there. Aim at a cell or the airway wall.");
+                readyAt[(int)WeaponKind.Hook] = Time.time + 0.3f;
+                return;
+            }
+            // Stop a little before the surface; on a floor, aim a bit above it.
+            var target = hit.point + hit.normal * 0.9f;
+            if (hit.normal.y > 0.6f) target += Vector3.up * 0.8f;
+            commander.StartPull(target, W.hookSpeed, W.hookMaxTime);
+            Effects.Pop(hit.point, WeaponSettings.ColorOf(WeaponKind.Hook), 0.6f);
+            CommanderLauncher.Kick();
+            Used(WeaponKind.Hook);
+        }
+
+        void DrawRope()
+        {
+            bool pulling = commander != null && commander.IsPulling;
+            bool beam = Time.time < beamUntil;
+            rope.enabled = pulling || beam;
+            if (!rope.enabled || commander.Eye == null) return;
+            rope.SetPosition(0, ArmTip);
+            rope.SetPosition(1, pulling ? commander.PullTarget : beamEnd);
+        }
+
+        // ---------- R: neuraminidase spray ----------
+
+        void Spray()
+        {
+            var ray = AimRay();
+            var end = Physics.Raycast(ray, out var hit, W.sprayRange, ~0, QueryTriggerInteraction.Ignore)
+                ? hit.point : ray.origin + ray.direction * W.sprayRange;
+            // Put the spot on the floor below where you aimed.
+            if (Physics.Raycast(end + Vector3.up * 0.5f, Vector3.down, out var floor, 8f, ~0, QueryTriggerInteraction.Ignore))
+                end = floor.point;
+
+            MucusZone.Clear(end, W.sprayRadius, W.sprayDuration);
+            SprayLook(end);
+
+            // Neuraminidase also frees new viruses from the surface of infected cells.
+            int freed = 0;
+            float r2 = (W.sprayRadius + 1.5f) * (W.sprayRadius + 1.5f);
+            foreach (var c in HostCell.All)
+                if (c.IsInfected && (c.transform.position - end).sqrMagnitude <= r2) { c.ReleaseNow(); freed++; }
+            if (freed > 0) Radio.Say(freed == 1 ? "Neuraminidase freed a new virus from the cell." : $"Neuraminidase freed new viruses from {freed} cells.");
+
+            CommanderLauncher.Kick();
+            Used(WeaponKind.Spray);
+        }
+
+        void SprayLook(Vector3 at)
+        {
+            var col = WeaponSettings.ColorOf(WeaponKind.Spray);
+            // A puff along the way, and a floor-coloured disc where the mucus is gone.
+            var from = ArmTip;
+            for (int i = 1; i <= 4; i++) Effects.Pop(Vector3.Lerp(from, at, i / 4f), col, 0.4f + 0.25f * i);
+            var disc = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            disc.name = "Mucus cleared (neuraminidase)";
+            Destroy(disc.GetComponent<Collider>());
+            disc.transform.position = at + Vector3.up * 0.06f;
+            disc.transform.localScale = new Vector3(W.sprayRadius * 2f, 0.01f, W.sprayRadius * 2f);
+            var cfg = Session.Config;
+            disc.GetComponent<Renderer>().sharedMaterial = UnitVisuals.MaterialFor(new Color(0.85f, 0.45f, 0.5f));
+            Destroy(disc, W.sprayDuration);
+        }
+
+        // ---------- Q in the air: PB1-F2 slam ----------
+
+        /// <summary>Called by CommanderOrders on Q: in the air, with the slam unlocked, Q is a slam instead of a hit.</summary>
+        public bool TrySlam()
+        {
+            if (commander.IsGrounded || !IsUnlocked(WeaponKind.Slam)) return false;
+            if (Time.time < readyAt[(int)WeaponKind.Slam]) return false;
+            commander.StartSlam(W.slamFallSpeed);
+            Used(WeaponKind.Slam);
+            return true;
+        }
+
+        void OnSlamLanded()
+        {
+            var center = transform.position;
+            int hits = 0;
+            float r = W.slamRadius;
+            foreach (var u in Unit.Blue.ToArray())
+            {
+                var to = u.transform.position - center; to.y = 0f;
+                float d = to.magnitude;
+                if (d > r + u.Definition.size * 0.5f) continue;
+                float falloff = Mathf.Lerp(1f, 0.5f, d / r);
+                Damage.Deal(u, new DamageInfo(DamageType.Physical, W.slamDamage * falloff, commander));
+                if (u.IsAlive && u is ImmuneCell cell)
+                    cell.Stagger(W.slamStun, (d > 0.01f ? to / d : Random.insideUnitSphere) * W.slamKnockback);
+                hits++;
+            }
+            CameraShake.Add(0.6f);
+            var col = WeaponSettings.ColorOf(WeaponKind.Slam);
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i * Mathf.PI / 6f;
+                Effects.Pop(center + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r * 0.8f, col, 1.1f);
+            }
+            Effects.Pop(center, col, 2.5f);
+            if (hits >= 3) Radio.Say($"PB1-F2 slam hit {hits} immune cells!");
+        }
+
+        // ---------- V: NS1 silencer ----------
+
+        void Silencer()
+        {
+            var ray = AimRay();
+            var end = Physics.Raycast(ray, out var hit, W.silencerRange, ~0, QueryTriggerInteraction.Ignore)
+                ? hit.point : ray.origin + ray.direction * W.silencerRange;
+            int quiet = 0;
+            float r2 = W.silencerRadius * W.silencerRadius;
+            foreach (var c in HostCell.All)
+            {
+                if ((c.transform.position - end).sqrMagnitude > r2) continue;
+                if (c.IsWarned) quiet++;
+                c.Silence(W.silencerImmunity);
+            }
+            beamEnd = end;
+            beamUntil = Time.time + 0.15f;
+            Effects.Pop(end, WeaponSettings.ColorOf(WeaponKind.Silencer), 1.4f);
+            Radio.Say(quiet > 0 ? $"NS1: {quiet} warned cells forgot the alarm." : "NS1: no warned cells there. Aim near blue cells.");
+            CommanderLauncher.Kick();
+            Used(WeaponKind.Silencer);
+        }
+    }
+}

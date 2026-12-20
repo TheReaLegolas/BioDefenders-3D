@@ -57,7 +57,13 @@ namespace PathogenCommander
             if (Recalling) Recall();
             if (GameInput.UseDown) RecallAll();
             if (GameInput.HoldToggleDown) ToggleHold();
-            if (GameInput.MeleeDown && Time.time >= nextMelee) Melee();
+            if (GameInput.MeleeDown)
+            {
+                // In the air with the PB1-F2 slam unlocked, Q is a ground pound instead of a hit.
+                var weapons = CommanderWeapons.Instance;
+                if (weapons != null && weapons.TrySlam()) { }
+                else if (Time.time >= nextMelee) Melee();
+            }
         }
 
         void SelectForm(int index)

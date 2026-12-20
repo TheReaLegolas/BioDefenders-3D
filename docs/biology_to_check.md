@@ -61,3 +61,4 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 39 | Neuraminidase (NA) cuts through mucus (and frees new viruses). | Planned NA spray weapon (also fact 29). | |
 | 40 | PB1-F2 harms immune cells; NS1 blocks interferon. | Planned PB1-F2 slam and NS1 silencer (also facts 30-31). | |
 | 41 | The carina is the ridge where the windpipe splits into the two main bronchi. | A pillar named "Carina" at the split. | |
+| 42 | The airway wall is lined with cells (epithelium), the cells the flu virus infects. | The HA hook can grab the wall as well as single cells. | |
