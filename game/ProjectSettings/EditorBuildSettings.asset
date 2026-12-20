@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Game/Scenes/Flu.unity
+    guid: 9887b441aabce4ee5aae3e9aeec5b6d3
+  - enabled: 1
     path: Assets/Game/Scenes/CoreTest.unity
     guid: f1e9b3606793e4cdaa6b37e980f19c4a
   - enabled: 1

@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e31fc155213fb454eba95ee3fd31b379, type: 3}
+  m_Name: Game config (flu)
+  m_EditorClassIdentifier: Assembly-CSharp::PathogenCommander.GameConfig
+  routeId: flu
+  routeName: 'Droplet: flu'
+  commander: {fileID: 11400000, guid: 5473843a2eca74344b5f55455e4ebec5, type: 2}
+  rules: {fileID: 11400000, guid: 91448dbc50aa340acbde4dbad01ca309, type: 2}
+  waves: {fileID: 11400000, guid: 4ddd3f0b38b714a76b0491a0e699659f, type: 2}
+  weapons: {fileID: 11400000, guid: 475d77b09d727414aad5439efe958907, type: 2}
+  playerForms:
+  - {fileID: 11400000, guid: 4784c6e53d09e4c7991f41f12902230e, type: 2}
+  - {fileID: 11400000, guid: 41ff5e522c1b944ffb19bd32a26c5ff9, type: 2}
+  - {fileID: 11400000, guid: 34fed5763319c428bb0b1e6c4fccdc20, type: 2}
+  mutations:
+  - {fileID: 11400000, guid: 9166117e58dc14aea9ac8248e390a8a6, type: 2}
+  - {fileID: 11400000, guid: 8a3e8d4d830604353ada49000c0cb5eb, type: 2}
+  - {fileID: 11400000, guid: 280f32267cfb94b1dadfafacfa76673c, type: 2}
+  - {fileID: 11400000, guid: 9bb8efa68910447d6b4be3f079e7b7be, type: 2}
+  - {fileID: 11400000, guid: 7199ce4f8c2d34b51bcaa06abb390ab4, type: 2}
+  - {fileID: 11400000, guid: 65cbf462d07364d0eba942822b682cfa, type: 2}
+  - {fileID: 11400000, guid: a791b5b73cbac46a3a0d2aa763d18461, type: 2}
+  - {fileID: 11400000, guid: 5c4a4ffa051fb417593c2cde2c84ffa2, type: 2}
+  - {fileID: 11400000, guid: a6bb22ac584594168ac83757841464c1, type: 2}
+  unitMaterial: {fileID: 2100000, guid: 5edf5ecb640944ab6b4e8d4c5249c830, type: 2}
+  cellMaterial: {fileID: 2100000, guid: 2a39824b8289c4168b37299684362fa9, type: 2}
+  infectedCellMaterial: {fileID: 2100000, guid: 5f48c158471b145a8afd1cf05c89906e, type: 2}
+  deadCellMaterial: {fileID: 2100000, guid: 7269c2246c735499984e5f38cf8f6a92, type: 2}
+  warnedCellMaterial: {fileID: 2100000, guid: 97ecf7fc1d2d14073932a75e18b4b6bf, type: 2}
+  actNames:
+  - Getting in
+  - Spreading
+  - The body fights back
+  actPlaces:
+  - The nose
+  - The throat
+  - The lungs

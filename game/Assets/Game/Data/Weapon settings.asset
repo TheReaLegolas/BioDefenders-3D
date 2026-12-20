@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0c7cf9a2c17b4e54828458e44fdbf1e, type: 3}
+  m_Name: Weapon settings
+  m_EditorClassIdentifier: Assembly-CSharp::PathogenCommander.WeaponSettings
+  hookStartsUnlocked: 1
+  hookRange: 32
+  hookSpeed: 26
+  hookMaxTime: 1.4
+  hookCooldown: 2.5
+  sprayRange: 8
+  sprayRadius: 3.5
+  sprayDuration: 8
+  sprayCooldown: 1
+  slamFallSpeed: 32
+  slamRadius: 6
+  slamDamage: 45
+  slamStun: 1.6
+  slamKnockback: 6
+  slamCooldown: 5
+  silencerRange: 50
+  silencerRadius: 7
+  silencerImmunity: 10
+  silencerCooldown: 4

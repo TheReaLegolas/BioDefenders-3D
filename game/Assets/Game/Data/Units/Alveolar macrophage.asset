@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ce45957ad8134de8b4b38ab72d80db7, type: 3}
+  m_Name: Alveolar macrophage
+  m_EditorClassIdentifier: Assembly-CSharp::PathogenCommander.UnitDefinition
+  displayName: Alveolar macrophage
+  formId: alveolar_macrophage
+  team: 1
+  microbeType: 3
+  color: {r: 1, g: 0.98, b: 0.9, a: 1}
+  size: 2.2
+  modelPrefab: {fileID: 0}
+  maxHealth: 120
+  moveSpeed: 2.6
+  damageMultipliers: []
+  infectsCells: 1
+  seekRadius: 14
+  infectRange: 2.2
+  startsUnlocked: 1
+  lockedReason: Locked.
+  behavior: 1
+  damageType: 1
+  damage: 999
+  attackRange: 2.3
+  attackCooldown: 0.8
+  aggroRadius: 12
+  digestTime: 0.7
+  lifetime: 0
+  commanderDamage: 0
+  cardText: Alveolar macrophage. It lives in the air sacs and swallows anything that gets this deep.
