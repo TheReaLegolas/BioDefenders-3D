@@ -12,9 +12,35 @@ namespace PathogenCommander
     {
         static Mesh sphere;
         static readonly Dictionary<Color, Material> materials = new Dictionary<Color, Material>();
+        static readonly Dictionary<Color, Material> clearMaterials = new Dictionary<Color, Material>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { materials.Clear(); sphere = null; }
+        static void ResetStatics() { materials.Clear(); clearMaterials.Clear(); sphere = null; }
+
+        /// <summary>A see-through version (alpha from the colour), for mucus, clouds and NETs.</summary>
+        public static Material TransparentMaterial(Color color)
+        {
+            if (clearMaterials.TryGetValue(color, out var m) && m != null) return m;
+            var template = GameSession.Instance != null ? GameSession.Instance.Config.unitMaterial : null;
+            m = template != null ? new Material(template) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            // URP Lit switched to Transparent (what the Inspector does when you pick Surface Type: Transparent).
+            if (m.HasProperty("_Surface")) m.SetFloat("_Surface", 1f);
+            if (m.HasProperty("_Blend")) m.SetFloat("_Blend", 0f);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            if (m.HasProperty("_SrcBlendAlpha")) m.SetInt("_SrcBlendAlpha", (int)UnityEngine.Rendering.BlendMode.One);
+            if (m.HasProperty("_DstBlendAlpha")) m.SetInt("_DstBlendAlpha", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetInt("_ZWrite", 0);
+            if (m.HasProperty("_ZWriteControl")) m.SetFloat("_ZWriteControl", 2f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.DisableKeyword("_ALPHATEST_ON");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+            m.color = color;
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", color);
+            clearMaterials[color] = m;
+            return m;
+        }
 
         public static Mesh Sphere
         {
@@ -67,6 +93,28 @@ namespace PathogenCommander
     /// <summary>Small one-shot effects. Placeholders until real particles and sounds (development step 5).</summary>
     public static class Effects
     {
+        /// <summary>For the crosshair hit marker: when your shots last hit / killed an immune cell.</summary>
+        public static float LastHitTime = -999f, LastKillTime = -999f;
+
+        public static void Hit(bool killed)
+        {
+            LastHitTime = Time.time;
+            if (killed) LastKillTime = Time.time;
+        }
+
+        /// <summary>A bigger death: a pop plus a few pieces flying apart.</summary>
+        public static void Burst(Vector3 position, Color color, float size)
+        {
+            Pop(position, color, size * 1.2f);
+            int n = size > 1f ? 6 : 3;
+            for (int i = 0; i < n; i++)
+            {
+                var off = Random.insideUnitSphere * size * 0.8f;
+                off.y = Mathf.Abs(off.y);
+                Pop(position + off, color * 0.85f, size * Random.Range(0.25f, 0.45f));
+            }
+        }
+
         public static void Pop(Vector3 position, Color color, float size)
         {
             var go = new GameObject("Pop");

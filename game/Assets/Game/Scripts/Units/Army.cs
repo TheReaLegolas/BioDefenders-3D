@@ -54,7 +54,9 @@ namespace PathogenCommander
             go.transform.position = hit.position;
             go.AddComponent<NavMeshAgent>();
             var unit = go.AddComponent<PathogenUnit>();
-            unit.Init(def, 1f);
+            // M1 matrix (armour): a sturdier particle.
+            var session = GameSession.Instance;
+            unit.Init(def, 1f + (session != null ? Mathf.Max(0f, session.Mods.unitHealthBonus) : 0f));
             unit.SlotIndex = nextSlot++;
             return unit;
         }

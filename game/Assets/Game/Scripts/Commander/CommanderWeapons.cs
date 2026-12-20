@@ -132,6 +132,9 @@ namespace PathogenCommander
                 end = floor.point;
 
             MucusZone.Clear(end, W.sprayRadius, W.sprayDuration);
+            // Neuraminidase also cuts hanging mucus strands, and tears neutrophil NETs.
+            MucusStrand.DissolveNear(end, W.sprayRadius + 1f, W.sprayDuration);
+            NetTrap.ClearNear(end, W.sprayRadius);
             SprayLook(end);
 
             // Neuraminidase also frees new viruses from the surface of infected cells.
@@ -187,6 +190,7 @@ namespace PathogenCommander
                 if (u.IsAlive && u is ImmuneCell cell)
                     cell.Stagger(W.slamStun, (d > 0.01f ? to / d : Random.insideUnitSphere) * W.slamKnockback);
             }
+            NetTrap.ClearNear(center, r);
             CameraShake.Add(0.6f);
             var col = WeaponSettings.ColorOf(WeaponKind.Slam);
             for (int i = 0; i < 12; i++)

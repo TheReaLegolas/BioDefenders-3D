@@ -312,6 +312,18 @@ namespace PathogenCommander
             var c = Commander.Instance;
             var waves = session.Waves;
 
+            // Droplet cloud: the view goes blurry and white (playtest 6).
+            float fog = DropletCloud.Blur;
+            if (fog > 0.01f)
+            {
+                var old = GUI.color;
+                GUI.color = new Color(0.9f, 0.95f, 1f, 0.35f * fog);
+                GUI.DrawTexture(new Rect(0, 0, W, H), Texture2D.whiteTexture);
+                GUI.color = new Color(1f, 1f, 1f, 0.8f * fog);
+                GUI.DrawTexture(new Rect(0, 0, W, H), DropletTexture(), ScaleMode.ScaleAndCrop);
+                GUI.color = old;
+            }
+
             // Hurt flash.
             if (c != null && Time.time - c.LastHurtTime < 0.25f)
             {
@@ -319,8 +331,19 @@ namespace PathogenCommander
                 GUI.DrawTexture(new Rect(0, 0, W, H), Texture2D.whiteTexture); GUI.color = old;
             }
 
-            // Crosshair.
+            // Crosshair, with a hit marker: an X when your shot or knife hits, red when it kills.
             GUI.Label(new Rect(W / 2 - 20, H / 2 - 20 * scale, 40, 40 * scale), "+", centered);
+            float sinceHit = Time.time - Effects.LastHitTime;
+            if (sinceHit < 0.2f)
+            {
+                bool kill = Time.time - Effects.LastKillTime < 0.2f;
+                var hm = new GUIStyle(big) { fontSize = Mathf.RoundToInt((kill ? 34 : 26) * scale) };
+                GUI.Label(new Rect(W / 2 - 40, H / 2 - 40 * scale, 80, 80 * scale), kill ? "<color=#ff4060>X</color>" : "<color=#ffffff>x</color>", hm);
+            }
+            if (c != null && c.IsGrabbed)
+                GUI.Label(new Rect(0, H * 0.62f, W, 40 * scale), "<color=#ff8080><b>GRABBED!</b> Press Q to hit the macrophage and break free</color>", centered);
+            else if (c != null && c.SpeedFactor < 0.99f)
+                GUI.Label(new Rect(0, H * 0.62f, W, 30 * scale), "<color=#d8f080>Stuck: slowed down</color>", centered);
 
             // Top centre: day, phase, ticker.
             string phase = session.Phase == MatchPhase.Calm
@@ -373,7 +396,7 @@ namespace PathogenCommander
             if (c != null)
             {
                 Panel(new Rect(6 * scale, H - 86 * scale, 300 * scale, 80 * scale));
-                Bar(new Rect(12 * scale, H - 76 * scale, 288 * scale, 16 * scale), c.Health / c.Settings.maxHealth, new Color(0.95f, 0.35f, 0.5f));
+                Bar(new Rect(12 * scale, H - 76 * scale, 288 * scale, 16 * scale), c.Health / c.MaxHealth, new Color(0.95f, 0.35f, 0.5f));
                 GUI.Label(new Rect(12 * scale, H - 56 * scale, 288 * scale, 30 * scale),
                     $"Mutation points: <b>{session.MutationPoints}</b>   (Tab)", small);
                 // Progress to the next point: infecting cells and killing immune cells fill it.
@@ -454,6 +477,37 @@ namespace PathogenCommander
                 GUI.Label(new Rect(r.x + 6 * scale, r.y, bw - 8 * scale, bh - 6 * scale), grey($"<color=#cccccc>RMB: {WeaponSettings.Name(g.special)}</color>"), specialStyle);
                 x += bw + gap;
             }
+        }
+
+        static Texture2D dropletTexture;
+
+        /// <summary>Soft blobs, like droplets on a lens (drawn once in code).</summary>
+        static Texture2D DropletTexture()
+        {
+            if (dropletTexture != null) return dropletTexture;
+            const int n = 256;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[n * n];
+            var rnd = new System.Random(7);
+            for (int k = 0; k < 70; k++)
+            {
+                float cx = (float)rnd.NextDouble() * n, cy = (float)rnd.NextDouble() * n, r = 4f + (float)rnd.NextDouble() * 22f;
+                int x0 = Mathf.Max(0, (int)(cx - r)), x1 = Mathf.Min(n - 1, (int)(cx + r));
+                int y0 = Mathf.Max(0, (int)(cy - r)), y1 = Mathf.Min(n - 1, (int)(cy + r));
+                for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    float d = Mathf.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) / r;
+                    if (d > 1f) continue;
+                    float a = (1f - d * d) * 0.55f;
+                    var c = px[y * n + x];
+                    px[y * n + x] = new Color(0.92f, 0.96f, 1f, Mathf.Max(c.a, a));
+                }
+            }
+            t.SetPixels(px);
+            t.Apply();
+            dropletTexture = t;
+            return t;
         }
 
         // ---------- Body map: where you are inside Ali, instead of a game-style minimap ----------
@@ -573,7 +627,7 @@ namespace PathogenCommander
         // ---------- Mutation screen: one column per kind, everything visible at once ----------
 
         static readonly MutationCategory[] Columns =
-            { MutationCategory.Copying, MutationCategory.GettingThrough, MutationCategory.Hiding, MutationCategory.FightingBack };
+            { MutationCategory.Copying, MutationCategory.GettingThrough, MutationCategory.Hiding, MutationCategory.FightingBack, MutationCategory.Armour };
         static readonly Dictionary<MutationCategory, Texture2D> categoryIcons = new Dictionary<MutationCategory, Texture2D>();
 
         void DrawTab()
@@ -732,6 +786,14 @@ namespace PathogenCommander
                         float v = Mathf.Max(Mathf.Abs(p.x - 32) - 3f, Mathf.Abs(Mathf.Abs(p.y - 32) - 20) - 9f);
                         float hz = Mathf.Max(Mathf.Abs(p.y - 32) - 3f, Mathf.Abs(Mathf.Abs(p.x - 32) - 20) - 9f);
                         d = Mathf.Min(Mathf.Min(ring, Disc(p, new Vector2(32, 32), 4)), Mathf.Min(v, hz));
+                        break;
+                    }
+                    case MutationCategory.Armour:
+                    {
+                        // A shield.
+                        float top = p.y - 54f;
+                        float side = Mathf.Abs(p.x - 32f) - 20f * Mathf.Clamp01((p.y - 8f) / 22f);
+                        d = Mathf.Max(top, side);
                         break;
                     }
                     case MutationCategory.Hiding:

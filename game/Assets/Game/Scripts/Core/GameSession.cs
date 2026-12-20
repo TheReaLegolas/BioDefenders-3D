@@ -352,6 +352,13 @@ namespace PathogenCommander
             MutationPoints -= m.cost;
             bought.Add(m);
             Mods.Add(m);
+            // Armour reaches the viruses you already have, too (section 8.4: upgrades reach living units).
+            if (m.unitHealthBonus > 0f)
+            {
+                float before = 1f + Mods.unitHealthBonus - m.unitHealthBonus;
+                foreach (var u in Unit.Red) u.ScaleHealth((before + m.unitHealthBonus) / before);
+            }
+            if (m.commanderHealthBonus > 0f && Commander.Instance != null) Commander.Instance.Heal(m.commanderHealthBonus);
             if (m.unlocksWeapon != WeaponKind.None)
             {
                 unlockedWeapons.Add(m.unlocksWeapon);

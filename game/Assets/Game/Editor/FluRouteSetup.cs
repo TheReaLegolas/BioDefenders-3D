@@ -103,6 +103,12 @@ namespace PathogenCommander.EditorTools
                 u.cardText = "Alveolar macrophage. It lives in the air sacs and swallows anything that gets this deep.";
             });
 
+            CoreTestSetup.Upgrade(alveolar, u =>
+            {
+                u.attack = EnemyAttack.Grab; u.attackReach = 3.8f; u.attackWindup = 0.6f; u.attackRecharge = 5f;
+                u.shotDamage = 10f; u.grabSeconds = 2.5f; u.pointsOnKill = 1f;
+            });
+
             // The flu mutation tree (section 8.4, from v3). Effects are in MutationDefinition.
             string md = dir + "/Mutations";
             var mMutant = CoreTestSetup.Asset<MutationDefinition>($"{md}/Mutant virus.asset", m => { m.displayName = "Mutant virus"; m.id = "mutant_virus"; m.cost = 2; m.unlocksForm = mutant; });
@@ -160,6 +166,29 @@ namespace PathogenCommander.EditorTools
             Short(mDeep, "+3 viruses from cells deep in the lungs.");
             Short(mDrift, "A third shape: antibodies lose track again.");
 
+            // Armour (playtest 6): flu's own ways of taking more hits.
+            var aM1 = CoreTestSetup.Asset<MutationDefinition>($"{md}/Armour - M1 matrix.asset", m =>
+            {
+                m.displayName = "M1 matrix"; m.id = "armour_m1"; m.cost = 2; m.category = MutationCategory.Armour;
+                m.commanderHealthBonus = 40f; m.unitHealthBonus = 0.25f;
+                m.shortText = "+40 health for you, +25% for your viruses.";
+                m.description = "The M1 protein forms a sturdy layer just under the virus's envelope. You get 40 more health, and your viruses (also the ones you already have) are a quarter tougher.";
+            });
+            var aGlycan = CoreTestSetup.Asset<MutationDefinition>($"{md}/Armour - Glycan shield.asset", m =>
+            {
+                m.displayName = "Glycan shield"; m.id = "armour_glycan"; m.cost = 3; m.category = MutationCategory.Armour;
+                m.antibodyShield = 0.4f;
+                m.shortText = "Antibodies hurt you 40% less.";
+                m.description = "Flu can add sugar chains (glycans) to its hemagglutinin. They cover the spots antibodies grab, so antibodies and plasma cell shots hurt you and your viruses 40% less.";
+            });
+            var aPax = CoreTestSetup.Asset<MutationDefinition>($"{md}/Armour - PA-X shutoff.asset", m =>
+            {
+                m.displayName = "PA-X shutoff"; m.id = "armour_pax"; m.cost = 2; m.category = MutationCategory.Armour;
+                m.stealth = 0.3f;
+                m.shortText = "Immune cells notice you 30% later.";
+                m.description = "The flu protein PA-X shuts down the infected cell's own genes, so fewer alarm signals get out. Immune cells notice you and your viruses only from 30% closer.";
+            });
+
             // Weapons (section 8.6): one settings asset with the four guns and their specials (right click).
             // Since playtest 6 the guns are open from the start (later: achievements), so there are no weapon cards.
             var weapons = CoreTestSetup.Asset<WeaponSettings>($"{dir}/Weapon settings.asset", w => { });
@@ -180,6 +209,8 @@ namespace PathogenCommander.EditorTools
             if (config.weapons == null) { config.weapons = weapons; changed = true; }
             // The old weapon cards (before playtest 6) come out of the mutation screen.
             if (config.mutations.RemoveAll(m => m == null || m.unlocksWeapon != WeaponKind.None) > 0) changed = true;
+            foreach (var m in new[] { aM1, aGlycan, aPax })
+                if (!config.mutations.Contains(m)) { config.mutations.Add(m); changed = true; }
             if (changed) EditorUtility.SetDirty(config);
             return config;
         }

@@ -52,3 +52,12 @@ Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty): `guns[
 - **A new region:** an empty object with a BoxCollider and a `Region`; set its order, rally point, gate and spawn points. Put body cells (spheres with `HostCell`) inside its box, but not under the Level object.
 - **The flu map:** menu **Pathogen Commander → Flu → Create flu route scene** rebuilds `Scenes/Flu.unity` (build index 0) and the flu data (`Game config (flu)`, `Data/Mutations`). It is a grey-box: reshape it in the editor, but note that running the menu again replaces the scene.
 - **The body map (HUD):** set `Region.bodyMapPoints` (0-1 on a front view of the head and chest). Regions without points don't show; a scene with none hides the map.
+
+## Contract 9: immune attacks, armour, mucus strands (playtest 6)
+- `UnitDefinition.attack` (`EnemyAttack`) picks how an immune cell fights the commander; its numbers are under "Fighting the commander". `ImmuneCell.UpdateAttack` winds up (`Charge01`, aim line), then fires `ImmuneShot` (granule, antibody, histamine, NET) or grabs (`Commander.Grab/Release`). `ImmuneCell.Stagger` cancels an attack and releases a grab. `ImmuneBehavior.Shooter` cells keep their distance and never melee.
+- `Commander`: `MaxHealth` (with armour), `Knockback`, `Slow(factor, seconds)` / `SpeedFactor`, `Grab`, `Release`, `Heal`. The hook releases a grab.
+- Armour is mutation data: `commanderHealthBonus`, `unitHealthBonus` (also applied to living units on purchase), `antibodyShield` (in `Damage.Deal` for the red team), `stealth` (`Mods.NoticeFactor` on immune cells' aggro and reach).
+- `MucusZone` creates `MucusStrand`s (slow the commander; `DissolveNear` for NA spray) and `DropletCloud`s (`DropletCloud.Blur` for the HUD) at Start, with a fixed seed. `NetTrap.ClearNear` for the NA spray and the slam.
+- Editor: `CoreTestSetup.Upgrade(unit, ...)` applies playtest 6 values once to units made earlier (`dataVersion`), then leaves them to the team.
+- Animation: `Unit.LateUpdate` squashes, stretches and bobs every unit (`AnimVelocity`, `ExtraScale` overrides); `Effects.Burst` for deaths, `Effects.Hit` for the crosshair hit marker.
+

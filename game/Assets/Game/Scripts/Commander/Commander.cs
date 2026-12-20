@@ -49,6 +49,7 @@ namespace PathogenCommander
         /// <summary>HA hook: fly toward a point, ignoring gravity, until you arrive or bump into something.</summary>
         public void StartPull(Vector3 target, float speed, float maxTime)
         {
+            grabbedBy = null;   // the hook yanks you out of a macrophage's grab
             pulling = true;
             slamming = false;
             pullTarget = target;
@@ -64,6 +65,63 @@ namespace PathogenCommander
             slamming = true;
             verticalVelocity = -fallSpeed;
             planarVelocity *= 0.3f;
+        }
+
+        // ---------- What immune cells do to you (playtest 6) ----------
+
+        float slowFactor = 1f, slowUntil;
+        Unit grabbedBy;
+        float grabUntil;
+
+        /// <summary>Max health with armour (M1 matrix).</summary>
+        public float MaxHealth => Settings.maxHealth + (GameSession.Instance != null ? Mathf.Max(0f, GameSession.Instance.Mods.commanderHealthBonus) : 0f);
+        public bool IsGrabbed => grabbedBy != null;
+        public void Heal(float amount) { if (IsAlive) Health = Mathf.Min(MaxHealth, Health + amount); }
+        /// <summary>1 = normal speed. Lower while a NET or mucus strand holds you.</summary>
+        public float SpeedFactor => Time.time < slowUntil ? slowFactor : 1f;
+
+        /// <summary>Histamine blast and other hits that throw you.</summary>
+        public void Knockback(Vector3 push)
+        {
+            if (!IsAlive || pulling) return;
+            planarVelocity += push.WithY(0f);
+            verticalVelocity = Mathf.Max(verticalVelocity, push.y);
+        }
+
+        /// <summary>Slow down for a while (the strongest slow wins).</summary>
+        public void Slow(float factor, float seconds)
+        {
+            if (Time.time >= slowUntil || factor < slowFactor) slowFactor = factor;
+            slowUntil = Mathf.Max(slowUntil, Time.time + seconds);
+        }
+
+        /// <summary>A macrophage holds you in place until the time is up, it dies, or you hit it.</summary>
+        public void Grab(Unit by, float seconds)
+        {
+            if (!IsAlive) return;
+            grabbedBy = by;
+            grabUntil = Time.time + seconds;
+            pulling = slamming = leapThenSlam = false;
+            planarVelocity = Vector3.zero;
+        }
+
+        public void Release(Unit by = null)
+        {
+            if (by == null || by == grabbedBy) grabbedBy = null;
+        }
+
+        /// <summary>While grabbed you are dragged to the cell's side; returns true (normal movement skipped).</summary>
+        bool UpdateGrab(float dt)
+        {
+            if (grabbedBy == null) return false;
+            if (!grabbedBy.IsAlive || Time.time >= grabUntil) { grabbedBy = null; return false; }
+            var hold = grabbedBy.transform.position + (transform.position - grabbedBy.transform.position).WithY(0f).normalized
+                * (grabbedBy.Definition.size * 0.5f + 0.5f);
+            var to = (hold - transform.position).WithY(0f);
+            verticalVelocity -= Settings.gravity * dt;
+            if (body.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+            body.Move(Vector3.ClampMagnitude(to, 8f * dt) + Vector3.up * verticalVelocity * dt);
+            return true;
         }
 
         /// <summary>PB1-F2 slam from the ground: leap up first, then slam down from the top of the leap.</summary>
@@ -180,8 +238,9 @@ namespace PathogenCommander
             var s = Settings;
             float dt = Time.deltaTime;
             if (UpdatePull(dt)) return;
+            if (UpdateGrab(dt)) return;
             var input = GameInput.Move();
-            float speed = GameInput.Sprint ? s.sprintSpeed : s.walkSpeed;
+            float speed = (GameInput.Sprint ? s.sprintSpeed : s.walkSpeed) * SpeedFactor;
             var wish = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f) * speed;
             bool grounded = body.isGrounded;
             if (grounded) lastGroundedTime = Time.time;
@@ -239,8 +298,8 @@ namespace PathogenCommander
 
         void Regenerate()
         {
-            if (Time.time - LastHurtTime > 4f && Health < Settings.maxHealth)
-                Health = Mathf.Min(Settings.maxHealth, Health + Settings.regenPerSecond * Time.deltaTime);
+            if (Time.time - LastHurtTime > 4f && Health < MaxHealth)
+                Health = Mathf.Min(MaxHealth, Health + Settings.regenPerSecond * Time.deltaTime);
         }
 
         public float ResistanceMultiplier(in DamageInfo hit) => 1f;
@@ -253,6 +312,8 @@ namespace PathogenCommander
             if (Health > 0f) return false;
 
             IsAlive = false;
+            grabbedBy = null;
+            slowUntil = 0f;
             RespawnAt = Time.time + Settings.respawnDelay;
             EventBus.Publish(new CommanderDied { position = transform.position });
             return true;
@@ -260,7 +321,7 @@ namespace PathogenCommander
 
         void Respawn()
         {
-            Health = Settings.maxHealth;
+            Health = MaxHealth;
             IsAlive = true;
             TeleportTo(GameSession.Instance.RespawnPoint);
             EventBus.Publish(new CommanderRespawned { position = transform.position });

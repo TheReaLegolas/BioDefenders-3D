@@ -42,8 +42,8 @@ namespace PathogenCommander
         [Tooltip("E: calls back every unit within this distance, in any direction.")]
         public float recallAllRange = 45f;
 
-        [Header("Melee (Q)")]
-        public float meleeDamage = 20f;
+        [Header("Knife (Q)")]
+        public float meleeDamage = 35f;
         public float meleeRange = 3f;
         public float meleeHalfAngle = 50f;
         public float meleeCooldown = 0.45f;

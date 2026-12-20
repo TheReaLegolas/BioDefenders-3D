@@ -16,6 +16,26 @@ namespace PathogenCommander
         KillerT,
         /// <summary>Antibodies: lock onto one form; hit it very hard, others weakly.</summary>
         Antibody,
+        /// <summary>Keeps its distance from the commander and only fights with its attack (plasma cell, mast cell).</summary>
+        Shooter,
+    }
+
+    /// <summary>
+    /// How an immune cell fights the commander, shooter style (playtest 6). Each one is based on what the real cell does.
+    /// </summary>
+    public enum EnemyAttack
+    {
+        None,
+        /// <summary>Neutrophil: a short-range burst of granules (shotgun), and sometimes a NET that slows you.</summary>
+        GranuleBurst,
+        /// <summary>Plasma cell: aims (a line shows it), then fires a fast antibody shot from far away (sniper).</summary>
+        AntibodySniper,
+        /// <summary>Mast cell: lobs a histamine blob that bursts where it lands and throws you back (grenade).</summary>
+        HistamineBlast,
+        /// <summary>Macrophage: grabs you and holds you while it tries to swallow you (tank). Hit it to get free.</summary>
+        Grab,
+        /// <summary>Killer T cell: dashes to an infected cell and kills it fast (assassin of your factories).</summary>
+        Assassin,
     }
 
     [Serializable]
@@ -82,6 +102,35 @@ namespace PathogenCommander
         public bool isBoss;
         [Tooltip("Mutation points for killing this immune cell (they add up; 1 point = 1).")]
         public float pointsOnKill = 0.25f;
+
+        [Header("Fighting the commander (playtest 6)")]
+        public EnemyAttack attack = EnemyAttack.None;
+        [Tooltip("How close the commander must be for the attack.")]
+        public float attackReach = 12f;
+        [Tooltip("Seconds of warning (glow, aim line) before the attack.")]
+        public float attackWindup = 0.5f;
+        [Tooltip("Seconds between attacks.")]
+        public float attackRecharge = 3f;
+        [Tooltip("Damage of one shot / the blast / per second while grabbing.")]
+        public float shotDamage = 6f;
+        public float shotSpeed = 25f;
+        [Tooltip("Shots per attack (granule burst).")]
+        public int shotCount = 1;
+        [Tooltip("Spread of the shots, in degrees.")]
+        public float shotSpread = 0f;
+        [Tooltip("Histamine blast: radius and how hard it throws you.")]
+        public float blastRadius = 4f;
+        public float blastKnockback = 12f;
+        [Tooltip("Neutrophil NET: chance per attack to throw a net instead, its radius, seconds, and how much it slows (0.4 = 40% speed).")]
+        public float netChance = 0f;
+        public float netRadius = 3.5f;
+        public float netDuration = 6f;
+        public float netSlow = 0.4f;
+        [Tooltip("Macrophage grab: seconds it holds you.")]
+        public float grabSeconds = 2f;
+        [Tooltip("Killer T: speed while dashing to an infected cell (x normal).")]
+        public float dashMultiplier = 2.2f;
+        [HideInInspector] public int dataVersion;
 
         [Header("Teaching")]
         [Tooltip("1-2 sentences shown in a corner the first time this unit appears. Never pauses the game.")]

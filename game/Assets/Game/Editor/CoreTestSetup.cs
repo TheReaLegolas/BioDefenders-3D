@@ -100,6 +100,18 @@ namespace PathogenCommander.EditorTools
             return a;
         }
 
+        /// <summary>
+        /// Brings a unit made before playtest 6 up to date once (its attack style, points), then never touches it again,
+        /// so the team's later tuning in the Inspector is kept.
+        /// </summary>
+        internal static void Upgrade(UnitDefinition u, System.Action<UnitDefinition> apply)
+        {
+            if (u == null || u.dataVersion >= 1) return;
+            apply(u);
+            u.dataVersion = 1;
+            EditorUtility.SetDirty(u);
+        }
+
         internal static List<DamageMultiplier> Multipliers(params (DamageType, float)[] list)
         {
             var l = new List<DamageMultiplier>();
@@ -168,6 +180,57 @@ namespace PathogenCommander.EditorTools
                 u.cardText = "Antibodies. Each kind fits one shape: they hit the form they were made for hard, and others barely at all.";
             });
 
+            // New in playtest 6: immune cells that fight like enemies in a shooter, each based on the real cell.
+            var plasma = Asset<UnitDefinition>($"{UnitDir}/Plasma cell.asset", u =>
+            {
+                u.displayName = "Plasma cell"; u.formId = "plasma_cell";
+                u.team = Team.Blue; u.microbeType = MicrobeType.Immune; u.behavior = ImmuneBehavior.Shooter;
+                u.color = new Color(0.68f, 0.5f, 1f); u.size = 1.2f;
+                u.maxHealth = 35f; u.moveSpeed = 3.5f; u.aggroRadius = 40f;
+                u.damageType = DamageType.Antibody; u.damage = 0f;
+                u.cardText = "Plasma cell. A B cell that turned into an antibody factory. It fires antibodies from far away: watch for the yellow aim line and step aside.";
+            });
+            var mast = Asset<UnitDefinition>($"{UnitDir}/Mast cell.asset", u =>
+            {
+                u.displayName = "Mast cell"; u.formId = "mast_cell";
+                u.team = Team.Blue; u.microbeType = MicrobeType.Immune; u.behavior = ImmuneBehavior.Shooter;
+                u.color = new Color(1f, 0.55f, 0.45f); u.size = 1.1f;
+                u.maxHealth = 30f; u.moveSpeed = 3.2f; u.aggroRadius = 26f;
+                u.damage = 0f;
+                u.cardText = "Mast cell. It sits in the airway lining and releases histamine: the tissue swells and throws you back. Keep moving.";
+            });
+
+            Upgrade(neutrophil, u =>
+            {
+                u.attack = EnemyAttack.GranuleBurst; u.attackReach = 9f; u.attackWindup = 0.45f; u.attackRecharge = 2.6f;
+                u.shotDamage = 4f; u.shotSpeed = 26f; u.shotCount = 5; u.shotSpread = 8f;
+                u.netChance = 0.25f; u.netRadius = 3.5f; u.netDuration = 6f; u.netSlow = 0.4f;
+                u.pointsOnKill = 0.2f;
+                u.cardText = "Neutrophil. The first responder: it bursts out granules at close range, and throws NETs (sticky webs) that slow you and trap viruses.";
+            });
+            Upgrade(macrophage, u =>
+            {
+                u.attack = EnemyAttack.Grab; u.attackReach = 3.2f; u.attackWindup = 0.6f; u.attackRecharge = 6f;
+                u.shotDamage = 8f; u.grabSeconds = 2f; u.pointsOnKill = 0.5f;
+                u.cardText = "Macrophage. Big and slow. It swallows any virus it reaches and grabs you too: hit it (Q) to break free.";
+            });
+            Upgrade(killerT, u =>
+            {
+                u.attack = EnemyAttack.Assassin; u.dashMultiplier = 2.2f; u.damage = 20f; u.pointsOnKill = 0.75f;
+                u.cardText = "Killer T cell. An assassin: it ignores free viruses, dashes to infected cells (your factories) and kills them.";
+            });
+            Upgrade(antibody, u => { u.pointsOnKill = 0.05f; });
+            Upgrade(plasma, u =>
+            {
+                u.attack = EnemyAttack.AntibodySniper; u.attackReach = 34f; u.attackWindup = 1.1f; u.attackRecharge = 3.2f;
+                u.shotDamage = 14f; u.shotSpeed = 55f; u.pointsOnKill = 0.75f;
+            });
+            Upgrade(mast, u =>
+            {
+                u.attack = EnemyAttack.HistamineBlast; u.attackReach = 20f; u.attackWindup = 0.8f; u.attackRecharge = 4.5f;
+                u.shotDamage = 12f; u.shotSpeed = 16f; u.blastRadius = 4f; u.blastKnockback = 12f; u.pointsOnKill = 0.5f;
+            });
+
             var mutantMutation = Asset<MutationDefinition>($"{DataDir}/Mutations/Mutant virus.asset", m =>
             {
                 m.displayName = "Mutant virus"; m.id = "mutant_virus"; m.cost = 2; m.unlocksForm = mutant;
@@ -188,6 +251,20 @@ namespace PathogenCommander.EditorTools
                 };
                 w.vaccineAntibody = antibody;
             });
+            // Add the playtest 6 cells to existing wave settings. Mast cells live in the airway lining from the start;
+            // plasma cells come with the adaptive response, like antibodies.
+            bool wavesChanged = false;
+            if (!waves.entries.Exists(e => e.unit == mast))
+            { waves.entries.Add(new WaveEntry { unit = mast, firstDay = 2, baseCount = 1, extraPerDay = 0.5f, maxCount = 6 }); wavesChanged = true; }
+            if (!waves.entries.Exists(e => e.unit == plasma))
+            { waves.entries.Add(new WaveEntry { unit = plasma, firstDay = 6, baseCount = 2, extraPerDay = 0.7f, maxCount = 8 }); wavesChanged = true; }
+            if (wavesChanged) EditorUtility.SetDirty(waves);
+            // F switches strain now (playtest 6), not key 2.
+            if (mutantMutation.description != null && mutantMutation.description.Contains("Key 2."))
+            {
+                mutantMutation.description = mutantMutation.description.Replace("Key 2.", "Press F to switch to it.");
+                EditorUtility.SetDirty(mutantMutation);
+            }
 
             return Asset<GameConfig>($"{DataDir}/Game config (core test).asset", g =>
             {

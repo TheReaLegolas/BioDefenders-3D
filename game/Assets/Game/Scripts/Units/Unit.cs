@@ -57,8 +57,8 @@ namespace PathogenCommander
             (Team == Team.Red ? Red : Blue).Add(this);
         }
 
-        /// <summary>Makes this unit tougher (or weaker) from now on, e.g. a decoy particle.</summary>
-        protected void ScaleHealth(float multiplier)
+        /// <summary>Makes this unit tougher (or weaker) from now on, e.g. a decoy particle or the M1 armour.</summary>
+        public void ScaleHealth(float multiplier)
         {
             MaxHealth *= multiplier;
             Health *= multiplier;
@@ -87,7 +87,7 @@ namespace PathogenCommander
             IsAlive = false;
             Unregister();
             EventBus.Publish(new UnitDied { unit = this, cause = cause });
-            Effects.Pop(transform.position, Definition.color, Definition.size);
+            Effects.Burst(transform.position, Definition.color, Definition.size);
             Destroy(gameObject);
         }
 
@@ -107,11 +107,31 @@ namespace PathogenCommander
             if (IsAlive) { IsAlive = false; Unregister(); }
         }
 
+        /// <summary>Extra size from the unit itself (an immune cell swelling before it attacks).</summary>
+        protected virtual float ExtraScale => 1f;
+        /// <summary>How the unit is moving, for the squash and stretch.</summary>
+        protected virtual Vector3 AnimVelocity => agent != null && agent.enabled ? agent.velocity : Vector3.zero;
+
+        float animPhase = -1f;
+        Vector3 visualBasePos;
+
         protected virtual void LateUpdate()
         {
-            // Hit flash: a quick squash so hits are visible (game feel, section 3.4).
+            // Procedural animation (game feel, section 3.4): cells wobble and bob, stretch the way they move,
+            // and puff up when hit. Placeholder until real animated models.
             if (visual == null) return;
-            visual.localScale = Time.time < flashUntil ? visualBaseScale * 1.25f : visualBaseScale;
+            if (animPhase < 0f) { animPhase = Random.value * 10f; visualBasePos = visual.localPosition; }
+            var v = AnimVelocity;
+            float speed = v.magnitude;
+            float move01 = Mathf.Clamp01(speed / Mathf.Max(0.5f, Definition.moveSpeed));
+            float wob = Mathf.Sin(Time.time * (5f + move01 * 9f) + animPhase);
+            float stretch = 1f + 0.22f * Mathf.Clamp01(speed / 10f) + 0.08f * move01;
+            float squash = 1f + wob * 0.07f * (0.4f + move01);
+            float s = (Time.time < flashUntil ? 1.25f : 1f) * ExtraScale;
+            float side = s / Mathf.Sqrt(stretch);
+            visual.localScale = new Vector3(visualBaseScale.x * side, visualBaseScale.y * side * squash, visualBaseScale.z * s * stretch);
+            if (speed > 0.3f) visual.rotation = Quaternion.LookRotation(v);
+            visual.localPosition = visualBasePos + Vector3.up * Mathf.Abs(wob) * Definition.size * 0.08f * (0.3f + move01);
         }
 
         protected bool AgentReady => agent != null && agent.enabled && agent.isOnNavMesh;

@@ -26,7 +26,7 @@ MonoBehaviour:
   arcHeight: 3
   recallRange: 22
   recallHalfAngle: 30
-  meleeDamage: 20
+  meleeDamage: 35
   meleeRange: 3
   meleeHalfAngle: 50
   meleeCooldown: 0.45

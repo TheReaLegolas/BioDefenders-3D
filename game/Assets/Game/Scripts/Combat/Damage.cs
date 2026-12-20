@@ -56,6 +56,10 @@ namespace PathogenCommander
                 multiplier *= rules != null ? rules.antibodyOffTargetMultiplier : 0.1f;
             }
 
+            // Glycan shield (armour): sugar chains on the virus surface hide it from antibodies.
+            if (hit.type == DamageType.Antibody && target.Team == Team.Red && GameSession.Instance != null)
+                multiplier *= GameSession.Instance.Mods.AntibodyFactor;
+
             float final = hit.amount * multiplier;
             if (final <= 0f) return 0f;
             target.TakeDamage(final, hit);

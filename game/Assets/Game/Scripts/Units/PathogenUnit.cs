@@ -32,6 +32,32 @@ namespace PathogenCommander
         int pierceLeft;
         System.Collections.Generic.List<Unit> alreadyHit;   // made on the first shot only (hundreds of units)
         bool becomeDecoy;
+        TrailRenderer trail;
+
+        protected override Vector3 AnimVelocity
+        {
+            get
+            {
+                if (Current != State.Flying) return base.AnimVelocity;
+                if (shotGun != null) return shotDir * shotGun.speed;
+                return (flightTo - flightFrom) / Mathf.Max(0.1f, flightDuration);
+            }
+        }
+
+        void SetTrail(bool on, Color color)
+        {
+            if (on && trail == null)
+            {
+                trail = gameObject.AddComponent<TrailRenderer>();
+                trail.time = 0.12f;
+                trail.widthMultiplier = Definition.size * 0.45f;
+                trail.widthCurve = AnimationCurve.Linear(0f, 1f, 1f, 0f);
+                trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            if (trail == null) return;
+            if (on) { trail.sharedMaterial = UnitVisuals.MaterialFor(color); trail.Clear(); }
+            trail.emitting = on;
+        }
         float decoyUntil, nextDecoyPing;
 
         public override void Init(UnitDefinition definition, float healthMultiplier)
@@ -95,6 +121,7 @@ namespace PathogenCommander
             flightFrom = from;
             flightTo = from;
             if (agent.enabled) agent.enabled = false;
+            SetTrail(true, gun.color);
         }
 
         /// <summary>Gun 4: lob a defective particle that becomes a decoy where it lands.</summary>
@@ -194,7 +221,11 @@ namespace PathogenCommander
                 if (DistanceToSegment(centre, from, to) > r) continue;
                 alreadyHit.Add(u);
                 // The virus gets into the immune cell and infects it: flu really can infect immune cells.
-                if (g.damage > 0f) Damage.Deal(u, new DamageInfo(DamageType.Infection, g.damage, this));
+                if (g.damage > 0f)
+                {
+                    Damage.Deal(u, new DamageInfo(DamageType.Infection, g.damage, this));
+                    Effects.Hit(!u.IsAlive);
+                }
                 Effects.Pop(centre, g.color, 0.5f);
                 if (pierceLeft-- <= 0) { Remove(); return; }
             }
@@ -225,6 +256,7 @@ namespace PathogenCommander
         void Land()
         {
             shotGun = null;
+            SetTrail(false, Color.white);
             if (!Army.ResolveLanding(flightFrom, flightTo, out var spot) || !WarpTo(spot))
             {
                 var c = Commander.Instance;

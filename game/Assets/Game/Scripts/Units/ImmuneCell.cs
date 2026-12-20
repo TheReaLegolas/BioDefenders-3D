@@ -54,15 +54,20 @@ namespace PathogenCommander
 
             if (Time.time < busyUntil) { Stop(); return; }
 
+            if (UpdateAttack()) return;
+
             if (Time.time >= nextThink)
             {
                 nextThink = Time.time + 0.3f;
                 target = FindTarget();
-                if (target != null) MoveTo(target.Position);
+                if (target != null) MoveTo(Definition.behavior == ImmuneBehavior.Shooter ? KeepDistancePoint(target.Position) : target.Position);
                 else Roam();
+                // Killer T: dash at an infected cell it has found (assassin).
+                if (Definition.attack == EnemyAttack.Assassin)
+                    SetSpeedMultiplier(target is HostCell ? Definition.dashMultiplier : 1f);
             }
 
-            if (target == null || !target.IsAlive) return;
+            if (target == null || !target.IsAlive || Definition.behavior == ImmuneBehavior.Shooter) return;
 
             float reach = Definition.attackRange + (target is HostCell ? 0.8f : 0f);
             if ((target.Position - transform.position).sqrMagnitude > reach * reach) return;
@@ -87,7 +92,8 @@ namespace PathogenCommander
         IDamageable FindTargetAnywhere()
         {
             var pos = transform.position;
-            float r = Definition.aggroRadius;
+            // PA-X (armour) makes infected tissue quieter: immune cells notice you from closer.
+            float r = Definition.aggroRadius * Notice;
             switch (Definition.behavior)
             {
                 case ImmuneBehavior.KillerT:
@@ -113,6 +119,13 @@ namespace PathogenCommander
                         if (dc < r * r && dc < du) return c;
                     }
                     return unit;
+                }
+
+                case ImmuneBehavior.Shooter:
+                {
+                    var c = Commander.Instance;
+                    if (c != null && c.IsAlive && (c.Position - pos).sqrMagnitude < r * r) return c;
+                    return Nearest<Unit>(Unit.Red, pos, r, NotFlying);
                 }
 
                 default: // Phagocyte
@@ -146,9 +159,152 @@ namespace PathogenCommander
             if (!t.IsAlive) target = null;
         }
 
+        static float Notice => GameSession.Instance != null ? GameSession.Instance.Mods.NoticeFactor : 1f;
+
+        // ---------- Fighting the commander (playtest 6) ----------
+
+        float nextAttackAt, windupEnds, grabEnds;
+        bool winding, grabbing;
+        Vector3 aimPoint;
+        LineRenderer aimLine;
+
+        /// <summary>0-1 while winding up an attack (for the swell animation and the HUD).</summary>
+        public float Charge01 => winding ? Mathf.Clamp01(1f - (windupEnds - Time.time) / Mathf.Max(0.05f, Definition.attackWindup)) : 0f;
+
+        protected override float ExtraScale => grabbing ? 1.18f : winding ? 1f + 0.3f * Charge01 + 0.04f * Mathf.Sin(Time.time * 40f) : 1f;
+
+        Vector3 Muzzle => transform.position + Vector3.up * Definition.size * 0.7f;
+        static Vector3 Chest(Commander c) => c.transform.position + Vector3.up * c.Settings.eyeHeight * 0.65f;
+
+        /// <summary>Shooters stay at about two thirds of their reach, backing off when you get close.</summary>
+        Vector3 KeepDistancePoint(Vector3 enemy)
+        {
+            var from = (transform.position - enemy).WithY(0f);
+            float want = Definition.attackReach * 0.65f;
+            if (from.sqrMagnitude < 0.01f) from = Random.insideUnitSphere.WithY(0f);
+            return enemy + from.normalized * want;
+        }
+
+        /// <summary>Wind up, aim and attack the commander. Returns true while busy with it (standing still).</summary>
+        bool UpdateAttack()
+        {
+            var d = Definition;
+            if (d.attack == EnemyAttack.None || d.attack == EnemyAttack.Assassin) return false;
+            var c = Commander.Instance;
+            if (c == null || !c.IsAlive) { CancelAttack(); return false; }
+
+            if (grabbing)
+            {
+                if (!c.IsGrabbed || Time.time >= grabEnds) { grabbing = false; c.Release(this); nextAttackAt = Time.time + d.attackRecharge; return false; }
+                // Trying to swallow you: damage every second you are held.
+                Damage.Deal(c, new DamageInfo(DamageType.Phagocytosis, d.shotDamage * Time.deltaTime, this));
+                Stop();
+                return true;
+            }
+
+            if (winding)
+            {
+                // The plasma cell follows you for most of the aim, then locks: move at the end to dodge.
+                if (Charge01 < 0.75f) aimPoint = Chest(c);
+                if (aimLine != null) { aimLine.SetPosition(0, Muzzle); aimLine.SetPosition(1, aimPoint); }
+                if (Time.time >= windupEnds) { winding = false; ShowAim(false); FireAttack(c); nextAttackAt = Time.time + d.attackRecharge; }
+                Stop();
+                return true;
+            }
+
+            if (Time.time < nextAttackAt) return false;
+            if (Home != null && !Home.Contains(c.Position)) return false;
+            float reach = d.attackReach * (d.attack == EnemyAttack.Grab ? 1f : Notice);
+            var to = Chest(c) - Muzzle;
+            if (to.sqrMagnitude > reach * reach) return false;
+            // Needs to see you (walls block the shot).
+            if (Physics.Linecast(Muzzle, Chest(c), out var hit, ~0, QueryTriggerInteraction.Ignore) && !(hit.collider is CharacterController))
+                return false;
+
+            winding = true;
+            windupEnds = Time.time + d.attackWindup;
+            aimPoint = Chest(c);
+            if (d.attack == EnemyAttack.AntibodySniper) ShowAim(true);
+            Stop();
+            return true;
+        }
+
+        void FireAttack(Commander c)
+        {
+            var d = Definition;
+            var from = Muzzle;
+            switch (d.attack)
+            {
+                case EnemyAttack.GranuleBurst:
+                    if (Random.value < d.netChance)
+                    {
+                        // A NET thrown at your feet.
+                        var feet = c.transform.position;
+                        float t = Mathf.Clamp(Vector3.Distance(from, feet) / 14f, 0.4f, 1.1f);
+                        ImmuneShot.Fire(ImmuneShot.Kind.Net, from, ImmuneShot.LobVelocity(from, feet, t), true, d, this);
+                        break;
+                    }
+                    var dir = (aimPoint - from).normalized;
+                    for (int i = 0; i < Mathf.Max(1, d.shotCount); i++)
+                    {
+                        var spread = Quaternion.Euler(Random.Range(-d.shotSpread, d.shotSpread) * 0.6f, Random.Range(-d.shotSpread, d.shotSpread), 0f);
+                        ImmuneShot.Fire(ImmuneShot.Kind.Granule, from, Quaternion.LookRotation(dir) * spread * Vector3.forward * d.shotSpeed, false, d, this);
+                    }
+                    break;
+                case EnemyAttack.AntibodySniper:
+                    ImmuneShot.Fire(ImmuneShot.Kind.Antibody, from, (aimPoint - from).normalized * d.shotSpeed, false, d, this);
+                    break;
+                case EnemyAttack.HistamineBlast:
+                {
+                    // Lobbed where you are now: keep moving.
+                    var at = c.transform.position + Vector3.up * 0.2f;
+                    float t = Mathf.Clamp(Vector3.Distance(from, at) / d.shotSpeed, 0.5f, 1.4f);
+                    ImmuneShot.Fire(ImmuneShot.Kind.Histamine, from, ImmuneShot.LobVelocity(from, at, t), true, d, this);
+                    break;
+                }
+                case EnemyAttack.Grab:
+                    if ((c.Position - transform.position).WithY(0f).magnitude <= d.attackReach + 0.5f)
+                    {
+                        grabbing = true;
+                        grabEnds = Time.time + d.grabSeconds;
+                        c.Grab(this, d.grabSeconds);
+                        Radio.Say("A macrophage grabbed you! Hit it (Q) to break free.");
+                    }
+                    break;
+            }
+            Effects.Pop(from, ImmuneShot.ColorOf(d.attack == EnemyAttack.AntibodySniper ? ImmuneShot.Kind.Antibody
+                : d.attack == EnemyAttack.HistamineBlast ? ImmuneShot.Kind.Histamine : ImmuneShot.Kind.Granule), d.size * 0.4f);
+        }
+
+        void ShowAim(bool on)
+        {
+            if (on && aimLine == null) aimLine = AimLine.Create(transform, ImmuneShot.ColorOf(ImmuneShot.Kind.Antibody));
+            if (aimLine != null) aimLine.enabled = on;
+        }
+
+        void CancelAttack()
+        {
+            winding = false;
+            ShowAim(false);
+            if (grabbing)
+            {
+                grabbing = false;
+                if (Commander.Instance != null) Commander.Instance.Release(this);
+            }
+        }
+
+        protected override void OnDestroy()
+        {
+            if (grabbing && Commander.Instance != null) Commander.Instance.Release(this);
+            base.OnDestroy();
+        }
+
         /// <summary>Hit by the commander's melee: drop the target, stop for a moment, get pushed back.</summary>
         public void Stagger(float seconds, Vector3 push)
         {
+            // A hit interrupts an attack and makes a grabbing macrophage let go.
+            if (winding || grabbing) nextAttackAt = Time.time + Definition.attackRecharge * 0.5f;
+            CancelAttack();
             busyUntil = Mathf.Max(busyUntil, Time.time + seconds);
             nextThink = busyUntil;
             target = null;

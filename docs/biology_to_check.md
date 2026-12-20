@@ -72,3 +72,20 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 45 | Flu also makes defective particles that can't infect a cell on their own but carry the same surface proteins, so the immune system still reacts to them. | Gun 4 (decoys that immune cells chase). | |
 | 46 | Flu can infect some immune cells, such as macrophages, and harm them. | A virus that hits an immune cell infects and damages it. | |
 | 47 | Killer T cells recognise infected cells, not free virus particles. | Killer T cells ignore decoys. | |
+
+## Added after playtest 6 (enemies, armour, mucus)
+
+| # | Fact | Where the game uses it | Check |
+|---|---|---|---|
+| 48 | Neutrophils release granules full of killing proteins (degranulation). | Neutrophil "shotgun" granule burst. | |
+| 49 | Neutrophils can throw out sticky webs of DNA (NETs) that trap and kill microbes, including viruses. | NETs slow you and trap and damage viruses. | |
+| 50 | Plasma cells are B cells that have turned into antibody factories; many sit in the airway lining. | Plasma cell "sniper" that fires antibodies. | |
+| 51 | Mast cells in the airway lining release histamine, which makes the tissue swell (inflammation). | Mast cell histamine blast that throws you back. | |
+| 52 | Macrophages engulf (phagocytose) what they catch. | Macrophages grab and hold you. | |
+| 53 | Killer T cells move to and kill infected cells quickly. | Killer T "assassin" that dashes to infected cells. | |
+| 54 | The flu M1 protein forms a layer under the envelope that holds the particle together. | M1 matrix armour (+health). | |
+| 55 | Flu can add sugar chains (glycans) to hemagglutinin, which hide parts of it from antibodies. | Glycan shield armour (less antibody damage). | |
+| 56 | The flu protein PA-X shuts down the host cell's own gene expression, which dampens the immune alarm. | PA-X shutoff armour (immune cells notice you later). | |
+| 57 | Airway mucus is a sticky gel that can form strands. | Hanging mucus strands that slow you. | |
+| 58 | Fast-moving air over the wet airway lining breaks it into tiny droplets (how flu droplets form). | Droplet clouds that blur your view. | |
+

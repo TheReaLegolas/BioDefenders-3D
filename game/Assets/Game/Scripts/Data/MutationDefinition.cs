@@ -10,7 +10,7 @@ namespace PathogenCommander
     /// Every effect here must match real biology: list new ones in docs/biology_to_check.md.
     /// </summary>
     /// <summary>The columns of the mutation screen. Auto picks one from the effects.</summary>
-    public enum MutationCategory { Auto, Copying, GettingThrough, Hiding, FightingBack, Weapons }
+    public enum MutationCategory { Auto, Copying, GettingThrough, Hiding, FightingBack, Weapons, Armour }
 
     [CreateAssetMenu(menuName = "Pathogen Commander/Mutation", fileName = "New mutation")]
     public class MutationDefinition : ScriptableObject
@@ -49,6 +49,16 @@ namespace PathogenCommander
         public float interferonBlock;
         [Tooltip("A macrophage that swallows one of your viruses takes this much damage.")]
         public float damageToPhagocytes;
+
+        [Header("Armour (playtest 6)")]
+        [Tooltip("Extra health for the commander.")]
+        public float commanderHealthBonus;
+        [Tooltip("Your viruses get this much more health (0.25 = +25%).")]
+        public float unitHealthBonus;
+        [Tooltip("Antibodies (and plasma cell shots) hurt you and your viruses this much less (0.4 = 40% less).")]
+        public float antibodyShield;
+        [Tooltip("Immune cells notice you and your viruses from this much closer (0.3 = 30% closer).")]
+        public float stealth;
     }
 
     public static class MutationInfo
@@ -57,6 +67,7 @@ namespace PathogenCommander
         {
             if (m.category != MutationCategory.Auto) return m.category;
             if (m.unlocksWeapon != WeaponKind.None) return MutationCategory.Weapons;
+            if (m.commanderHealthBonus > 0f || m.unitHealthBonus > 0f || m.antibodyShield > 0f || m.stealth > 0f) return MutationCategory.Armour;
             if (m.damageToPhagocytes > 0f) return MutationCategory.FightingBack;
             if (m.unlocksForm != null || m.interferonBlock > 0f) return MutationCategory.Hiding;
             if (m.mucusResistance > 0f || m.extraReleasesDeepLung > 0) return MutationCategory.GettingThrough;
@@ -78,6 +89,7 @@ namespace PathogenCommander
             MutationCategory.Hiding => "Hiding",
             MutationCategory.FightingBack => "Fighting back",
             MutationCategory.Weapons => "Weapons",
+            MutationCategory.Armour => "Armour",
             _ => "Other",
         };
 
@@ -88,6 +100,7 @@ namespace PathogenCommander
             MutationCategory.Hiding => "dodge the alarm and antibodies",
             MutationCategory.FightingBack => "hurt immune cells",
             MutationCategory.Weapons => "flu proteins in your arm",
+            MutationCategory.Armour => "take more hits",
             _ => "",
         };
 
@@ -98,6 +111,7 @@ namespace PathogenCommander
             MutationCategory.Hiding => new Color(0.6f, 0.95f, 0.5f),
             MutationCategory.FightingBack => new Color(1f, 0.6f, 0.3f),
             MutationCategory.Weapons => new Color(1f, 0.85f, 0.35f),
+            MutationCategory.Armour => new Color(0.75f, 0.7f, 1f),
             _ => Color.gray,
         };
     }
@@ -106,6 +120,7 @@ namespace PathogenCommander
     public class MutationModifiers
     {
         public float factorySpeedBonus, firstReleaseBonus, mucusResistance, interferonBlock, damageToPhagocytes;
+        public float commanderHealthBonus, unitHealthBonus, antibodyShield, stealth;
         public int extraReleases, extraReleasesDeepLung;
 
         public void Add(MutationDefinition m)
@@ -117,7 +132,16 @@ namespace PathogenCommander
             mucusResistance += m.mucusResistance;
             interferonBlock += m.interferonBlock;
             damageToPhagocytes += m.damageToPhagocytes;
+            commanderHealthBonus += m.commanderHealthBonus;
+            unitHealthBonus += m.unitHealthBonus;
+            antibodyShield += m.antibodyShield;
+            stealth += m.stealth;
         }
+
+        /// <summary>Multiplier on antibody damage to the red team (glycan shield).</summary>
+        public float AntibodyFactor => Mathf.Clamp(1f - antibodyShield, 0.1f, 1f);
+        /// <summary>Multiplier on how far immune cells notice the red team (PA-X).</summary>
+        public float NoticeFactor => Mathf.Clamp(1f - stealth, 0.3f, 1f);
 
         public float FactorySpeed => 1f + Mathf.Max(0f, factorySpeedBonus);
         public float FirstReleaseFactor => Mathf.Clamp(1f - firstReleaseBonus, 0.1f, 1f);

@@ -240,7 +240,8 @@ Staphylococci have **no flagella**, so they have no long-range form.
 
 ### 8.4 Mutations
 - Points come from **what you do** (playtest 6): infecting cells (0.2 each) and killing immune cells (set per cell type), plus a bonus for capturing an area. Surviving a wave no longer gives points. A thin bar under the points shows progress to the next one. Spent any time with Tab; the game freezes while the screen is open (playtest 2).
-- The screen groups them Hold the Wall style, one column per kind: **Copying · Getting through · Hiding · Fighting back** (an **Armour** column comes in step 2.2a, push 2; the Weapons column was removed in playtest 6 because the guns are open from the start). Each card has a picture, one short line, and the full text on mouse-over (playtest 3).
+- The screen groups them Hold the Wall style, one column per kind: **Copying · Getting through · Hiding · Fighting back** · **Armour** (playtest 6; the Weapons column was removed because the guns are open from the start).
+- **Armour (flu):** **M1 matrix** (+40 health for you, +25% for your viruses; M1 forms a sturdy layer under the envelope) · **Glycan shield** (antibodies and plasma cell shots hurt 40% less; sugar chains on HA cover the spots antibodies grab) · **PA-X shutoff** (immune cells notice you from 30% closer; PA-X shuts down the cell's own genes, so fewer alarms get out). Each card has a picture, one short line, and the full text on mouse-over (playtest 3).
 - Every microbe gets a **mutation tree of about 8–10 choices** (Decided): some need another one first, some rule each other out.
 - Effects must be noticeable, and upgrades also reach units already alive.
 - The flu tree from v3 is kept as the starting point (mutant virus, faster copying, neuraminidase boost, NS1 blocker, PB1-F2, quick release, second drift, deep-lung grip, burst copying). Numbers get re-tuned for 3D.
@@ -267,7 +268,7 @@ High on Life style shooting, with heavy area hits in the spirit of *Hold the Wal
 - Numbers live in `Weapon settings` (guns list and specials). The gun bar at the bottom shows the 4 guns, the selected one framed, and each special's cooldown as a thin line.
 - Other microbes get their own sets later (e.g. bacterial toxins, flagellum dash).
 
-**Coming in step 2.2a, push 2:** immune cells that fight back like enemies in a shooter (neutrophil shotgun with a NET that slows you, plasma cell sniper firing antibodies, mast cell histamine "grenade", macrophage grabber tank, killer T assassin) and an **Armour** column (M1 matrix for more health, glycan shield against antibodies, one more). **Push 3:** hanging mucus strands that slow you and droplet clouds that blur your view.
+Since playtest 6 the immune cells fight back like enemies in a shooter (section 9.2a), and the mutation screen has an **Armour** column (section 8.4). The knife (Q) hits harder (35, the third hit 70).
 
 ---
 
@@ -279,7 +280,7 @@ High on Life style shooting, with heavy area hits in the spirit of *Hold the Wal
 | **Macrophage** | Big, slow; **swallows** any pathogen it reaches | Phagocytosis |
 | **Neutrophil** | Fast, short-lived, first to arrive | Neutrophils are first responders |
 | **Dendritic cell** | Grabs a piece of a pathogen and runs to the lymph node (section 12.3) | Antigen presentation starts adaptive immunity |
-| **Mucus + cilia** | A moving floor that pushes you back out | Mucociliary clearance |
+| **Mucus + cilia** | A moving floor that pushes you back out. Sticky **strands** hang from the roof and slow you (NA spray cuts them), and **droplet clouds** float in the air and blur your view (playtest 6) | Mucociliary clearance; mucus is sticky and gel-like; moving air breaks the wet lining into droplets |
 | **Stomach acid** | Pools that destroy units | Stomach acid barrier |
 | **Good gut bacteria** | Already occupy space; hard to settle | Microbiota competition |
 | **Clotting** | Closes passages in the wound | Blood clotting |
@@ -293,6 +294,19 @@ High on Life style shooting, with heavy area hits in the spirit of *Hold the Wal
 | **B cell / antibodies** | **Lock onto** one specific form: hit it very hard, others weakly. **Can't recognize the mutant form.** | Antibodies are specific |
 | **Killer T cell** | Ignores free units and **destroys infected cells**, i.e. your factories | Cytotoxic T cells. Can't do this to infected red blood cells (no MHC I) |
 | **Helper T cell** | Doesn't attack; boosts nearby immune units | Helper T cells coordinate |
+
+### 9.2a How each cell fights you (playtest 6, built in step 2.2a)
+Shooter-style enemies, each based on what the real cell does. Every attack is telegraphed (the cell swells, the plasma cell shows an aim line) so you can dodge, and a knife hit interrupts it.
+
+| Cell | Role | Attack | Biology |
+|---|---|---|---|
+| **Neutrophil** | Shotgun | Bursts out 5 granules at close range; sometimes throws a **NET** that slows you and traps and damages viruses for 6 s | Neutrophils release granules full of killing proteins, and throw out sticky DNA webs (neutrophil extracellular traps) |
+| **Plasma cell** (from day 6) | Sniper | Keeps its distance, aims (yellow line) and fires a fast antibody shot | Plasma cells are B cells that became antibody factories |
+| **Mast cell** (from day 2) | Grenade | Lobs histamine that bursts where it lands and throws you back | Mast cells in the airway lining release histamine, which makes the tissue swell |
+| **Macrophage** (and alveolar macrophage) | Tank / grabber | Grabs you and tries to swallow you (damage while held); a knife hit or the HA hook gets you free | Phagocytosis |
+| **Killer T cell** | Assassin | Ignores you and free viruses; dashes to infected cells (your factories) and kills them fast | Cytotoxic T cells kill infected cells |
+
+Immune cells give mutation points when they die: antibodies 0.05, neutrophils 0.2, macrophages and mast cells 0.5, plasma and killer T cells 0.75, alveolar macrophages 1.
 
 ### 9.3 AI behavior
 - **Waves:** one wave per day, growing with the day counter.
@@ -557,7 +571,7 @@ Ask for every new mechanic:
 |---|---|
 | v3 2D prototype (Godot) | Built and online. Not continued. |
 | Engine test (`game/Assets/EngineTest`, see `docs/engine-test.md`) | **Passed** on an Apple M4 Mac (19 December 2026). Editor: about 940 units at 159 fps. **Web build (9.6 MB): 60 fps (the browser's limit) with up to 1000 units in both Chrome and Safari.** Chrome showed the first frame 3.0 s after opening the page (served from the same Mac). Still to check: load time from GitHub Pages over school Wi-Fi. |
-| v4 3D game (Unity) | **Step 1, core systems: first version built** (`game/Assets/Game`, see `docs/contracts.md`). Commander, fire/recall/hold, damage, regions with retreat, waves with calm and cough, mutation shop, data logging with CSV/JSON download, grey-box test map (menu **Pathogen Commander → Core**). Playtested and tuned. **Step 2.1, flu route: built** (menu **Pathogen Commander → Flu**): 9 areas in 3 acts going downhill, act banners, Ali's symptoms, nose hairs, mucus escalator, interferon, resident alveolar macrophages, the 9-choice flu mutation tree. Playtests 1-5 fixes (throws, fleeing, E to gather, Tab pause, reinforcements, momentum, body map, mutation screen in columns). **Step 2.2 started:** after playtest 6 the combat was rebuilt (2.2a): four guns that shoot your viruses, specials on right click, F strain switch, knife, points from infecting and killing (section 8.6). Rest of 2.2a: enemy types and armour, then mucus strands and clouds. Then 2.2b: fever, antibiotic event, dendritic cell, air-sac boss; then 2.3 (cards, news, balance). |
+| v4 3D game (Unity) | **Step 1, core systems: first version built** (`game/Assets/Game`, see `docs/contracts.md`). Commander, fire/recall/hold, damage, regions with retreat, waves with calm and cough, mutation shop, data logging with CSV/JSON download, grey-box test map (menu **Pathogen Commander → Core**). Playtested and tuned. **Step 2.1, flu route: built** (menu **Pathogen Commander → Flu**): 9 areas in 3 acts going downhill, act banners, Ali's symptoms, nose hairs, mucus escalator, interferon, resident alveolar macrophages, the 9-choice flu mutation tree. Playtests 1-5 fixes (throws, fleeing, E to gather, Tab pause, reinforcements, momentum, body map, mutation screen in columns). **Step 2.2 started:** after playtest 6 the combat was rebuilt (2.2a): four guns that shoot your viruses, specials on right click, F strain switch, knife, points from infecting and killing (section 8.6). Then (2.2a, pushes 2-3) the immune cells got shooter-style attacks (section 9.2a), the Armour column, a harder knife, procedural animation, hit markers, mucus strands and droplet clouds. Then 2.2b: fever, antibiotic event, dendritic cell, air-sac boss; then 2.3 (cards, news, balance). |
 | Design | This document |
 | Biology check and teacher review | Not done |
 
