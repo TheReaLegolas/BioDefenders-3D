@@ -37,7 +37,7 @@ Sizes are rough: **S** = one sitting, **M** = a few sittings, **L** = a week or 
 
 | # | Task | Who | Size |
 |---|---|---|---|
-| 8 | Decide the layout together: height, side paths, breathing walls, shortcuts, grapple points for the HA hook | Both | S |
+| 8 | Decide the layout together: height, side paths, breathing walls, shortcuts, grapple points for the HA hook. *Proposal ready: `docs/map_redesign_proposal.md` (tick the choices at the end).* | Both | S |
 | 9 | Build the new airway in the setup menu (grey box first) | Claude | L |
 | 10 | Art pass: wet tissue look, real low-poly models instead of spheres, lighting | Both (models from you or free packs, Claude wires them in) | L |
 | 11 | Playtest the new map | You | M |
