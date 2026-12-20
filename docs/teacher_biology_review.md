@@ -1,7 +1,7 @@
 # Biology review for the teacher
 
 Pathogen Commander (TÜBİTAK 2204-A). Every biology fact the game uses, grouped by topic.
-99 facts. Made from `biology_to_check.md` by `tools/teacher_doc.py`; the numbers match that file.
+103 facts. Made from `biology_to_check.md` by `tools/teacher_doc.py`; the numbers match that file.
 
 **How to check:** mark each line ✅ correct, ⚠️ needs changing (write what), or ❓ unsure.
 "Where" says where a student meets the fact in the game, so you can judge if the wording fits a high-school student.
@@ -165,6 +165,15 @@ Pathogen Commander (TÜBİTAK 2204-A). Every biology fact the game uses, grouped
 | # | Fact | Where in the game | ✅ ⚠️ ❓ | Note |
 |---|---|---|---|---|
 | 82 | Defeat lines: macrophages eat microbes whole (phagocytosis); antibodies stick to the virus surface so it can't enter a cell; killer T cells target infected cells; neutrophils arrive first and in huge numbers. | Defeat line at the end of a lost match (`LossCauses`). | | |
+
+## Not sorted yet
+
+| # | Fact | Where in the game | ✅ ⚠️ ❓ | Note |
+|---|---|---|---|---|
+| 100 | Viruses multiply inside the body's own cells, where neutrophils and macrophages can't reach them; killer T cells find infected cells and kill them, which stops new viruses being made there (the body sacrifices some of its own cells). | Defense mode: killer T cells remove infected cells and the healthy-cell bar drops a little; doctor's report. | | |
+| 101 | Neutrophils and macrophages (innate cells) are ready at once; killer T cells and antibodies (adaptive) take several days to get ready the first time. | Defense mode: killer T cells can be bought from day 5, antibodies from day 6. | | |
+| 102 | A healthy person's immune system usually clears flu in about a week. | Defense mode: 7 days of waves; doctor's report after a win. | | |
+| 103 | New neutrophils keep arriving from the blood during an infection. | Defense mode: free neutrophils every day. | | |
 
 ---
 

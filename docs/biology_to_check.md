@@ -134,3 +134,7 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 97 | The flu virus has 8 pieces of RNA as its genes, a fatty envelope, and the surface proteins hemagglutinin (HA) and neuraminidase (NA); it needs a cell to make copies. | Encyclopedia / field notes: Flu virus. | |
 | 98 | Small copying mistakes change flu's surface proteins (antigenic drift), so antibodies for the old shape fit badly. | Encyclopedia / field notes: Mutant flu virus. | |
 | 99 | Flu drifts every year, so people can catch flu again and the vaccine is updated every year. | Encyclopedia / field notes: Drifted flu virus. | |
+| 100 | Viruses multiply inside the body's own cells, where neutrophils and macrophages can't reach them; killer T cells find infected cells and kill them, which stops new viruses being made there (the body sacrifices some of its own cells). | Defense mode: killer T cells remove infected cells and the healthy-cell bar drops a little; doctor's report. | |
+| 101 | Neutrophils and macrophages (innate cells) are ready at once; killer T cells and antibodies (adaptive) take several days to get ready the first time. | Defense mode: killer T cells can be bought from day 5, antibodies from day 6. | |
+| 102 | A healthy person's immune system usually clears flu in about a week. | Defense mode: 7 days of waves; doctor's report after a win. | |
+| 103 | New neutrophils keep arriving from the blood during an infection. | Defense mode: free neutrophils every day. | |

@@ -82,7 +82,7 @@ namespace PathogenCommander
         {
             var session = GameSession.Instance;
             if (session == null || session.Phase == MatchPhase.NotStarted || session.Phase == MatchPhase.Ended) return;
-            if (!commander.IsAlive) return;
+            if (!commander.IsAlive || session.IsDefense) return;   // defense: DefenseOrders
 
             int key = GameInput.GunKeyDown();
             if (key >= 0) SelectGun(key);

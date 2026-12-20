@@ -61,6 +61,12 @@ namespace PathogenCommander
         public string gunsFired = "";       // trigger pulls per gun, e.g. "rifle=120;shotgun=8" (balance)
         public string specialsUsed = "";    // e.g. "hook=14;budding=3"          // step 2.3: what the body beat you with most (killer_t, phagocytosis, antibody, physical...)
         public bool sepsisRouteFound;
+
+        // Defense mode (design 14). Empty (0) in attack matches.
+        public int virusesKilled;
+        public int energySpent;
+        public int healthyEndPercent;     // how much of the airway lining was healthy at the end
+        public int healthyLowestPercent;  // the lowest it got during the match
     }
 
     [Serializable]

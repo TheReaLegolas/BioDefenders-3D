@@ -18,6 +18,7 @@ namespace PathogenCommander
         {
             var s = GameSession.Instance;
             if (s == null || (s.Phase != MatchPhase.Calm && s.Phase != MatchPhase.Wave)) return;
+            if (s.IsDefense) { DefenseKeys(); return; }
 
             if (GameInput.DebugKeyDown(8)) GiveViruses(s);
             if (GameInput.DebugKeyDown(9)) { if (GameInput.ShiftHeld) GoToAct(s, 3); else TakeFront(s); }
@@ -26,6 +27,21 @@ namespace PathogenCommander
             {
                 if (s.Phase == MatchPhase.Calm) { s.Waves.StartWaveNow(); Say("Calm skipped."); }
                 else { s.Waves.DebugEndWave(); Say("Wave ended."); }
+            }
+        }
+
+        /// <summary>Defense mode: F8 +10 flu viruses in front of you, F10 +20 energy, F11 skip the calm / end the wave.</summary>
+        void DefenseKeys()
+        {
+            var d = DefenseMode.Instance;
+            var c = Commander.Instance;
+            if (d == null) return;
+            if (GameInput.DebugKeyDown(8) && c != null) Say($"+{d.DebugSpawnViruses(c.transform.position + c.FlatForward * 10f, 10)} flu viruses ahead.");
+            if (GameInput.DebugKeyDown(10)) { d.DebugAddEnergy(20); Say("+20 energy."); }
+            if (GameInput.DebugKeyDown(11))
+            {
+                if (GameSession.Instance.Phase == MatchPhase.Calm) { d.StartWaveNow(); Say("Calm skipped."); }
+                else { d.DebugEndWave(); Say("Wave ended (viruses already inside stay)."); }
             }
         }
 

@@ -23,6 +23,101 @@ namespace PathogenCommander
         IDamageable target;
         float busyUntil, nextThink, dieAt;
 
+        // ---------- Defense mode: a cell on your side (DefenseMode, design 14) ----------
+
+        /// <summary>Your cell in defense mode: follows the commander, fights viruses near you, never attacks you.</summary>
+        public bool Allied;
+        public int SlotIndex;
+        public bool IsFollowing => Allied && !holding && !flying;
+        public bool IsFlying => flying;
+        bool holding, flying;
+        Vector3 holdPoint, flightFrom, flightTo;
+        float flightStart, flightDuration, flightArc;
+
+        public void FollowCommander() { holding = false; target = null; }
+        public void HoldAt(Vector3 point) { holding = true; holdPoint = point; target = null; }
+
+        /// <summary>Thrown by the commander (left click): flies in an arc, then guards the spot where it lands.</summary>
+        public void Launch(Vector3 to, float arcHeight)
+        {
+            flying = true;
+            target = null;
+            flightFrom = transform.position + Vector3.up;
+            flightTo = to;
+            flightArc = arcHeight;
+            flightDuration = Mathf.Clamp(Vector3.Distance(flightFrom, flightTo) / 24f, 0.25f, 1.4f);
+            flightStart = Time.time;
+            if (agent.enabled) agent.enabled = false;
+        }
+
+        void FlyUpdate()
+        {
+            float t = (Time.time - flightStart) / flightDuration;
+            if (t >= 1f)
+            {
+                flying = false;
+                if (!WarpTo(flightTo)) WarpTo(flightFrom);
+                HoldAt(transform.position);
+                Effects.Pop(transform.position, Definition.color, Definition.size * 0.8f);
+                nextThink = Time.time;
+                return;
+            }
+            var p = Vector3.Lerp(flightFrom, flightTo, t);
+            p.y += Mathf.Sin(t * Mathf.PI) * flightArc;
+            transform.position = p;
+        }
+
+        protected override Vector3 AnimVelocity => flying ? (flightTo - flightFrom) / Mathf.Max(0.1f, flightDuration) : base.AnimVelocity;
+
+        void AlliedUpdate()
+        {
+            if (Time.time >= nextThink)
+            {
+                nextThink = Time.time + 0.3f;
+                target = FindAlliedTarget();
+                var c = Commander.Instance;
+                if (target != null) MoveTo(target.Position);
+                else if (holding) MoveTo(holdPoint + Army.SlotOffset(SlotIndex, 1.5f));
+                else if (c != null) MoveTo(Army.FollowPoint(c, SlotIndex));
+                if (Definition.attack == EnemyAttack.Assassin)
+                    SetSpeedMultiplier(target is HostCell ? Definition.dashMultiplier : 1f);
+            }
+            if (target == null || !target.IsAlive) return;
+            float reach = Definition.attackRange + (target is HostCell ? 0.8f : 0f);
+            if ((target.Position - transform.position).sqrMagnitude > reach * reach) return;
+            Attack(target);
+        }
+
+        /// <summary>The nearest thing to fight, but only near where it was told to be (you, or its post).</summary>
+        IDamageable FindAlliedTarget()
+        {
+            var pos = transform.position;
+            var c = Commander.Instance;
+            var anchor = holding || Home != null ? holdPoint : (c != null ? c.Position : pos);
+            float leash = DefenseMode.Leash, leashSq = leash * leash;
+            float r = Definition.aggroRadius;
+            bool Near(Vector3 p) => (p - anchor).sqrMagnitude < leashSq;
+            switch (Definition.behavior)
+            {
+                case ImmuneBehavior.KillerT:
+                {
+                    // Killer T cells destroy infected cells: the body sacrifices its own cells to stop the virus factories.
+                    var cell = HostCell.NearestInfected(pos, r);
+                    return cell != null && Near(cell.Position) ? cell : null;
+                }
+                case ImmuneBehavior.Antibody:
+                {
+                    var form = AntibodyForm;
+                    IDamageable best = form != null ? Nearest<Unit>(Unit.Red, pos, r, u => u.Definition == form && Near(u.Position)) : null;
+                    return best ?? Nearest<Unit>(Unit.Red, pos, r * 0.5f, u => NotFlying(u) && Near(u.Position));
+                }
+                case ImmuneBehavior.Carrier:
+                    return null;
+                default:
+                    return Nearest<Unit>(Unit.Red, pos, r, u => NotFlying(u) && Near(u.Position));
+            }
+        }
+
         public override void Init(UnitDefinition definition, float healthMultiplier)
         {
             base.Init(definition, healthMultiplier);
@@ -52,7 +147,9 @@ namespace PathogenCommander
                 knockback = Vector3.MoveTowards(knockback, Vector3.zero, 40f * Time.deltaTime);
             }
 
+            if (flying) { FlyUpdate(); return; }
             if (Time.time < busyUntil) { Stop(); return; }
+            if (Allied) { AlliedUpdate(); return; }
 
             if (Definition.behavior == ImmuneBehavior.Carrier) { CarrierUpdate(); return; }
             Summon();

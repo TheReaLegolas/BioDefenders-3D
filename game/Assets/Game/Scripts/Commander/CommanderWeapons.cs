@@ -83,6 +83,7 @@ namespace PathogenCommander
 
             // The hook is an item: E, whatever gun you hold.
             if (GameInput.HookDown && Ready(WeaponKind.Hook)) Hook();
+            if (s.IsDefense) return;   // the gun specials are flu proteins: attack mode only
 
             if (BuddingActive) BuddingLook();
             if (!GameInput.SpecialDown) return;

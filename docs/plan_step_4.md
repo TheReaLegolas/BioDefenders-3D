@@ -1,6 +1,6 @@
 # Step 4 work plan: flu defense mode (design 14)
 
-**Status: a plan only. Nothing is built.** Written 20 December 2026 while Kaan was away. Read it together, tick the choices at the end, and Claude builds it.
+**Status: parts 1-3 built on the `defense` branch (not tested in Unity yet).** Kaan said to go on, so they use *my picks* for the choices at the end until you tick them; each is easy to change. Parts 4-8 are next. Test checklist for parts 1-3 is at the end.
 
 The order in design 19 is: playtests (3), then the map (3.5), then defense (4). This plan doesn't change that. It's ready for when you get there, and if you'd rather build defense on today's airway first, choice 1 at the end lets you say so.
 
@@ -90,3 +90,19 @@ Rough size: L (about a week of sessions), like step 2.2.
 - Choice 3: walk over the sample. No new key to teach.
 - Choice 4: the antibiotic as a shop item, so giving it is a real decision, with a radio line when it does nothing.
 - Choice 5: keep it, and log `memory_used` so you can separate it in the analysis.
+
+---
+
+## Test checklist for parts 1-3 (defense branch)
+
+1. Run **Pathogen Commander → Flu → Create flu route scene** (it adds `Defense settings` and links it; nothing you tuned is changed).
+2. Play attack mode once as before: nothing should be different.
+3. Start screen → **Defense**, Start. You have 10 neutrophils and 2 macrophages following you.
+4. 1-4 select a kind; left click throws one and it stays to guard; R brings them back; G holds.
+5. Day 1 wave: flu comes in at the nose and goes for cells. Watch the healthy-cell bar (top left) and the area bars.
+6. Tab in the calm: the shop. Killer T cells unlock on day 5, antibodies on day 6.
+7. Lose on purpose (stand still): the match ends when the bar falls under 40%. Win: clear everything after day 7.
+8. Test keys in defense: **F8** +10 viruses ahead, **F10** +20 energy, **F11** skip the calm / end the wave.
+9. CSV: `mode` = defense, and the new columns `viruses_killed, energy_spent, healthy_end_pct, healthy_lowest_pct`.
+
+**Things I expect to need tuning after the first try:** how fast viruses run from your cells, how many viruses a wave brings, and the 40% line.

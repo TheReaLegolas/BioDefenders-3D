@@ -448,6 +448,7 @@ Cancer: **shelved** (not contagious; the body's own cells; a sensitive topic).
 - **Win:** no pathogen left. **Lose:** the pathogen takes the last region (or the healthy-cell pile runs out).
 - **Teaching decisions (kept from v3):** antibiotic (R) is strong on bacteria, zero on viruses, kills good bacteria, builds resistance with every extra dose; fever (F) slows pathogens but drains energy; vaccine is a pre-match option.
 - **First defense map:** flu, in the same 3D airway as the attack route.
+- *Built (defense branch, parts 1-3 of `plan_step_4.md`, not tested in Unity yet), with the builder's picks for the plan's choices until the team ticks them:* chosen on the start screen (open in the editor, and after a first attack win in the build). Your immune cells are your ammo: 1-4 choose a kind, left click throws one and it guards where it lands, R calls them back, G holds, Q knife hits viruses, E hook. Flu waves come in through the nose for 7 days and the viruses act on their own (they look for cells, infected cells release more). The healthy-cell bar is the stake: below 40% the flu wins. Win: after the last wave, no virus and no infected cell left. Energy from every wave and from viruses destroyed; the shop (Tab) sells neutrophils and macrophages from day 1, killer T cells from day 5, antibodies from day 6. Not built yet: the lymph-node carry, fever, antibiotic, vaccine and memory (parts 4-8).
 
 ### 14.1 Co-op bonus mode (Planned)
 - **For fun only, not part of the experiment.** The study uses solo play.

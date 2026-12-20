@@ -210,7 +210,8 @@ namespace PathogenCommander
                         Effects.Pop(spawnAt, InfectedBy.color, InfectedBy.size * 0.8f);
                         // New viruses wait here; the commander collects them with recall (right click).
                         // Your ammo only grows if you keep infecting cells and collecting what they release.
-                        unit.Wait();
+                        // In defense mode nobody collects them: they go straight for the next cell.
+                        if (DefenseMode.Active) unit.StartSeeking(); else unit.Wait();
                         EventBus.Publish(new CellReleasedUnit { cell = this, unit = unit });
                     }
                 }

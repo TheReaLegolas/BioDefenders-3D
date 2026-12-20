@@ -31,6 +31,9 @@ namespace PathogenCommander
         public MatchResult Result { get; private set; }
         public string ResultReason { get; private set; } = "";
         public int Retreats { get; private set; }
+        /// <summary>Attack (you are the flu) or defense (you are the immune system).</summary>
+        public GameMode Mode { get; private set; }
+        public bool IsDefense => Mode == GameMode.Defense;
         public WaveDirector Waves { get; private set; }
         public List<Region> Regions { get; } = new List<Region>();
         public Region Front => FrontIndex < Regions.Count ? Regions[FrontIndex] : null;
@@ -57,6 +60,7 @@ namespace PathogenCommander
             if (GetComponent<Encyclopedia>() == null) gameObject.AddComponent<Encyclopedia>();
             if (GetComponent<Achievements>() == null) gameObject.AddComponent<Achievements>();
             if (GetComponent<Sfx>() == null) gameObject.AddComponent<Sfx>();
+            if (GetComponent<DefenseMode>() == null) gameObject.AddComponent<DefenseMode>();
 #if UNITY_EDITOR
             // F8-F11 test shortcuts, only in the Unity editor (never in the build students play).
             if (GetComponent<DebugKeys>() == null) gameObject.AddComponent<DebugKeys>();
@@ -100,13 +104,27 @@ namespace PathogenCommander
 
         // ---------- Starting and ending ----------
 
-        public void StartMatch(string participantCode, bool vaccinated)
+        public void StartMatch(string participantCode, bool vaccinated, GameMode mode = GameMode.Attack)
         {
             ParticipantCode = participantCode;
             Vaccinated = vaccinated;
             MatchStartTime = Time.time;
             Phase = MatchPhase.Calm;
             Army.Reset();
+            Mode = mode;
+
+            if (mode == GameMode.Defense)
+            {
+                // The attack-only systems sit this one out: immune waves, act 3 events, the attack news lines.
+                FrontIndex = Regions.Count - 1;
+                Waves.enabled = false;
+                if (TryGetComponent<BodyEvents>(out var body)) body.enabled = false;
+                if (TryGetComponent<PatientLog>(out var log)) log.enabled = false;
+                EventBus.Publish(new MatchStarted { participantCode = participantCode, vaccinated = vaccinated });
+                GetComponent<DefenseMode>().Begin();
+                Ticker.Post("Ali sat next to a classmate with the flu. The viruses are on their way in.");
+                return;
+            }
 
             var c = Commander.Instance;
             var def = config.playerForms.Count > 0 ? config.playerForms[0] : null;
@@ -135,8 +153,8 @@ namespace PathogenCommander
         {
             if (Phase == MatchPhase.Ended) return;
             Phase = MatchPhase.Ended;
-            // A loss ends with one sentence on how the body did it (section 13, "Defeat line").
-            if (result == MatchResult.Loss && LossCauses.Instance != null)
+            // A loss ends with one sentence on how the body did it (section 13, "Defeat line"). Attack mode only.
+            if (result == MatchResult.Loss && LossCauses.Instance != null && !IsDefense)
             {
                 string why = LossCauses.Instance.Sentence();
                 if (!string.IsNullOrEmpty(why)) reason += " " + why;
@@ -154,6 +172,7 @@ namespace PathogenCommander
         void Update()
         {
             if (Phase != MatchPhase.Calm && Phase != MatchPhase.Wave) return;
+            if (IsDefense) return;   // DefenseMode runs the defense match
             if (Time.time >= nextReinforcement)
             {
                 nextReinforcement = Time.time + Mathf.Max(1f, config.rules.reinforcementInterval);
@@ -226,6 +245,7 @@ namespace PathogenCommander
 
         void OnRegionCaptured(RegionCaptured e)
         {
+            if (IsDefense) return;
             AddPoints(config.rules.pointsPerRegionCaptured);
             if (!string.IsNullOrEmpty(e.region.symptomLine)) Ticker.Post(e.region.symptomLine);
 
@@ -243,6 +263,7 @@ namespace PathogenCommander
 
         void OnRegionLost(RegionLost e)
         {
+            if (IsDefense) return;
             int lostIndex = e.region.Index;
             if (lostIndex == 0)
             {
@@ -273,6 +294,7 @@ namespace PathogenCommander
         void AddFraction(float amount)
         {
             if (Phase != MatchPhase.Calm && Phase != MatchPhase.Wave) return;
+            if (IsDefense) return;   // defense uses energy instead (DefenseMode)
             pointFraction += amount;
             int whole = Mathf.FloorToInt(pointFraction);
             if (whole <= 0) return;
@@ -283,7 +305,7 @@ namespace PathogenCommander
         void OnCellInfectedPoints(CellInfected e) => AddFraction(config.rules.pointsPerCellInfected);
         void OnUnitDiedPoints(UnitDied e)
         {
-            if (e.unit == null || e.unit.Team != Team.Blue) return;
+            if (e.unit == null || e.unit.Team != Team.Blue || IsDefense) return;
             float pts = e.unit.Definition.pointsOnKill;
             // Floating "+0.5" over the cell: killing immune cells is how you earn mutations (playtest 6).
             if (pts >= 0.1f && (Phase == MatchPhase.Calm || Phase == MatchPhase.Wave))

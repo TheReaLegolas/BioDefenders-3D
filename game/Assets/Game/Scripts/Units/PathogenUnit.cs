@@ -82,6 +82,13 @@ namespace PathogenCommander
             holdPoint = point;
         }
 
+        /// <summary>Defense mode: the virus acts on its own, looking for cells to infect.</summary>
+        public void StartSeeking()
+        {
+            Current = State.Idle;
+            targetCell = null;
+        }
+
         /// <summary>Freshly released by an infected cell: wait here to be collected (recall).</summary>
         public void Wait()
         {
@@ -342,7 +349,7 @@ namespace PathogenCommander
             // and not ending up next to another immune cell. This also gets units out of corners.
             var c = Commander.Instance;
             var toCommander = Vector3.zero;
-            if (c != null && c.IsAlive) { toCommander = c.transform.position - pos; toCommander.y = 0f; toCommander.Normalize(); }
+            if (c != null && c.IsAlive && !DefenseMode.Active) { toCommander = c.transform.position - pos; toCommander.y = 0f; toCommander.Normalize(); }
             float best = float.MinValue;
             Vector3 bestEnd = pos;
             for (int i = 0; i < 12; i++)
@@ -414,6 +421,14 @@ namespace PathogenCommander
             {
                 Current = State.Seeking;
                 MoveTo(region.crossGoal.position + Army.SlotOffset(SlotIndex, 2.5f));
+                return;
+            }
+
+            // Defense mode: nothing to infect here, so walk deeper into the airway.
+            if (DefenseMode.Active)
+            {
+                Current = State.Seeking;
+                MoveTo(DefenseMode.Instance.DeeperPoint(transform.position, SlotIndex));
                 return;
             }
 

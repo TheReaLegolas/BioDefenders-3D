@@ -82,3 +82,11 @@ Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty): `guns[
 - `Achievements` (added at Awake): ids in `Achievements.All`; earned ids and best times in PlayerPrefs per participant code (`achievements_<CODE>`, `record_<CODE>_<route>_<normal|secret>`). `GameSession.EndMatch` calls `MatchEnding(result)` before publishing `MatchEnded`. `GameSession.IsGunUnlocked` also accepts `GunSettings.unlockAchievement`.
 - `Sfx` (added at Awake): `Sfx.Play(SfxId)` for sounds without a place, `Sfx.PlayAt(SfxId, position)` for 3D ones; both skip a sound played again within `minGap`. Most sounds come from events (`GunFired`, `SpecialUsed`, `UnitDied`, `CellInfected`...). `GameConfig.sounds`: real clips named like an `SfxId` replace the placeholders. Volume: `Sfx.Volume` (PlayerPrefs `volume`).
 - `GunFired` (one trigger pull, `gun` 0-3) and `SpecialUsed` (`WeaponKind`) are logged as `guns_fired` / `specials_used`.
+
+## Contract 13: defense mode (plan_step_4.md parts 1-3)
+- `GameSession.Mode` / `IsDefense`, set by `StartMatch(code, vaccinated, mode)`. In defense, `WaveDirector`, `BodyEvents` and `PatientLog` are switched off, `Region` only measures control, and mutation points, retreats and the front line are not used.
+- `DefenseMode` (added at Awake) runs the match: days, flu waves from `GameConfig.defense` (`DefenseSettings`), energy, the shop (`Buy`, `WhyCantBuy`), the healthy-cell measure (`Healthy01`), win and lose. `DefenseMode.Active` is true while a defense match runs.
+- Your cells are `ImmuneCell`s with `Allied = true` (made by `DefenseMode.SpawnAlly`): they follow the commander (`FollowCommander`), guard a spot (`HoldAt`), can be thrown (`Launch`), only fight within `followLeash` of where they were told to be, and never attack the commander.
+- Viruses in defense call `PathogenUnit.StartSeeking()`; with nothing to infect nearby they walk deeper (`DefenseMode.DeeperPoint`). Infected cells release viruses that seek at once.
+- `DefenseOrders` (on the commander, defense only) handles 1-4, left click, R, G and Q; `CommanderOrders` and the gun specials sit defense out (the E hook still works).
+- Achievements: a defense win earns `antibody_hero` only; records stay attack-only. Defense opens on the start screen after an attack win (`Achievements.HasWon`), always in the editor.

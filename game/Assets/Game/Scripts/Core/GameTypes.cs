@@ -20,4 +20,7 @@ namespace PathogenCommander
     public enum MatchPhase { NotStarted, Calm, Wave, Ended }
 
     public enum MatchResult { None, Win, Loss, Sepsis, Quit }
+
+    /// <summary>Attack: you are the flu. Defense: you are the immune system (design 14).</summary>
+    public enum GameMode { Attack, Defense }
 }

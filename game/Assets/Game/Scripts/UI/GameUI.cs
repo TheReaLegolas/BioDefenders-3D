@@ -11,7 +11,7 @@ namespace PathogenCommander
     /// HUD rules from design doc section 5: the goal is always on screen, army size is shown
     /// (with me / in the field / total), and an arrow points to units under attack.
     /// </summary>
-    public class GameUI : MonoBehaviour
+    public partial class GameUI : MonoBehaviour
     {
         enum Screen { Start, Playing, Tab, Paused, End }
 
@@ -102,8 +102,17 @@ namespace PathogenCommander
             }
             Banner(e.newFront.displayName, e.newFront.GoalLine);
         }
-        void OnWave(WaveStarted e) => Banner($"Day {e.day}", $"The body attacks: {e.enemyCount} immune cells");
-        void OnCalm(CalmStarted e) { if (e.day > 1) Radio.Say("The wave is over. Tab: mutations (the game waits while you choose)."); }
+        void OnWave(WaveStarted e)
+        {
+            if (session.IsDefense) Banner($"Day {e.day}", $"Flu incoming: {e.enemyCount} viruses through the nose");
+            else Banner($"Day {e.day}", $"The body attacks: {e.enemyCount} immune cells");
+        }
+        void OnCalm(CalmStarted e)
+        {
+            if (e.day <= 1) return;
+            Radio.Say(session.IsDefense ? "The wave is in. Tab: the shop (the game waits while you choose)."
+                                        : "The wave is over. Tab: mutations (the game waits while you choose).");
+        }
         void OnCommanderDied(CommanderDied e) => Radio.Say("Commander down! Regrouping...");
 
         void OnAntibodies(AntibodiesLocked e)
@@ -155,7 +164,8 @@ namespace PathogenCommander
             }
 
             // A card for every new kind of immune cell (section 13). Never pauses.
-            foreach (var u in Unit.Blue)
+            // Cards are written for attack mode (what each cell does to you), so defense skips them.
+            foreach (var u in session.IsDefense ? NoUnits : Unit.Blue)
             {
                 if (cardsSeen.Contains(u.Definition) || string.IsNullOrEmpty(u.Definition.cardText)) continue;
                 cardsSeen.Add(u.Definition);
@@ -198,9 +208,15 @@ namespace PathogenCommander
         {
             var c = code.Trim().ToUpperInvariant();
             if (!CodePattern.IsMatch(c)) { startError = "Enter your participant code, like G-07."; return; }
+            if (chosenMode == GameMode.Defense && !DefenseUnlocked(c))
+            {
+                startError = "Defense opens after your first win in attack mode.";
+                return;
+            }
             screen = Screen.Playing;
             SetPlayMode(true);
-            session.StartMatch(c, vaccinated);
+            session.StartMatch(c, vaccinated, chosenMode);
+            if (session.IsDefense) { Banner("Defense", "You are Ali's immune system. Keep his airway healthy."); return; }
             var cfg = session.Config;
             if (cfg.actNames.Length > 0 && session.Front != null)
                 Banner($"Act 1: {cfg.actNames[0]}", $"{(cfg.actPlaces.Length > 0 ? cfg.actPlaces[0] : "")} · {session.Front.GoalLine}");
@@ -277,6 +293,7 @@ namespace PathogenCommander
             code = GUI.TextField(new Rect(x, y, w, 44 * scale), code, 8); y += 56 * scale;
             GUI.FocusControl("code");
             vaccinated = GUI.Toggle(new Rect(x, y, w, 30 * scale), vaccinated, "  Ali got his flu shot this year (harder)"); y += 44 * scale;
+            y = DrawModeChoice(x, y, w);
 
             if (!string.IsNullOrEmpty(startError)) { GUI.Label(new Rect(x, y, w, 30 * scale), $"<color=#ff8888>{startError}</color>", label); }
             y += 36 * scale;
@@ -285,7 +302,8 @@ namespace PathogenCommander
             if (GUI.Button(new Rect(x, y, w, 56 * scale), "Start", button) || enter) StartPressed();
             y += 80 * scale;
 
-            GUI.Label(new Rect(x, y, w, 200 * scale),
+            if (chosenMode == GameMode.Defense) GUI.Label(new Rect(x, y, w, 200 * scale), DefenseControls, small);
+            else GUI.Label(new Rect(x, y, w, 200 * scale),
                 "WASD move · Mouse look · Shift sprint · Space jump\n" +
                 "1-4 choose a gun · Left click shoot viruses · Right click the gun's special · F switch strain\n" +
                 "E HA hook (grab a wall or cell and fly to it) · R call everyone back · G hold / follow · Q knife (3 in a row = heavy hit) · Tab mutations · Esc pause", small);
@@ -362,6 +380,13 @@ namespace PathogenCommander
             else if (c != null && c.SpeedFactor < 0.99f)
                 GUI.Label(new Rect(0, H * 0.62f, W, 30 * scale), "<color=#d8f080>Stuck: slowed down</color>", centered);
 
+            if (session.IsDefense)
+            {
+                DrawDefenseHud(c);
+                DrawHudCommon();
+                return;
+            }
+
             // Top centre: day, phase, ticker.
             string phase = session.Phase == MatchPhase.Calm
                 ? $"Calm · next wave in {Mathf.CeilToInt(Mathf.Max(0f, waves.PhaseEndsAt - Time.time))} s"
@@ -428,17 +453,7 @@ namespace PathogenCommander
             }
 
             DrawCalmCard();
-
-            // Radio line, bottom centre.
-            if (Time.unscaledTime < radioUntil)
-                GUI.Label(new Rect(W / 2 - 400 * scale, H - 120 * scale, 800 * scale, 60 * scale), $"<color=#9fe8ff>RADIO:</color> {radioText}", centered);
-
-            // Banner.
-            if (Time.unscaledTime < bannerUntil)
-            {
-                GUI.Label(new Rect(0, H * 0.24f, W, 70 * scale), bannerText, big);
-                GUI.Label(new Rect(0, H * 0.24f + 70 * scale, W, 34 * scale), bannerSub, centered);
-            }
+            DrawHudCommon();
 
             // New enemy card, top right (never pauses).
             if (cardUnit != null && Time.unscaledTime < cardUntil)
@@ -453,6 +468,21 @@ namespace PathogenCommander
             DrawWeaponBar(c);
             DrawUnderAttackArrow(c);
             DrawActThree(c);
+        }
+
+        /// <summary>The radio line and the big banner, in both modes.</summary>
+        void DrawHudCommon()
+        {
+            // Radio line, bottom centre.
+            if (Time.unscaledTime < radioUntil)
+                GUI.Label(new Rect(W / 2 - 400 * scale, H - 120 * scale, 800 * scale, 60 * scale), $"<color=#9fe8ff>RADIO:</color> {radioText}", centered);
+
+            // Banner.
+            if (Time.unscaledTime < bannerUntil)
+            {
+                GUI.Label(new Rect(0, H * 0.24f, W, 70 * scale), bannerText, big);
+                GUI.Label(new Rect(0, H * 0.24f + 70 * scale, W, 34 * scale), bannerSub, centered);
+            }
         }
 
         // ---------- Field notes: the longer card in the calm (section 13) ----------
@@ -877,6 +907,12 @@ namespace PathogenCommander
                 DrawTabButtons(x, y, w, h);
                 return;
             }
+            if (session.IsDefense)
+            {
+                DrawDefenseShop(x, y, w, h);
+                DrawTabButtons(x, y, w, h);
+                return;
+            }
             GUI.Label(new Rect(x, y + 8 * scale, w, 40 * scale), "Mutations", title);
             GUI.Label(new Rect(x, y + 48 * scale, w, 28 * scale),
                 $"<b>{session.MutationPoints}</b> points   ·   the game is paused while you choose   ·   mouse over a card to learn more", centered);
@@ -945,7 +981,7 @@ namespace PathogenCommander
             float by = y + h - bottomH + 6 * scale;
             if (session.Phase == MatchPhase.Calm && GUI.Button(new Rect(x + pad, by, 300 * scale, 48 * scale), "Start the next wave now", button))
             {
-                session.Waves.StartWaveNow();
+                if (session.IsDefense) DefenseMode.Instance.StartWaveNow(); else session.Waves.StartWaveNow();
                 screen = Screen.Playing; SetPlayMode(true);
             }
             if (GUI.Button(new Rect(x + w - pad - 200 * scale, by, 200 * scale, 48 * scale), "Back (Tab)", button))
@@ -968,7 +1004,7 @@ namespace PathogenCommander
             {
                 var page = (TabPage)i;
                 GUI.color = tabPage == page ? Color.white : new Color(1f, 1f, 1f, 0.55f);
-                string text = page == TabPage.Mutations ? "Mutations" : page == TabPage.Encyclopedia ? "Encyclopedia" : "Achievements";
+                string text = page == TabPage.Mutations ? (session.IsDefense ? "Shop" : "Mutations") : page == TabPage.Encyclopedia ? "Encyclopedia" : "Achievements";
                 if (page == TabPage.Encyclopedia && Encyclopedia.Instance != null)
                     text += $" {Encyclopedia.Instance.MetCount}";
                 if (page == TabPage.Achievements && Achievements.Instance != null)
@@ -1204,12 +1240,13 @@ namespace PathogenCommander
         {
             Panel(r, 0.85f);
             GUI.Label(new Rect(r.x, r.y + 14 * scale, r.width, 44 * scale), "Controls", title);
-            float y = r.y + 70 * scale, row = Mathf.Min(30 * scale, (r.height - 150 * scale) / Controls.GetLength(0));
+            var table = session.IsDefense ? DefenseControlTable : Controls;
+            float y = r.y + 70 * scale, row = Mathf.Min(30 * scale, (r.height - 150 * scale) / table.GetLength(0));
             var keyStyle = new GUIStyle(small) { alignment = TextAnchor.MiddleRight };
-            for (int i = 0; i < Controls.GetLength(0); i++)
+            for (int i = 0; i < table.GetLength(0); i++)
             {
-                GUI.Label(new Rect(r.x + 10 * scale, y, 150 * scale, row), $"<b><color=#ffd27a>{Controls[i, 0]}</color></b>", keyStyle);
-                GUI.Label(new Rect(r.x + 172 * scale, y, r.width - 182 * scale, row), Controls[i, 1], new GUIStyle(small) { alignment = TextAnchor.MiddleLeft });
+                GUI.Label(new Rect(r.x + 10 * scale, y, 150 * scale, row), $"<b><color=#ffd27a>{table[i, 0]}</color></b>", keyStyle);
+                GUI.Label(new Rect(r.x + 172 * scale, y, r.width - 182 * scale, row), table[i, 1], new GUIStyle(small) { alignment = TextAnchor.MiddleLeft });
                 y += row;
             }
         }
@@ -1246,14 +1283,17 @@ namespace PathogenCommander
         {
             Panel(new Rect(0, 0, W, H), 0.7f);
             float w = 700 * scale, x = (W - w) / 2, y = H * 0.1f;
-            string head = session.Result == MatchResult.Win ? "ALI IS SICK. YOU WIN!" : session.Result == MatchResult.Quit ? "MATCH ENDED" : "THE BODY WON";
+            string head = session.IsDefense
+                ? (session.Result == MatchResult.Win ? "ALI IS GETTING BETTER. YOU WIN!" : session.Result == MatchResult.Quit ? "MATCH ENDED" : "THE FLU WON")
+                : (session.Result == MatchResult.Win ? "ALI IS SICK. YOU WIN!" : session.Result == MatchResult.Quit ? "MATCH ENDED" : "THE BODY WON");
             GUI.Label(new Rect(0, y, W, 70 * scale), head, big); y += 80 * scale;
             GUI.Label(new Rect(x, y, w, 90 * scale), session.ResultReason, centered); y += 100 * scale;
 
             var r = logger != null ? logger.Current : null;
             if (r != null)
             {
-                GUI.Label(new Rect(x, y, w, 160 * scale),
+                if (session.IsDefense) GUI.Label(new Rect(x, y, w, 160 * scale), DefenseStats(r), centered);
+                else GUI.Label(new Rect(x, y, w, 160 * scale),
                     $"Time {FormatTime(r.durationSeconds)} · reached day {r.dayReached} · waves survived {r.wavesSurvived}\n" +
                     $"Regions captured {r.regionsCaptured} · lost {r.regionsLost} · retreats {r.retreats}\n" +
                     $"Cells infected {r.cellsInfected} · viruses fired {r.unitsFiredTotal} · lost to the immune system {r.unitsLostToImmuneSystem}",
@@ -1277,7 +1317,7 @@ namespace PathogenCommander
                 }
 
                 // The doctor's report (section 13): what really happened, in 3 lines.
-                var report = DoctorReport.Lines(r);
+                var report = session.IsDefense ? DefenseReport() : DoctorReport.Lines(r);
                 if (report.Length > 0)
                 {
                     float rh = 150 * scale;

@@ -86,7 +86,7 @@ namespace PathogenCommander
                 matchNumber = CountMatchesOf(e.participantCode) + 1,
                 startedAt = DateTime.Now.ToString("s", CultureInfo.InvariantCulture),
                 coop = false,
-                mode = "attack",
+                mode = session.IsDefense ? "defense" : "attack",
                 route = session.Config.routeId,
                 vaccinated = e.vaccinated,
                 gameVersion = Application.version,
@@ -154,6 +154,16 @@ namespace PathogenCommander
             Current.durationSeconds = Mathf.Round(session.ElapsedTime * 10f) / 10f;
             Current.wavesSurvived = session.Waves.WavesSurvived;
             Current.dayReached = session.Waves.Day;
+            var defense = DefenseMode.Instance;
+            if (session.IsDefense && defense != null)
+            {
+                Current.wavesSurvived = defense.WavesSurvived;
+                Current.dayReached = defense.Day;
+                Current.virusesKilled = defense.VirusesKilled;
+                Current.energySpent = defense.EnergySpent;
+                Current.healthyEndPercent = Mathf.RoundToInt(defense.Healthy01 * 100f);
+                Current.healthyLowestPercent = Mathf.RoundToInt(defense.LowestHealthy01 * 100f);
+            }
             Current.furthestRegion = furthest;
             Current.cardsShown = CardsShown;
             Current.calmCardsShown = CalmCardsShown;
@@ -223,7 +233,8 @@ namespace PathogenCommander
             sb.AppendLine("participant_code,match_number,started_at,coop,mode,route,vaccinated,result,result_reason,duration_s,waves_survived,day_reached," +
                           "regions_captured,regions_lost,retreats,furthest_region,units_fired,forms_fired,mutant_vs_vaccinated,mutations," +
                           "cells_infected,factories_destroyed_by_killer_t,units_lost,coughs,commander_deaths,dendritic_caught,cards_shown,sepsis_found,game_version," +
-                          "dendritic_escaped,antibiotic_event,boss_defeated,calm_cards_shown,defeat_cause,encyclopedia_cards_opened,achievements_earned,new_record,guns_fired,specials_used");
+                          "dendritic_escaped,antibiotic_event,boss_defeated,calm_cards_shown,defeat_cause,encyclopedia_cards_opened,achievements_earned,new_record,guns_fired,specials_used," +
+                          "viruses_killed,energy_spent,healthy_end_pct,healthy_lowest_pct");
             var inv = CultureInfo.InvariantCulture;
             foreach (var m in list.matches)
             {
@@ -241,7 +252,8 @@ namespace PathogenCommander
                   .Append(m.sepsisRouteFound ? 1 : 0).Append(',').Append(Q(m.gameVersion)).Append(',')
                   .Append(m.dendriticCellsEscaped).Append(',').Append(m.antibioticEventSeen ? 1 : 0).Append(',').Append(m.bossDefeated ? 1 : 0).Append(',').Append(m.calmCardsShown).Append(',').Append(Q(m.defeatCause)).Append(',').Append(m.encyclopediaCardsOpened).Append(',')
                   .Append(Q(string.Join(";", m.achievementsEarned))).Append(',').Append(m.newRecord ? 1 : 0).Append(',')
-                  .Append(Q(m.gunsFired)).Append(',').Append(Q(m.specialsUsed)).AppendLine();
+                  .Append(Q(m.gunsFired)).Append(',').Append(Q(m.specialsUsed)).Append(',')
+                  .Append(m.virusesKilled).Append(',').Append(m.energySpent).Append(',').Append(m.healthyEndPercent).Append(',').Append(m.healthyLowestPercent).AppendLine();
             }
             return sb.ToString();
         }

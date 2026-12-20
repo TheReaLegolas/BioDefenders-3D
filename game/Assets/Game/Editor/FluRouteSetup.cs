@@ -211,6 +211,26 @@ namespace PathogenCommander.EditorTools
             var weapons = CoreTestSetup.Asset<WeaponSettings>($"{dir}/Weapon settings.asset", w => { });
             // Step 2.3: Ali's patient log (news ticker lines), editable by the team.
             var news = CoreTestSetup.Asset<NewsSettings>($"{dir}/News settings.asset", n => { });
+            // Defense mode (design 14, plan_step_4.md parts 1-3): your immune army, the shop and the flu waves.
+            var defense = CoreTestSetup.Asset<DefenseSettings>($"{dir}/Defense settings.asset", d =>
+            {
+                UnitDefinition U(string file) => AssetDatabase.LoadAssetAtPath<UnitDefinition>($"{units}/{file}.asset");
+                d.army = new List<DefenseRecruit>
+                {
+                    new DefenseRecruit { unit = U("Neutrophil"), count = 3, cost = 3, firstDay = 1 },
+                    new DefenseRecruit { unit = U("Macrophage"), count = 2, cost = 5, firstDay = 1 },
+                    // Adaptive cells come later (design 9.2). Part 4 (the lymph-node carry) will set needsCarry on these.
+                    new DefenseRecruit { unit = U("Killer T cell"), count = 2, cost = 8, firstDay = 5 },
+                    new DefenseRecruit { unit = U("Antibodies"), count = 6, cost = 6, firstDay = 6 },
+                };
+                d.startingCounts = new[] { 10, 2 };
+                d.waves = new List<DefenseWaveEntry>
+                {
+                    new DefenseWaveEntry { virus = flu, firstDay = 1, lastDay = 99, baseCount = 6, extraPerDay = 3f, maxCount = 30 },
+                    new DefenseWaveEntry { virus = mutant, firstDay = 4, lastDay = 99, baseCount = 3, extraPerDay = 2f, maxCount = 16 },
+                };
+            });
+
             // After playtest 6b the HA hook became an item on E; gun 1's right click is now the budding burst.
             if (weapons.guns != null && weapons.guns.Length > 0 && weapons.guns[0].special == WeaponKind.Hook)
             {
@@ -233,6 +253,7 @@ namespace PathogenCommander.EditorTools
             bool changed = false;
             if (config.weapons == null) { config.weapons = weapons; changed = true; }
             if (config.news == null) { config.news = news; changed = true; }
+            if (config.defense == null) { config.defense = defense; changed = true; }
             if (config.transparentMaterial == null && mats.clear != null) { config.transparentMaterial = mats.clear; changed = true; }
             if (config.boss == null) { config.boss = boss; changed = true; }
             // The old weapon cards (before playtest 6) come out of the mutation screen.
