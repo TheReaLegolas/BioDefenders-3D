@@ -84,7 +84,8 @@ namespace PathogenCommander
 
             var c = Commander.Instance;
             if (c != null && c.GetComponent<DefenseOrders>() == null) c.gameObject.AddComponent<DefenseOrders>();
-            var carry = GetComponent<LymphNodeCarry>() ?? gameObject.AddComponent<LymphNodeCarry>();
+            // (Not ?? : in the editor GetComponent returns a "fake null" that ?? doesn't see as null.)
+            if (!TryGetComponent<LymphNodeCarry>(out var carry)) carry = gameObject.AddComponent<LymphNodeCarry>();
             carry.Begin();
 
             // Your starting army.
