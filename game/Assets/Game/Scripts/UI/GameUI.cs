@@ -281,7 +281,7 @@ namespace PathogenCommander
             GUI.Label(new Rect(x, y, w, 200 * scale),
                 "WASD move · Mouse look · Shift sprint · Space jump\n" +
                 "1-4 choose a gun · Left click shoot viruses · Right click the gun's special · F switch strain\n" +
-                "E call everyone back · G hold / follow · Q knife (3 in a row = heavy hit) · Tab mutations · Esc pause", small);
+                "E HA hook (grab a wall or cell and fly to it) · R call everyone back · G hold / follow · Q knife (3 in a row = heavy hit) · Tab mutations · Esc pause", small);
             y += 100 * scale;
             DrawSensitivity(x, y, w);
             y += 50 * scale;
@@ -443,7 +443,7 @@ namespace PathogenCommander
             if (weapons == null || orders == null || c == null) return;
             var guns = session.Weapons.guns;
             float bw = 150 * scale, bh = 58 * scale, gap = 8 * scale;
-            float total = guns.Length * bw + (guns.Length - 1) * gap;
+            float total = guns.Length * bw + (guns.Length - 1) * gap + 98 * scale;   // + the hook box
             float x = (W - total) / 2, y = H - bh - 14 * scale;
             var keyStyle = new GUIStyle(small) { alignment = TextAnchor.UpperLeft, fontSize = Mathf.RoundToInt(13 * scale) };
             var nameStyle = new GUIStyle(small) { alignment = TextAnchor.UpperLeft, fontSize = Mathf.RoundToInt(14 * scale) };
@@ -481,6 +481,25 @@ namespace PathogenCommander
                 GUI.Label(new Rect(r.x + 6 * scale, r.y, bw - 8 * scale, bh - 6 * scale), grey($"<color=#cccccc>RMB: {WeaponSettings.Name(g.special)}</color>"), specialStyle);
                 x += bw + gap;
             }
+            DrawHookBox(weapons, x, y, bh, keyStyle, nameStyle);
+        }
+
+        /// <summary>The HA hook item (E), a small box right of the guns. Its fill shows the cooldown.</summary>
+        void DrawHookBox(CommanderWeapons weapons, float x, float y, float bh, GUIStyle keyStyle, GUIStyle nameStyle)
+        {
+            if (!session.IsWeaponUnlocked(WeaponKind.Hook)) return;
+            float bw = 92 * scale;
+            var r = new Rect(x + 6 * scale, y, bw, bh);
+            var col = WeaponSettings.ColorOf(WeaponKind.Hook);
+            float cd = weapons.Cooldown01(WeaponKind.Hook);
+            var old = GUI.color;
+            GUI.color = new Color(0.08f, 0.02f, 0.06f, 0.75f);
+            GUI.DrawTexture(r, Texture2D.whiteTexture);
+            GUI.color = new Color(col.r, col.g, col.b, cd > 0f ? 0.15f : 0.35f);
+            GUI.DrawTexture(new Rect(r.x, r.y, r.width * (1f - cd), r.height), Texture2D.whiteTexture);
+            GUI.color = old;
+            GUI.Label(new Rect(r.x + 6 * scale, r.y + 2 * scale, bw - 8 * scale, 20 * scale), "<b>E</b>  Item", keyStyle);
+            GUI.Label(new Rect(r.x + 6 * scale, r.y + 18 * scale, bw - 8 * scale, 22 * scale), cd > 0f ? "<color=#999999>HA hook</color>" : "<b>HA hook</b>", nameStyle);
         }
 
         static Texture2D dropletTexture;
@@ -881,9 +900,10 @@ namespace PathogenCommander
             { "Space", "jump" },
             { "1 2 3 4", "choose a gun (each fires a different flu particle)" },
             { "Left click", "shoot: every shot is a virus from your army" },
-            { "Right click", "the gun's special (HA hook, PB1-F2 slam, NS1, NA)" },
+            { "Right click", "the gun's special (budding burst, PB1-F2 slam, NS1, NA)" },
+            { "E", "HA hook: grab a wall or cell and pull yourself to it" },
             { "F", "switch the virus strain you shoot" },
-            { "E", "call everyone nearby back (more ammo)" },
+            { "R", "call everyone nearby back (more ammo)" },
             { "G", "army holds this spot / follows you" },
             { "Q", "knife (3 in a row = heavy hit)" },
             { "Tab", "mutations (the game waits)" },

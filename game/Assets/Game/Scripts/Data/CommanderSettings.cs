@@ -39,7 +39,7 @@ namespace PathogenCommander
         [Header("Recall (hold right click)")]
         public float recallRange = 22f;
         public float recallHalfAngle = 30f;
-        [Tooltip("E: calls back every unit within this distance, in any direction.")]
+        [Tooltip("R: calls back every unit within this distance, in any direction.")]
         public float recallAllRange = 45f;
 
         [Header("Knife (Q)")]

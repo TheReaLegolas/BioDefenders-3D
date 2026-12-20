@@ -106,8 +106,8 @@ The player is the **commander of a pathogen army** (🔴 red team), seen in **fi
 | **Right click (hold)** | **Recall:** a beam/cone in front of you pulls units back to you |
 | **1 / 2 / 3 / 4** | Select unit form (attack) or weapon (defense) |
 | **Q** | Melee attack |
-| **E** | Use / pick up / carry (operate a defense, carry a sample, open a door) |
-| **R** | Microbe ability (attack: biofilm for salmonella, staph, MRSA; viruses have none). Defense: give antibiotics. |
+| **E** | Attack: the **HA hook** item (flu; decided after playtest 6). Defense: use / pick up / carry (operate a defense, carry a sample, open a door) |
+| **R** | Attack: **recall** everyone nearby (flu, since viruses have no ability); for bacteria later the microbe ability (biofilm for salmonella, staph, MRSA). Defense: give antibiotics. |
 | **F** | Defense only: fever on/off |
 | **G** | Order: the army **holds this spot** / **follows me** (toggle) |
 | **Tab** | Mutations / shop and front-line status |
@@ -207,7 +207,7 @@ A banner announces each act, and a news line says how Ali is doing.
 - **Follow:** units follow the commander as a swarm. The HUD shows them when they're behind you.
 - **Fire (left click, playtest 6):** shoot with the gun in your hand (keys **1-4**, section 8.6). Every shot is a virus of the strain you chose with **F** (flu, mutant, drifted). A virus that hits an immune cell infects and damages it; a miss lands and heads for the nearest body cell to infect. If none of that strain is with you, the gun fires another strain and the radio says so.
 - **Your army is your ammo.** You can only fire units you have. Losses are permanent; new units must be produced.
-- **Recall (E):** calls back every unit nearby, in any direction (playtest 3). The right-click recall cone was removed in playtest 6: right click is now the gun's special.
+- **Recall (R, was E until the HA hook took E):** calls back every unit nearby, in any direction (playtest 3). The right-click recall cone was removed in playtest 6: right click is now the gun's special.
 - **Knife (Q):** a quick slash in front of you; 3 in a row is a heavy hit that knocks cells back (playtest 2).
 - **Hold / follow order (G):** park the army at a spot (e.g. to guard factories) or bring it with you.
 - **Army limit:** Builder's choice, set after the engine test.
@@ -257,12 +257,13 @@ High on Life style shooting, with heavy area hits in the spirit of *Hold the Wal
 
 | Key | Gun | Shoots | Special (right click) | Biology |
 |---|---|---|---|---|
-| 1 | Round virions (rifle) | One fast virus, rapid fire | **HA hook:** grapple onto any cell or the airway wall and pull yourself to it; Space lets go with a jump | Most flu particles are small and round. Hemagglutinin (HA) grabs the cell's sialic acid receptors |
+| 1 | Round virions (rifle) | One fast virus, rapid fire | **Budding burst:** for 1.5 s the rifle fires 3 times faster (every shot still uses a virus) | Most flu particles are small and round. New flu viruses leave an infected cell by budding out of its membrane, one after another, many from each cell |
 | 2 | Virus clump (shotgun) | 4 viruses in a spread, short range | **PB1-F2 slam:** leap (or from the air, drop) and ground pound; **every immune cell around you dies in one hit**, bosses only get hurt | Flu particles can stick together in clumps. PB1-F2 harms immune cells |
 | 3 | Filament virions (sniper) | One very fast virus, long range, goes through 2 more cells | **NS1 silencer:** warned (blue) cells near where it hits forget the interferon alarm and ignore new ones for 10 s | Flu also makes long thread-shaped particles. NS1 blocks interferon |
 | 4 | Decoy particles (lobber) | A lobbed particle that can't infect; immune cells nearby go for it first for 10 s | **NA spray:** a spot in front of you stops pushing (mucus dissolved for 8 s), and infected cells there release their next virus at once | Flu makes broken (defective) particles that can't infect a cell but look the same from outside. Neuraminidase (NA) cuts through mucus and frees new viruses |
 
-- **F** switches the strain you shoot. **Q** is the knife.
+- **E: HA hook (an item, not a gun).** Like a traversal item in High on Life, it works whatever gun you hold: grapple onto any cell or the airway wall and pull yourself to it; Space lets go with a jump. Hemagglutinin (HA) grabs the cell's sialic acid receptors. It was gun 1's special until playtest 6b (Decided by the team: "the grappling hook is fine, but as an item"). Gun 1's new special, the budding burst, is *Builder's choice*, open to change.
+- **F** switches the strain you shoot. **Q** is the knife. **R** calls everyone back.
 - A virus that hits an immune cell does *Infection* damage (cells can resist it per type later). Killer T cells ignore decoys: they look for infected cells, not particles.
 - All four guns are **open from the start for testing**; later they are earned through achievements (Planned).
 - Numbers live in `Weapon settings` (guns list and specials). The gun bar at the bottom shows the 4 guns, the selected one framed, and each special's cooldown as a thin line.
@@ -571,7 +572,7 @@ Ask for every new mechanic:
 |---|---|
 | v3 2D prototype (Godot) | Built and online. Not continued. |
 | Engine test (`game/Assets/EngineTest`, see `docs/engine-test.md`) | **Passed** on an Apple M4 Mac (19 December 2026). Editor: about 940 units at 159 fps. **Web build (9.6 MB): 60 fps (the browser's limit) with up to 1000 units in both Chrome and Safari.** Chrome showed the first frame 3.0 s after opening the page (served from the same Mac). Still to check: load time from GitHub Pages over school Wi-Fi. |
-| v4 3D game (Unity) | **Step 1, core systems: first version built** (`game/Assets/Game`, see `docs/contracts.md`). Commander, fire/recall/hold, damage, regions with retreat, waves with calm and cough, mutation shop, data logging with CSV/JSON download, grey-box test map (menu **Pathogen Commander → Core**). Playtested and tuned. **Step 2.1, flu route: built** (menu **Pathogen Commander → Flu**): 9 areas in 3 acts going downhill, act banners, Ali's symptoms, nose hairs, mucus escalator, interferon, resident alveolar macrophages, the 9-choice flu mutation tree. Playtests 1-5 fixes (throws, fleeing, E to gather, Tab pause, reinforcements, momentum, body map, mutation screen in columns). **Step 2.2 started:** after playtest 6 the combat was rebuilt (2.2a): four guns that shoot your viruses, specials on right click, F strain switch, knife, points from infecting and killing (section 8.6). Then (2.2a, pushes 2-3) the immune cells got shooter-style attacks (section 9.2a), the Armour column, a harder knife, procedural animation, hit markers, mucus strands and droplet clouds. **Step 2.2b built:** fever from act 3, the antibiotic event (day 4), dendritic cells you can catch to delay adaptive immunity, the air-sac boss. Next: 2.3 (cards, news, balance). |
+| v4 3D game (Unity) | **Step 1, core systems: first version built** (`game/Assets/Game`, see `docs/contracts.md`). Commander, fire/recall/hold, damage, regions with retreat, waves with calm and cough, mutation shop, data logging with CSV/JSON download, grey-box test map (menu **Pathogen Commander → Core**). Playtested and tuned. **Step 2.1, flu route: built** (menu **Pathogen Commander → Flu**): 9 areas in 3 acts going downhill, act banners, Ali's symptoms, nose hairs, mucus escalator, interferon, resident alveolar macrophages, the 9-choice flu mutation tree. Playtests 1-5 fixes (throws, fleeing, E to gather, Tab pause, reinforcements, momentum, body map, mutation screen in columns). **Step 2.2 started:** after playtest 6 the combat was rebuilt (2.2a): four guns that shoot your viruses, specials on right click, F strain switch, knife, points from infecting and killing (section 8.6). Then (2.2a, pushes 2-3) the immune cells got shooter-style attacks (section 9.2a), the Armour column, a harder knife, procedural animation, hit markers, mucus strands and droplet clouds. **Step 2.2b built:** fever from act 3, the antibiotic event (day 4), dendritic cells you can catch to delay adaptive immunity, the air-sac boss. Then the HA hook became an item on E (recall moved to R) and gun 1 got the budding burst. Next: 2.3 (cards, news, balance). |
 | Design | This document |
 | Biology check and teacher review | Not done |
 

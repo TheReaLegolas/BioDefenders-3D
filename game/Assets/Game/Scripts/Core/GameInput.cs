@@ -57,8 +57,10 @@ namespace PathogenCommander
         public static bool FireDown => GameplayEnabled && M != null && M.leftButton.wasPressedThisFrame;
         public static bool RecallHeld => GameplayEnabled && M != null && M.rightButton.isPressed;
         public static bool MeleeDown => GameplayEnabled && Down(k => k.qKey);
-        public static bool UseDown => GameplayEnabled && Down(k => k.eKey);
-        public static bool AbilityDown => GameplayEnabled && Down(k => k.rKey);
+        /// <summary>E: the HA hook (an item, works with every gun).</summary>
+        public static bool HookDown => GameplayEnabled && Down(k => k.eKey);
+        /// <summary>R: call every unit nearby back.</summary>
+        public static bool RecallDown => GameplayEnabled && Down(k => k.rKey);
         /// <summary>F: switch to the next strain (flu, mutant, drifted).</summary>
         public static bool StrainCycleDown => GameplayEnabled && Down(k => k.fKey);
         /// <summary>Right click: the current gun's special.</summary>
@@ -97,8 +99,8 @@ namespace PathogenCommander
         public static bool FireDown => GameplayEnabled && Input.GetMouseButtonDown(0);
         public static bool RecallHeld => GameplayEnabled && Input.GetMouseButton(1);
         public static bool MeleeDown => GameplayEnabled && Input.GetKeyDown(KeyCode.Q);
-        public static bool UseDown => GameplayEnabled && Input.GetKeyDown(KeyCode.E);
-        public static bool AbilityDown => GameplayEnabled && Input.GetKeyDown(KeyCode.R);
+        public static bool HookDown => GameplayEnabled && Input.GetKeyDown(KeyCode.E);
+        public static bool RecallDown => GameplayEnabled && Input.GetKeyDown(KeyCode.R);
         public static bool StrainCycleDown => GameplayEnabled && Input.GetKeyDown(KeyCode.F);
         public static bool SpecialDown => GameplayEnabled && Input.GetMouseButtonDown(1);
         public static bool FireHeld => GameplayEnabled && Input.GetMouseButton(0);

@@ -2,8 +2,9 @@ using UnityEngine;
 
 namespace PathogenCommander
 {
-    /// <summary>The commander's weapons (design doc section 8.6). None = not a weapon.</summary>
-    public enum WeaponKind { None, Hook, Spray, Slam, Silencer }
+    /// <summary>The commander's weapons (design doc section 8.6). None = not a weapon. Hook is the E item; the rest are gun specials.
+    /// New kinds go at the end: assets store the number.</summary>
+    public enum WeaponKind { None, Hook, Spray, Slam, Silencer, Budding }
 
     /// <summary>
     /// One of the commander's four guns (keys 1-4). Every shot uses viruses from your army (your army is your ammo),
@@ -53,7 +54,7 @@ namespace PathogenCommander
             {
                 displayName = "Round virions", shortText = "Rifle", color = new Color(1f, 0.55f, 0.8f),
                 biology = "Most flu particles are small and round.",
-                pellets = 1, speed = 70f, range = 50f, cooldown = 0.22f, damage = 20f, special = WeaponKind.Hook,
+                pellets = 1, speed = 70f, range = 50f, cooldown = 0.22f, damage = 20f, special = WeaponKind.Budding,
             },
             new GunSettings
             {
@@ -86,7 +87,16 @@ namespace PathogenCommander
         [Tooltip("The knife uses the melee numbers in Commander settings.")]
         public bool knifeShowsBlade = true;
 
-        [Header("Hemagglutinin hook (right click with gun 1)")]
+        [Header("Budding burst (right click with gun 1)")]
+        [Tooltip("How long the burst lasts, in seconds.")]
+        public float buddingDuration = 1.5f;
+        [Tooltip("The gun fires this many times faster during the burst. Every shot still uses a virus.")]
+        public float buddingFireRate = 3f;
+        public float buddingCooldown = 6f;
+
+        [Header("Hemagglutinin hook (E, an item: works with every gun)")]
+        [Tooltip("Open from the start. Off = it must be unlocked by a card first.")]
+        public bool hookStartsUnlocked = true;
         public float hookRange = 32f;
         [Tooltip("Pull speed, metres per second.")]
         public float hookSpeed = 26f;
@@ -124,6 +134,7 @@ namespace PathogenCommander
         public float Cooldown(WeaponKind k) => k switch
         {
             WeaponKind.Hook => hookCooldown,
+            WeaponKind.Budding => buddingCooldown,
             WeaponKind.Spray => sprayCooldown,
             WeaponKind.Slam => slamCooldown,
             WeaponKind.Silencer => silencerCooldown,
@@ -133,6 +144,7 @@ namespace PathogenCommander
         public static string Name(WeaponKind k) => k switch
         {
             WeaponKind.Hook => "HA hook",
+            WeaponKind.Budding => "Budding burst",
             WeaponKind.Spray => "NA spray",
             WeaponKind.Slam => "PB1-F2 slam",
             WeaponKind.Silencer => "NS1 silencer",
@@ -141,7 +153,8 @@ namespace PathogenCommander
 
         public static string Key(WeaponKind k) => k switch
         {
-            WeaponKind.Hook => "Right click (gun 1)",
+            WeaponKind.Hook => "E",
+            WeaponKind.Budding => "Right click (gun 1)",
             WeaponKind.Spray => "Right click (gun 4)",
             WeaponKind.Slam => "Right click (gun 2)",
             WeaponKind.Silencer => "Right click (gun 3)",
@@ -150,7 +163,8 @@ namespace PathogenCommander
 
         public static Color ColorOf(WeaponKind k) => k switch
         {
-            WeaponKind.Hook => new Color(1f, 0.55f, 0.8f),
+            WeaponKind.Hook => new Color(1f, 0.85f, 0.35f),
+            WeaponKind.Budding => new Color(1f, 0.55f, 0.8f),
             WeaponKind.Spray => new Color(0.75f, 1f, 0.45f),
             WeaponKind.Slam => new Color(1f, 0.6f, 0.3f),
             WeaponKind.Silencer => new Color(0.5f, 0.8f, 1f),

@@ -72,7 +72,9 @@ namespace PathogenCommander
             {
                 var g = CurrentGun;
                 float left = nextFire - Time.time;
-                return g == null || left <= 0f ? 0f : Mathf.Clamp01(left / Mathf.Max(0.01f, g.cooldown));
+                var specials = CommanderWeapons.Instance;
+                float rate = specials != null && specials.BuddingActive ? Mathf.Max(1f, GameSession.Instance.Weapons.buddingFireRate) : 1f;
+                return g == null || left <= 0f ? 0f : Mathf.Clamp01(left / Mathf.Max(0.01f, g.cooldown / rate));
             }
         }
 
@@ -89,7 +91,7 @@ namespace PathogenCommander
             if (Cursor.lockState != CursorLockMode.Locked) return;
 
             if (GameInput.FireHeld && Time.time >= nextFire) Fire();
-            if (GameInput.UseDown) RecallAll();
+            if (GameInput.RecallDown) RecallAll();
             if (GameInput.HoldToggleDown) ToggleHold();
             if (GameInput.MeleeDown && Time.time >= nextMelee) Melee();
         }
@@ -189,7 +191,7 @@ namespace PathogenCommander
                 if (Time.time >= nextEmptyRadio)
                 {
                     nextEmptyRadio = Time.time + 2f;
-                    Radio.Say(Army.Total == 0 ? "We have no army left!" : "No viruses with me. Press E to call them back.");
+                    Radio.Say(Army.Total == 0 ? "We have no army left!" : "No viruses with me. Press R to call them back.");
                 }
                 return;
             }
@@ -198,7 +200,10 @@ namespace PathogenCommander
                 nextEmptyRadio = Time.time + 3f;
                 Radio.Say($"No {def.displayName.ToLower()} with me: firing {firedDef.displayName.ToLower()} instead.");
             }
-            nextFire = Time.time + g.cooldown;
+            // Budding burst (gun 1's special) makes the gun fire much faster for a moment.
+            var specials = CommanderWeapons.Instance;
+            float rate = specials != null && specials.BuddingActive ? Mathf.Max(1f, GameSession.Instance.Weapons.buddingFireRate) : 1f;
+            nextFire = Time.time + g.cooldown / rate;
             Effects.Pop(Muzzle + commander.Eye.transform.forward * 0.4f, g.color, g.pellets > 1 ? 0.3f : 0.2f);   // muzzle flash
             CommanderLauncher.Kick();
             if (g.pellets > 1) CameraShake.Add(0.12f);

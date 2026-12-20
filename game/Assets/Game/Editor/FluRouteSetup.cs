@@ -208,6 +208,12 @@ namespace PathogenCommander.EditorTools
             // Weapons (section 8.6): one settings asset with the four guns and their specials (right click).
             // Since playtest 6 the guns are open from the start (later: achievements), so there are no weapon cards.
             var weapons = CoreTestSetup.Asset<WeaponSettings>($"{dir}/Weapon settings.asset", w => { });
+            // After playtest 6b the HA hook became an item on E; gun 1's right click is now the budding burst.
+            if (weapons.guns != null && weapons.guns.Length > 0 && weapons.guns[0].special == WeaponKind.Hook)
+            {
+                weapons.guns[0].special = WeaponKind.Budding;
+                EditorUtility.SetDirty(weapons);
+            }
 
             var config = CoreTestSetup.Asset<GameConfig>($"{dir}/Game config (flu).asset", g =>
             {

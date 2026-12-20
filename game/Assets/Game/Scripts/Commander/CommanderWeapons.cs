@@ -3,9 +3,10 @@ using UnityEngine;
 namespace PathogenCommander
 {
     /// <summary>
-    /// The guns' specials (design doc section 8.6), on right click with the gun that carries them.
-    /// Each one is a real flu protein, runs on its own cooldown and never uses up your army:
-    /// - Gun 1  Hemagglutinin hook: HA grabs the cell's receptors, so you can grab any cell or airway wall and pull yourself to it.
+    /// The HA hook (E, an item that works with every gun) and the guns' specials (design doc section 8.6),
+    /// on right click with the gun that carries them. Each runs on its own cooldown and never uses up your army:
+    /// - E      Hemagglutinin hook: HA grabs the cell's receptors, so you can grab any cell or airway wall and pull yourself to it.
+    /// - Gun 1  Budding burst: an infected cell buds out new viruses one after another, so the rifle fires much faster for a moment.
     /// - Gun 2  PB1-F2 slam: leap and ground pound; every immune cell around you dies (bosses only get hurt).
     /// - Gun 3  NS1 silencer: NS1 blocks interferon, so warned (blue) cells near where it hits forget the alarm.
     /// - Gun 4  Neuraminidase spray: NA cuts through mucus (a spot stops pushing) and frees new viruses from infected cells.
@@ -15,10 +16,14 @@ namespace PathogenCommander
     {
         public static CommanderWeapons Instance { get; private set; }
 
-        public static readonly WeaponKind[] All = { WeaponKind.Hook, WeaponKind.Spray, WeaponKind.Slam, WeaponKind.Silencer };
+        public static readonly WeaponKind[] All = { WeaponKind.Hook, WeaponKind.Budding, WeaponKind.Spray, WeaponKind.Slam, WeaponKind.Silencer };
 
         Commander commander;
-        readonly float[] readyAt = new float[5];
+        readonly float[] readyAt = new float[6];
+        float buddingUntil;
+
+        /// <summary>True while the budding burst makes the current gun fire faster.</summary>
+        public bool BuddingActive => Time.time < buddingUntil;
         LineRenderer rope;
         float beamUntil;
         Vector3 beamEnd;
@@ -33,7 +38,7 @@ namespace PathogenCommander
             rope.transform.SetParent(transform, false);
             rope.positionCount = 2;
             rope.widthMultiplier = 0.06f;
-            rope.sharedMaterial = UnitVisuals.MaterialFor(new Color(1f, 0.55f, 0.8f));
+            rope.sharedMaterial = UnitVisuals.MaterialFor(WeaponSettings.ColorOf(WeaponKind.Hook));
             rope.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             rope.enabled = false;
         }
@@ -72,6 +77,10 @@ namespace PathogenCommander
             if (s == null || s.Phase == MatchPhase.NotStarted || s.Phase == MatchPhase.Ended) return;
             if (!commander.IsAlive || Cursor.lockState != CursorLockMode.Locked) return;
 
+            // The hook is an item: E, whatever gun you hold.
+            if (GameInput.HookDown && Ready(WeaponKind.Hook)) Hook();
+
+            if (BuddingActive) BuddingLook();
             if (!GameInput.SpecialDown) return;
             var orders = CommanderOrders.Instance;
             var gun = orders != null ? orders.CurrentGun : null;
@@ -80,7 +89,8 @@ namespace PathogenCommander
             if (k == WeaponKind.None || !Ready(k)) return;
             switch (k)
             {
-                case WeaponKind.Hook: Hook(); break;
+                case WeaponKind.Hook: Hook(); break;   // only if a team puts it back on a gun
+                case WeaponKind.Budding: Budding(); break;
                 case WeaponKind.Spray: Spray(); break;
                 case WeaponKind.Slam: Slam(); break;
                 case WeaponKind.Silencer: Silencer(); break;
@@ -91,7 +101,34 @@ namespace PathogenCommander
 
         Vector3 ArmTip => commander.Eye.transform.TransformPoint(new Vector3(0.32f, -0.28f, 0.85f));
 
-        // ---------- Gun 1: hemagglutinin hook ----------
+        // ---------- Gun 1: budding burst ----------
+
+        bool toldBudding;
+
+        void Budding()
+        {
+            buddingUntil = Time.time + W.buddingDuration;
+            CameraShake.Add(0.1f);
+            Effects.Pop(ArmTip, WeaponSettings.ColorOf(WeaponKind.Budding), 0.7f);
+            if (!toldBudding)
+            {
+                toldBudding = true;
+                Radio.Say("Budding burst! Infected cells push out new viruses one after another. Hold left click: every shot is still a virus.");
+            }
+            Used(WeaponKind.Budding);
+        }
+
+        float nextBudPop;
+
+        /// <summary>Little buds popping off the gun while the burst lasts.</summary>
+        void BuddingLook()
+        {
+            if (Time.time < nextBudPop || commander.Eye == null) return;
+            nextBudPop = Time.time + 0.08f;
+            Effects.Pop(ArmTip + Random.insideUnitSphere * 0.12f, WeaponSettings.ColorOf(WeaponKind.Budding), 0.18f);
+        }
+
+        // ---------- E: hemagglutinin hook (an item) ----------
 
         void Hook()
         {

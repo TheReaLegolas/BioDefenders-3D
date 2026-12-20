@@ -334,6 +334,7 @@ namespace PathogenCommander
         public bool IsWeaponUnlocked(WeaponKind k)
         {
             if (unlockedWeapons.Contains(k)) return true;
+            if (k == WeaponKind.Hook && Weapons.hookStartsUnlocked) return true;   // the E item, not on a gun
             var guns = Weapons.guns;
             for (int i = 0; i < guns.Length; i++) if (guns[i].special == k && IsGunUnlocked(i)) return true;
             return false;

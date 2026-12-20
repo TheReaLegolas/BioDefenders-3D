@@ -57,7 +57,7 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | # | Fact | Where the game uses it | Check |
 |---|---|---|---|
 | 37 | In infected tissue the virus keeps spreading: released viruses infect the neighbouring cells until the immune system clears the area. | Reinforcements walk up from areas you hold. | |
-| 38 | Hemagglutinin (HA) on the flu virus binds sialic acid receptors on the cell to get in. | HA hook (right click, gun 1). | |
+| 38 | Hemagglutinin (HA) on the flu virus binds sialic acid receptors on the cell to get in. | HA hook (E, an item). | |
 | 39 | Neuraminidase (NA) cuts through mucus (and frees new viruses). | NA spray (right click, gun 4; also fact 29). | |
 | 40 | PB1-F2 harms immune cells; NS1 blocks interferon. | PB1-F2 slam (gun 2) and NS1 silencer (gun 3) (also facts 30-31). | |
 | 41 | The carina is the ridge where the windpipe splits into the two main bronchi. | A pillar named "Carina" at the split. | |
@@ -98,4 +98,4 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 61 | Catching (killing) the dendritic cell before it reaches the lymph node delays the adaptive response; some real viruses interfere with this step. | Each caught dendritic cell delays adaptive cells by a day (also fact 19). | |
 | 62 | Macrophages release signals (cytokines) that call neutrophils to the place of infection. | The boss calls neutrophils. | |
 | 63 | The boss is a "giant" alveolar macrophage: real alveolar macrophages are much smaller; the size is a game exaggeration. Please check that this is acceptable. | Air-sac boss. | |
-
+| 64 | New flu viruses leave an infected cell by budding: they push out through the cell membrane and take a piece of it as their coat. One infected cell releases many new viruses (often said to be hundreds to thousands). | Budding burst (right click, gun 1): the rifle fires much faster for a moment. | |
