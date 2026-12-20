@@ -532,7 +532,15 @@ Pre/post test: 2 questions per goal, in English, written with the biology teache
 1. **Core systems:** first-person commander, fire / recall / hold orders, damage, regions, waves, event bus, data logging.
 2. **Flu attack route:** 3D airway map, three acts, mutation tree, cards and news lines, boss.
 3. **Playtest flu with real people:** time real runs, see where players get stuck or bored, fix it. Repeat until it's good.
-3.5. **Map redesign, High on Life style (Decided after playtest 5):** real level design for the flu airway (height, side paths, moving and breathing walls, shortcuts, grapple points for the HA hook) and the art pass (wet tissue, real models, lighting). After the playtests (they show what to change) and before defense mode (it uses the same airway).
+3.5. **Map redesign, High on Life style (Decided after playtest 5):** real level design for the flu airway (height, side paths, moving and breathing walls, shortcuts, grapple points for the HA hook) and the art pass (wet tissue, real models, lighting). After the playtests (they show what to change) and before defense mode (it uses the same airway). *Grey box built as the `Flu v2` scene (December 2026), using Claude's picks from `docs/map_redesign_proposal.md` until the team ticks the choices:*
+   - *Ali breathes;*
+   - *three floors in the nose;*
+   - *the epiglottis, the food pipe and the vocal folds;*
+   - *a steep right bronchus and the heart beside the left one;*
+   - *breathing air sacs;*
+   - *marked grapple points.*
+
+   *The old `Flu` scene stays the one the web build uses until v2 is playtested and better.*
 4. **Flu defense mode** in the same airway.
 5. **Polish:** sound, effects, game feel. *Started early (Builder's choice, away-work branch):* placeholder sounds made in code (`Sfx`) for guns, hits, kills, infections, immune attacks winding up (a rising tone, so you hear attacks from behind), the hook, slam, specials, cough, waves, banners and achievements, plus a volume slider. Real sounds replace them by name (Game config → Sounds). *Game feel pass (away-work):* camera recoil per gun, head bob, wider view when sprinting or on the hook, a camera that sinks when the commander goes down, sparks on hits, deaths and the slam, a small bud on infected cells each time a virus leaves, a floating "+0.5" over killed immune cells, red screen edges and a mark pointing to where a hit came from, a red pulse at low health. A "Shake" slider (0% = still camera) for players who feel motion sick.
 6. **Then the other routes, one at a time:** norovirus → salmonella → staphylococcus → malaria → tuberculosis, rabies, MRSA. Each finished and playtested before the next.

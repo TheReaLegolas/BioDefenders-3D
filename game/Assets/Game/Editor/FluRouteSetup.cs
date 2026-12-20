@@ -17,7 +17,7 @@ namespace PathogenCommander.EditorTools
     /// Everything is plain boxes so the team can reshape it in the editor; real models come later.
     /// Settings assets are only created if missing, so tuning is kept.
     /// </summary>
-    public static class FluRouteSetup
+    public static partial class FluRouteSetup
     {
         const string ScenePath = "Assets/Game/Scenes/Flu.unity";
         const float H = 7f;          // wall height
@@ -36,7 +36,22 @@ namespace PathogenCommander.EditorTools
         public static void CreateScene()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            PrepareMaterials();
+            var config = CreateFluData();
 
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            rnd = new System.Random(2204);
+            BuildAirway(config);
+            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            CoreTestSetup.AddToBuild(ScenePath);
+            TeachingTexts.FillUnitCards();   // step 2.3: field notes, only where empty
+            AssetDatabase.SaveAssets();
+            Debug.Log("Flu route scene created at " + ScenePath + ". Press Play.");
+        }
+
+        static void PrepareMaterials()
+        {
             mats = CoreTestSetup.CreateMaterials();
             warned = CoreTestSetup.Mat("Warned cell (interferon)", new Color(0.3f, 0.7f, 1f));
             // A clear, glowing blue, so warned cells stand out from the pink ones even in the red light.
@@ -51,17 +66,6 @@ namespace PathogenCommander.EditorTools
                 warned.SetColor("_EmissionColor", new Color(0.1f, 0.35f, 0.8f));
             }
             EditorUtility.SetDirty(warned);
-            var config = CreateFluData();
-
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            rnd = new System.Random(2204);
-            BuildAirway(config);
-            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            CoreTestSetup.AddToBuild(ScenePath);
-            TeachingTexts.FillUnitCards();   // step 2.3: field notes, only where empty
-            AssetDatabase.SaveAssets();
-            Debug.Log("Flu route scene created at " + ScenePath + ". Press Play.");
         }
 
         // Greyed out in Play mode: Unity can't build or open scenes while the game runs.
@@ -286,6 +290,13 @@ namespace PathogenCommander.EditorTools
 
         static void BuildAirway(GameConfig config)
         {
+            var acts = LightAndRoots();
+            BuildOldAirway(config, acts);
+        }
+
+        /// <summary>The red airway light, fog, and the level / cells / regions roots with one child per act.</summary>
+        static Transform[] LightAndRoots()
+        {
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.4f, 0.22f, 0.26f);
             RenderSettings.fog = true;
@@ -307,7 +318,11 @@ namespace PathogenCommander.EditorTools
 
             var acts = new[] { new GameObject("Act 1 - The nose").transform, new GameObject("Act 2 - The throat").transform, new GameObject("Act 3 - The lungs").transform };
             foreach (var a in acts) a.SetParent(level, false);
+            return acts;
+        }
 
+        static void BuildOldAirway(GameConfig config, Transform[] acts)
+        {
             // ---------- Act 1: the nose ----------
             var t = acts[0];
             Room(t, "Nostril", 0f, 24f, 12f, Y1, closedStart: true);
@@ -456,6 +471,11 @@ namespace PathogenCommander.EditorTools
             r[8].residentImmune = AssetDatabase.LoadAssetAtPath<UnitDefinition>($"{CoreTestSetup.UnitDir}/Alveolar macrophage.asset");
             r[8].residentCount = 4;
 
+            MakeSession(config);
+        }
+
+        static GameSession MakeSession(GameConfig config)
+        {
             var start = new GameObject("Commander start").transform;
             start.position = new Vector3(0f, Y1 + 0.1f, 3f);
 
@@ -466,6 +486,7 @@ namespace PathogenCommander.EditorTools
             sessionGo.AddComponent<MatchLogger>();
             sessionGo.AddComponent<GameUI>();
             Selection.activeGameObject = sessionGo;
+            return session;
         }
 
         // ================= Building blocks =================
@@ -561,15 +582,18 @@ namespace PathogenCommander.EditorTools
             var rot = Quaternion.LookRotation(d);
             var right = Vector3.Cross(Vector3.up, d);
             var mid = (a + b) / 2f;
-            float y = a.y;
-            Box(c, mats.floor, "Floor", new Vector3(mid.x, y - 0.25f, mid.z), new Vector3(width, 0.5f, len + 1f), rot);
+            // A corridor can slope (the new map's steep right bronchus): the floor tilts, the walls get taller.
+            float drop = a.y - b.y, low = Mathf.Min(a.y, b.y), wallH = H + Mathf.Abs(drop);
+            var floorRot = Mathf.Abs(drop) < 0.01f ? rot : rot * Quaternion.Euler(Mathf.Atan2(drop, len) * Mathf.Rad2Deg, 0f, 0f);
+            float floorLen = Mathf.Sqrt(len * len + drop * drop);
+            Box(c, mats.floor, "Floor", new Vector3(mid.x, (a.y + b.y) / 2f - 0.25f, mid.z), new Vector3(width, 0.5f, floorLen + 1f), floorRot);
             for (int side = -1; side <= 1; side += 2)
             {
                 float from = side == innerSide ? innerFrom : -0.5f;
                 float wl = len + 0.5f - from;
                 if (wl <= 0.2f) continue;
                 var wc = a + d * (from + wl / 2f) + right * side * (width / 2f + 0.5f);
-                Box(c, mats.wall, side < 0 ? "Wall left" : "Wall right", new Vector3(wc.x, y + H / 2f, wc.z), new Vector3(1f, H, wl), rot);
+                Box(c, mats.wall, side < 0 ? "Wall left" : "Wall right", new Vector3(wc.x, low + wallH / 2f, wc.z), new Vector3(1f, wallH, wl), rot);
             }
             if (capOpening > 0f && capOpening < width)
             {
@@ -577,7 +601,7 @@ namespace PathogenCommander.EditorTools
                 for (int side = -1; side <= 1; side += 2)
                 {
                     var pc = b + right * side * (capOpening / 2f + piece / 2f);
-                    Box(c, mats.wall, "End wall", new Vector3(pc.x, y + H / 2f, pc.z), new Vector3(piece, H, 1f), rot);
+                    Box(c, mats.wall, "End wall", new Vector3(pc.x, b.y + H / 2f, pc.z), new Vector3(piece, H, 1f), rot);
                 }
             }
         }
@@ -702,7 +726,9 @@ namespace PathogenCommander.EditorTools
             {
                 float s = Mathf.Lerp(startAt, len - 2f, (i + 0.5f) / count);
                 float side = i % 2 == 0 ? -1f : 1f;
-                Cell(a + d * s + right * side * Mathf.Max(0.3f, width / 2f - 1.2f));
+                var p = a + d * s + right * side * Mathf.Max(0.3f, width / 2f - 1.2f);
+                p.y = Mathf.Lerp(a.y, b.y, s / len);   // follows a sloped corridor's floor
+                Cell(p);
             }
         }
 
@@ -723,12 +749,13 @@ namespace PathogenCommander.EditorTools
         // ---------- Regions ----------
 
         static Region MakeRegion(string name, int act, RegionKind kind, float z0, float z1, float width, float y,
-            GameObject gate, string symptom, string goal)
+            GameObject gate, string symptom, string goal, float below = 3f, float height = 12f)
         {
             var go = new GameObject($"Region: {name}");
             go.transform.SetParent(regionsRoot, false);
-            go.transform.position = new Vector3(0f, y + 3f, (z0 + z1) / 2f);
-            go.AddComponent<BoxCollider>().size = new Vector3(width, 12f, z1 - z0);
+            // The box reaches 'below' metres under the floor and is 'height' tall (the old map: 3 and 12).
+            go.transform.position = new Vector3(0f, y - below + height / 2f, (z0 + z1) / 2f);
+            go.AddComponent<BoxCollider>().size = new Vector3(width, height, z1 - z0);
             var r = go.AddComponent<Region>();
             r.displayName = name; r.act = act; r.kind = kind;
             r.gateToNext = gate; r.symptomLine = symptom; r.goalText = goal;

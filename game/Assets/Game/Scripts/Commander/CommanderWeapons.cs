@@ -137,7 +137,17 @@ namespace PathogenCommander
 
         void Hook()
         {
-            if (!Physics.Raycast(AimRay(), out var hit, W.hookRange, ~0, QueryTriggerInteraction.Ignore))
+            // Marked grapple points (new map) catch the hook when you aim close to them, from a bit further away.
+            var aimRay = AimRay();
+            if (GrapplePoint.Aim(aimRay, W.hookRange * 1.4f, 7f, out var marked))
+            {
+                commander.StartPull(marked - aimRay.direction * 0.9f, W.hookSpeed, W.hookMaxTime * 1.4f);
+                Effects.Pop(marked, WeaponSettings.ColorOf(WeaponKind.Hook), 0.8f);
+                CommanderLauncher.Kick();
+                Used(WeaponKind.Hook);
+                return;
+            }
+            if (!Physics.Raycast(aimRay, out var hit, W.hookRange, ~0, QueryTriggerInteraction.Ignore))
             {
                 Radio.Say("Nothing to grab there. Aim at a cell or the airway wall.");
                 readyAt[(int)WeaponKind.Hook] = Time.time + 0.3f;

@@ -1,6 +1,6 @@
 # Map redesign proposal (step 3.5)
 
-Written while Kaan was away, 20 December 2026. **A proposal, nothing is built yet.** Section 19 says we decide the layout together (roadmap task 8). This sheet makes that quick: tick one option per row in "Choices" at the end, and Claude builds it.
+Written while Kaan was away, 20 December 2026. **Built as a grey box (`Flu v2` scene) with Claude's picks** (the last line of this file), because Kaan asked for it before the choices were ticked: change any pick and Claude rebuilds it. Not tested in Unity yet. Section 19 says we decide the layout together (roadmap task 8). This sheet makes that quick: tick one option per row in "Choices" at the end, and Claude builds it.
 
 ## What the redesign is for (design 19, step 3.5)
 
@@ -117,3 +117,17 @@ The hook can already grab any wall. The new map adds **marked** points (a pink g
 | Build v2 as a new scene and keep the old one until it's better? | ☐ yes ☐ replace the old one directly |
 
 My pick: breathing yes, act 1 A, both in act 2, vocal folds yes, act 3 B first (A later if there's time), air sacs yes, marked grapple points yes, new scene yes.
+
+**Built with these picks** (menu **Pathogen Commander → Flu → Create flu v2 scene (new map)**; the old `Flu` scene is unchanged and stays the one the web build uses):
+- breathing for the whole map;
+- act 1 option A (three floors);
+- act 2: the epiglottis gate, the food pipe and the vocal folds;
+- act 3 option B, where the right bronchus is a slide and the heart beats next to the left one;
+- breathing air sacs;
+- marked grapple points.
+
+The numbers are in `Data/Airway settings.asset`.
+
+**Not built (yet):**
+- **The air-sac floor doesn't rise and fall.** The NavMesh needs a fixed floor, so only the walls breathe.
+- **No hook path over the epiglottis.** It would also let players hook over closed area gates.

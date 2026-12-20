@@ -102,8 +102,11 @@ namespace PathogenCommander
             return false;
         }
 
-        /// <summary>Push velocity at a point (zero outside every zone).</summary>
-        public static Vector3 PushAt(Vector3 p)
+        /// <summary>Push velocity at a point: the mucus (zero outside every zone) plus Ali's breathing (BreathingCycle).</summary>
+        public static Vector3 PushAt(Vector3 p) => MucusPushAt(p) + BreathingCycle.PushAt(p);
+
+        /// <summary>The mucus alone.</summary>
+        public static Vector3 MucusPushAt(Vector3 p)
         {
             if (clearSpots.Count > 0 && IsCleared(p)) return Vector3.zero;
             for (int i = 0; i < All.Count; i++)
@@ -113,11 +116,13 @@ namespace PathogenCommander
 
         public static void PushAgent(NavMeshAgent agent)
         {
-            if (All.Count == 0 || agent == null || !agent.enabled || !agent.isOnNavMesh) return;
-            var v = PushAt(agent.transform.position);
-            // Neuraminidase helps the virus cut through mucus (mutation).
+            if ((All.Count == 0 && BreathingCycle.Instance == null) || agent == null || !agent.enabled || !agent.isOnNavMesh) return;
+            var p = agent.transform.position;
+            var v = MucusPushAt(p);
+            // Neuraminidase helps the virus cut through mucus (mutation); it doesn't change the air.
             var session = GameSession.Instance;
             if (session != null) v *= session.Mods.MucusFactor;
+            v += BreathingCycle.PushAt(p);
             if (v != Vector3.zero) agent.Move(v * Time.deltaTime);
         }
 

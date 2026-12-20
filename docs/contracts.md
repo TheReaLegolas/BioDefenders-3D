@@ -106,3 +106,16 @@ Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty): `guns[
 - The defense test briefly moves `DefenseSettings.loseHealthyBelow` to test losing and always puts it back (also in `OnDestroy`). `tools/csv_summary.py` skips codes starting with `ZZ-`.
 - When a system changes, update its checks in `SelfTest.cs`.
 
+## Contract 16: the moving airway (map redesign, Flu v2 scene)
+- `AirwaySettings` (`GameConfig.airway`, `AirwaySettings.Current` falls back to defaults) holds the numbers.
+- `BreathingCycle` (on the Game session object in Flu v2): `Inhaling`, `Fill01` (0 out, 1 in), `Flow` (+ deeper). `MucusZone.PushAt` = the mucus + `BreathingCycle.PushAt`, so the commander and viruses (`PushAgent`) feel the air. The airway's direction comes from its `trunk` / `rightBranch` / `leftBranch` centre lines. Fever (`FeverChanged` ≥ `feverFrom`) makes it faster. It only pushes during a match.
+- Moving parts sit under "Moving airway", outside the level root, so `RuntimeNavMesh` doesn't bake them. Those that block the way carry carving `NavMeshObstacle`s:
+  - `SwallowGate` (epiglottis): it switches a `MucusZone` on while closed, as the slide toward the food pipe;
+  - `VocalFolds` follow `Fill01`, and shut when Ali talks.
+- The look-only parts:
+  - `HeartWall` shoves the commander (`Knockback`) on each beat;
+  - `InflatingRoom` scales the air-sac look with `Fill01`.
+- `FoodPipeEnd` removes viruses inside it and sends the commander back to the start of the throat.
+- `GrapplePoint.Aim` (in `CommanderWeapons.Hook`): a marked point within 7° of the aim and 1.4 × hook range catches the hook first.
+- `FluRouteSetup` is partial: `FluRouteSetup.V2.cs` builds the new map from the same building blocks. `Corridor` can slope, `CellsAlong` follows the slope, and `MakeRegion` takes the box's depth below the floor and its height.
+

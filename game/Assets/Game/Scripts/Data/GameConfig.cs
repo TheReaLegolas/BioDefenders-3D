@@ -22,6 +22,8 @@ namespace PathogenCommander
         public NewsSettings news;
         [Tooltip("Defense mode (design 14): your immune army, the shop and the flu waves. Empty = no defense mode.")]
         public DefenseSettings defense;
+        [Tooltip("The moving airway of the new map (breathing, swallowing, vocal folds, heart). Empty = defaults.")]
+        public AirwaySettings airway;
         [Tooltip("Real sounds that replace the made-up placeholders: name each clip like a sound in SfxId (Rifle, Hit, Cough...).")]
         public AudioClip[] sounds;
 
