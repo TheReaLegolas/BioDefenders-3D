@@ -219,9 +219,9 @@ namespace PathogenCommander.EditorTools
                 {
                     new DefenseRecruit { unit = U("Neutrophil"), count = 3, cost = 3, firstDay = 1 },
                     new DefenseRecruit { unit = U("Macrophage"), count = 2, cost = 5, firstDay = 1 },
-                    // Adaptive cells come later (design 9.2). Part 4 (the lymph-node carry) will set needsCarry on these.
-                    new DefenseRecruit { unit = U("Killer T cell"), count = 2, cost = 8, firstDay = 5 },
-                    new DefenseRecruit { unit = U("Antibodies"), count = 6, cost = 6, firstDay = 6 },
+                    // Adaptive cells come later (design 9.2), and only after a sample reached the lymph node (12.3).
+                    new DefenseRecruit { unit = U("Killer T cell"), count = 2, cost = 8, firstDay = 5, needsCarry = true },
+                    new DefenseRecruit { unit = U("Antibodies"), count = 6, cost = 6, firstDay = 6, needsCarry = true },
                 };
                 d.startingCounts = new[] { 10, 2 };
                 d.waves = new List<DefenseWaveEntry>

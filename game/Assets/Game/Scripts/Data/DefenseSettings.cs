@@ -64,6 +64,19 @@ namespace PathogenCommander
         [Tooltip("Viruses get this much sturdier per day (0.1 = +10%).")]
         public float virusHealthPerDay = 0.05f;
 
+        [Header("Fever (F) and the antibiotic (shop)")]
+        [Tooltip("While the fever is on, infected cells make viruses at this speed (0.6 = 60%).")]
+        public float feverFactorySpeed = 0.6f;
+        [Tooltip("Energy the fever costs per second (a fever costs the body a lot).")]
+        public float feverEnergyPerSecond = 0.4f;
+        public float feverTemperature = 39f;
+        [Tooltip("What the antibiotic costs in the shop. It does nothing to flu: a teaching choice.")]
+        public int antibioticCost = 3;
+
+        [Header("Vaccine (pre-match option)")]
+        [Tooltip("A vaccinated Ali starts with this many antibodies made for the normal flu form (memory from the flu shot).")]
+        public int vaccineAntibodies = 8;
+
         [Header("Losing")]
         [Tooltip("Lose when the healthy part of the airway lining falls below this (0-1).")]
         public float loseHealthyBelow = 0.4f;

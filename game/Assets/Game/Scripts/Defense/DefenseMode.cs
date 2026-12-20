@@ -37,6 +37,10 @@ namespace PathogenCommander
         public int InfectedCells { get; private set; }
         /// <summary>The lymph-node carry is done (part 4 of the plan; until then adaptive cells stay locked).</summary>
         public bool CarryDone { get; set; }
+        public bool FeverOn { get; private set; }
+        public float FeverSeconds { get; private set; }
+        public bool AntibioticGiven { get; private set; }
+        float feverCost;
 
         GameSession session;
         bool running, lastWave;
@@ -53,7 +57,11 @@ namespace PathogenCommander
 
         void OnDestroy() { if (Instance == this) Instance = null; }
         void OnEnable() => EventBus.Subscribe<UnitDied>(OnUnitDied);
-        void OnDisable() => EventBus.Unsubscribe<UnitDied>(OnUnitDied);
+        void OnDisable()
+        {
+            EventBus.Unsubscribe<UnitDied>(OnUnitDied);
+            if (FeverOn) HostCell.FactorySpeed = 1f;
+        }
 
         // ---------- Starting ----------
 
@@ -76,6 +84,8 @@ namespace PathogenCommander
 
             var c = Commander.Instance;
             if (c != null && c.GetComponent<DefenseOrders>() == null) c.gameObject.AddComponent<DefenseOrders>();
+            var carry = GetComponent<LymphNodeCarry>() ?? gameObject.AddComponent<LymphNodeCarry>();
+            carry.Begin();
 
             // Your starting army.
             for (int i = 0; i < S.army.Count && i < S.startingCounts.Length; i++)
@@ -95,6 +105,22 @@ namespace PathogenCommander
                 }
             }
 
+            // Vaccinated Ali (section 9.4): antibodies for the normal form are there from the start.
+            if (session.Vaccinated && c != null && S.waves.Count > 0 && S.waves[0].virus != null)
+            {
+                UnitDefinition antibody = null;
+                foreach (var r in S.army) if (r.unit != null && r.unit.behavior == ImmuneBehavior.Antibody) antibody = r.unit;
+                if (antibody != null)
+                {
+                    for (int i = 0; i < S.vaccineAntibodies; i++)
+                    {
+                        var a = SpawnAlly(antibody, c.transform.position + Army.SlotOffset(nextSlot, 2f) - c.FlatForward * 2f);
+                        if (a != null) a.FixedAntibodyForm = S.waves[0].virus;
+                    }
+                    Radio.Say($"Ali had his flu shot: {S.vaccineAntibodies} antibodies for the normal flu are ready. A changed flu won't fit them.");
+                }
+            }
+
             Measure();
             EventBus.Publish(new DayStarted { day = Day });
             StartCalm(S.firstCalmDuration);
@@ -108,12 +134,14 @@ namespace PathogenCommander
             if (!running) return;
             if (session.Phase == MatchPhase.Ended) { running = false; return; }
 
+            UpdateFever();
             if (Time.time >= nextMeasure)
             {
                 nextMeasure = Time.time + 0.5f;
                 Measure();
                 if (Healthy01 < S.loseHealthyBelow)
                 {
+                    SetFever(false);
                     session.EndMatch(MatchResult.Loss,
                         $"Only {Mathf.RoundToInt(Healthy01 * 100)}% of Ali's airway lining is still healthy. The flu won this time.");
                     return;
@@ -210,6 +238,7 @@ namespace PathogenCommander
         void Win()
         {
             running = false;
+            SetFever(false);
             session.EndMatch(MatchResult.Win, "No flu virus and no infected cell is left. Ali is getting better!");
         }
 
@@ -248,8 +277,10 @@ namespace PathogenCommander
         public string WhyCantBuy(DefenseRecruit r)
         {
             if (r == null || r.unit == null) return "Not set up.";
-            if (Day < r.firstDay) return $"Comes on day {r.firstDay}: adaptive cells take days to get ready.";
-            if (r.needsCarry && !CarryDone) return "Needs a sample carried to the lymph node first.";
+            if (r.needsCarry && !CarryDone) return "Carry a virus sample to the lymph node first (it drops when your cells destroy a virus).";
+            var carry = LymphNodeCarry.Instance;
+            int ready = Mathf.Max(r.firstDay, r.needsCarry && carry != null ? carry.AdaptiveReadyDay : 0);
+            if (Day < ready) return $"Getting ready in the lymph node: comes on day {ready}. Adaptive cells take days.";
             if (Energy < r.cost) return $"Needs {r.cost - Energy} more energy.";
             return null;
         }
@@ -266,6 +297,48 @@ namespace PathogenCommander
             return true;
         }
 
+        // ---------- Fever (F) and the antibiotic ----------
+
+        public void ToggleFever()
+        {
+            if (!FeverOn && Energy <= 0) { Radio.Say("No energy left for a fever."); return; }
+            SetFever(!FeverOn);
+            if (FeverOn) Radio.Say($"Fever on: {S.feverTemperature:0} C. Infected cells make viruses more slowly, but it costs energy every second.");
+            else Radio.Say("Fever off. Back to 37 C.");
+        }
+
+        void SetFever(bool on)
+        {
+            FeverOn = on;
+            HostCell.FactorySpeed = on ? S.feverFactorySpeed : 1f;
+            EventBus.Publish(new FeverChanged { temperature = on ? S.feverTemperature : 37f });
+        }
+
+        void UpdateFever()
+        {
+            if (!FeverOn) return;
+            FeverSeconds += Time.deltaTime;
+            feverCost += S.feverEnergyPerSecond * Time.deltaTime;
+            int whole = Mathf.FloorToInt(feverCost);
+            if (whole <= 0) return;
+            feverCost -= whole;
+            Energy = Mathf.Max(0, Energy - whole);
+            EnergySpent += whole;
+            if (Energy == 0) { SetFever(false); Radio.Say("Out of energy: the fever breaks."); }
+        }
+
+        /// <summary>The shop's antibiotic: it costs energy and does nothing to a virus (design 12.2, goal 5).</summary>
+        public void GiveAntibiotic()
+        {
+            if (Energy < S.antibioticCost) return;
+            Energy -= S.antibioticCost;
+            EnergySpent += S.antibioticCost;
+            AntibioticGiven = true;
+            EventBus.Publish(new AntibioticGiven { unitsHurt = 0 });
+            Radio.Say("Antibiotics given... and nothing happened. They work on bacteria, not on viruses like flu.");
+            Ticker.Post("The pills also kill some of Ali's helpful bacteria. Energy wasted.");
+        }
+
         // ---------- Your army ----------
 
         public ImmuneCell SpawnAlly(UnitDefinition def, Vector3 position)
@@ -279,8 +352,12 @@ namespace PathogenCommander
             cell.Allied = true;
             cell.SlotIndex = nextSlot++;
             cell.Init(def, 1f);
-            // Antibodies are made for one form: the one that is most common right now.
-            if (def.behavior == ImmuneBehavior.Antibody) cell.FixedAntibodyForm = MostCommonVirus();
+            // Antibodies are made for one form: one whose sample reached the lymph node (else the most common one now).
+            if (def.behavior == ImmuneBehavior.Antibody)
+            {
+                var carried = LymphNodeCarry.Instance != null ? LymphNodeCarry.Instance.BestCarriedForm() : null;
+                cell.FixedAntibodyForm = carried != null ? carried : MostCommonVirus();
+            }
             Effects.Pop(cell.transform.position, def.color, def.size);
             return cell;
         }

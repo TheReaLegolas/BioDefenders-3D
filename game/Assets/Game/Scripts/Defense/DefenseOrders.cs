@@ -5,7 +5,7 @@ namespace PathogenCommander
     /// <summary>
     /// The commander's orders in defense mode (added by DefenseMode.Begin; CommanderOrders sits this mode out):
     /// 1-4 choose a kind of immune cell, left click throws one where you aim (it guards that spot),
-    /// R calls everyone nearby back, G holds / follows, Q is the knife (it hits viruses here).
+    /// R calls everyone nearby back, G holds / follows, Q is the knife (it hits viruses here), F fever on / off.
     /// Your army is your ammo, like in attack mode (plan_step_4.md, choice 2).
     /// </summary>
     [RequireComponent(typeof(Commander))]
@@ -34,6 +34,7 @@ namespace PathogenCommander
 
             int key = GameInput.GunKeyDown();
             if (key >= 0) Select(key);
+            if (GameInput.StrainCycleDown) DefenseMode.Instance.ToggleFever();
             if (Cursor.lockState != CursorLockMode.Locked) return;
 
             if (GameInput.FireHeld && Time.time >= nextThrow) Throw();

@@ -90,3 +90,5 @@ Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty): `guns[
 - Viruses in defense call `PathogenUnit.StartSeeking()`; with nothing to infect nearby they walk deeper (`DefenseMode.DeeperPoint`). Infected cells release viruses that seek at once.
 - `DefenseOrders` (on the commander, defense only) handles 1-4, left click, R, G and Q; `CommanderOrders` and the gun specials sit defense out (the E hook still works).
 - Achievements: a defense win earns `antibody_hero` only; records stay attack-only. Defense opens on the start screen after an attack win (`Achievements.HasWon`), always in the editor.
+- `LymphNodeCarry` (added by `DefenseMode.Begin`): samples drop from viruses your side destroys; `Carried` holds the forms delivered; `AdaptiveReadyDay` is the day after the first delivery. `DefenseMode.WhyCantBuy` checks `needsCarry` and that day. Antibodies get `FixedAntibodyForm` = `BestCarriedForm()`.
+- Fever in defense: `DefenseMode.ToggleFever` (F) sets `HostCell.FactorySpeed` and publishes `FeverChanged`; it is reset when the match ends. The antibiotic: `DefenseMode.GiveAntibiotic` publishes `AntibioticGiven { unitsHurt = 0 }`.

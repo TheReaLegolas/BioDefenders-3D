@@ -67,6 +67,10 @@ namespace PathogenCommander
         public int energySpent;
         public int healthyEndPercent;     // how much of the airway lining was healthy at the end
         public int healthyLowestPercent;  // the lowest it got during the match
+        public int carryDay;              // the day the first sample reached the lymph node (0 = never)
+        public int samplesCarried;        // virus forms carried to the lymph node
+        public int feverSeconds;
+        public bool antibioticUsed;
     }
 
     [Serializable]

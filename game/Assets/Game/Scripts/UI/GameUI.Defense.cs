@@ -15,7 +15,8 @@ namespace PathogenCommander
         const string DefenseControls =
             "WASD move · Mouse look · Shift sprint · Space jump\n" +
             "1-4 choose a kind of cell · Left click throw it (it guards where it lands) · R call your cells back\n" +
-            "G hold / follow · Q knife · E HA hook · Tab shop · Esc pause";
+            "G hold / follow · F fever on/off · Q knife · E HA hook · Tab shop · Esc pause\n" +
+            "Carry virus samples (they drop when your cells destroy a virus) to the green lymph node";
 
         static readonly string[,] DefenseControlTable =
         {
@@ -24,6 +25,8 @@ namespace PathogenCommander
             { "Left click", "Throw a cell: it guards the spot where it lands" },
             { "R", "Call your cells back to you" },
             { "G", "Your cells hold this spot / follow you" },
+            { "F", "Fever on / off (slows the virus, costs energy)" },
+            { "Walk over", "Pick up a virus sample; carry it to the lymph node" },
             { "Q", "Knife (hits viruses)" },
             { "E", "Hook: fly to a wall" },
             { "Tab", "Shop (the game waits)" },
@@ -114,16 +117,61 @@ namespace PathogenCommander
                 ay += 26 * scale;
             }
 
-            // Bottom left: health and energy.
+            DrawCarry(c);
+
+            // Bottom left: health, energy and the fever.
             if (c != null)
             {
-                Panel(new Rect(6 * scale, H - 86 * scale, 300 * scale, 80 * scale));
+                Panel(new Rect(6 * scale, H - 116 * scale, 300 * scale, 110 * scale));
+                GUI.Label(new Rect(12 * scale, H - 112 * scale, 288 * scale, 28 * scale), d.FeverOn
+                    ? $"<color=#ff9a6a><b>FEVER {d.S.feverTemperature:0} C</b></color>  viruses copy slower · costs energy (F)"
+                    : "<color=#bbbbbb>37 C · F: fever</color>", small);
                 Bar(new Rect(12 * scale, H - 76 * scale, 288 * scale, 16 * scale), c.Health / c.MaxHealth, new Color(0.45f, 0.8f, 1f));
                 GUI.Label(new Rect(12 * scale, H - 56 * scale, 288 * scale, 30 * scale), $"Energy: <b>{d.Energy}</b>   (Tab: shop)", small);
                 if (orders != null)
                     Bar(new Rect(12 * scale, H - 24 * scale, 288 * scale, 6 * scale), 1f - orders.Cooldown01, new Color(0.55f, 0.95f, 1f));
                 if (!c.IsAlive) DrawCenter($"Back in {Mathf.CeilToInt(c.RespawnAt - Time.time)} s...");
             }
+        }
+
+        /// <summary>The lymph-node carry: where the sample is, and where to take it.</summary>
+        void DrawCarry(Commander c)
+        {
+            var carry = LymphNodeCarry.Instance;
+            if (carry == null || c == null) return;
+            if (carry.Carrying)
+            {
+                float dist = (carry.LymphNode - c.Position).WithY(0f).magnitude;
+                GUI.Label(new Rect(0, 86 * scale, W, 30 * scale),
+                    $"<color=#ffc8ff><b>Carrying a {carry.CarryingForm.displayName.ToLower()} sample</b></color> · lymph node {Mathf.RoundToInt(dist)} m", centered);
+                DrawWorldMarker(carry.LymphNode + Vector3.up * 3f, "LYMPH NODE", new Color(0.55f, 0.95f, 0.55f));
+            }
+            else if (carry.SampleOnGround.HasValue)
+                DrawWorldMarker(carry.SampleOnGround.Value + Vector3.up * 1f, "SAMPLE", new Color(1f, 0.75f, 1f));
+        }
+
+        /// <summary>A label over a point in the world; when it's off screen, it sits at the edge pointing the way.</summary>
+        void DrawWorldMarker(Vector3 world, string text, Color color)
+        {
+            var cam = Commander.Instance != null ? Commander.Instance.Eye : Camera.main;
+            if (cam == null) return;
+            var p = cam.WorldToScreenPoint(world);
+            bool behind = p.z < 0f;
+            float sx = p.x, sy = H - p.y;
+            if (behind) { sx = W - sx; sy = H - sy; }
+            float m = 60 * scale;
+            bool off = behind || sx < m || sx > W - m || sy < m || sy > H - m;
+            if (off)
+            {
+                // Push it to the screen edge, in the direction of the point.
+                var dir = new Vector2(sx - W / 2f, sy - H / 2f);
+                if (behind && dir.sqrMagnitude < 1f) dir = Vector2.down;
+                float k = Mathf.Min((W / 2f - m) / Mathf.Max(1f, Mathf.Abs(dir.x)), (H / 2f - m) / Mathf.Max(1f, Mathf.Abs(dir.y)));
+                sx = W / 2f + dir.x * k; sy = H / 2f + dir.y * k;
+            }
+            string hex = ColorUtility.ToHtmlStringRGB(color);
+            var style = new GUIStyle(centered) { fontSize = Mathf.RoundToInt(18 * scale), fontStyle = FontStyle.Bold };
+            GUI.Label(new Rect(sx - 90 * scale, sy - 16 * scale, 180 * scale, 32 * scale), $"<color=#{hex}>{(off ? "> " : "")}{text}{(off ? " <" : "")}</color>", style);
         }
 
         // ---------- Shop (Tab) ----------
@@ -138,7 +186,7 @@ namespace PathogenCommander
 
             var army = d.S.army;
             float pad = 18 * scale, gap = 14 * scale, top = y + 96 * scale;
-            int n = Mathf.Max(1, army.Count);
+            int n = army.Count + 1;   // + the antibiotic
             float cw = (w - pad * 2 - gap * (n - 1)) / n, ch = Mathf.Min(260 * scale, h - 230 * scale);
             for (int i = 0; i < army.Count; i++)
             {
@@ -161,6 +209,17 @@ namespace PathogenCommander
                 if (why != null)
                     GUI.Label(new Rect(r.x + 10 * scale, r.yMax - 96 * scale, r.width - 20 * scale, 40 * scale), $"<color=#ffb27a>{why}</color>", small);
             }
+
+            // The antibiotic: a choice the doctor can make. It does nothing to flu (design 12.2, goal 5).
+            var ar = new Rect(x + pad + army.Count * (cw + gap), top, cw, ch);
+            Panel(ar, 0.6f);
+            GUI.Label(new Rect(ar.x + 10 * scale, ar.y + 8 * scale, ar.width - 20 * scale, 32 * scale), "<b>Antibiotics</b>", label);
+            GUI.Label(new Rect(ar.x + 10 * scale, ar.y + 46 * scale, ar.width - 20 * scale, ar.height - 110 * scale),
+                d.AntibioticGiven ? "Given. Did it help?" : "The doctor can prescribe pills. Will they help against the flu?", small);
+            GUI.enabled = d.Energy >= d.S.antibioticCost;
+            if (GUI.Button(new Rect(ar.x + 10 * scale, ar.yMax - 56 * scale, ar.width - 20 * scale, 44 * scale), $"Give ({d.S.antibioticCost} energy)", button))
+                d.GiveAntibiotic();
+            GUI.enabled = true;
         }
 
         // ---------- End screen ----------
@@ -182,7 +241,11 @@ namespace PathogenCommander
             else
                 lines.Add("The flu infected too much of Ali's airway lining. Real flu can do this when the body can't keep up.");
             lines.Add("Viruses hide inside cells, where neutrophils and macrophages can't reach them. Killer T cells destroy infected cells, so they stop making new viruses.");
-            if (d != null && d.Day < 5)
+            if (d != null && d.AntibioticGiven)
+                lines.Add("The antibiotics did nothing: they kill bacteria, and flu is a virus. Antiviral medicines are different.");
+            if (LymphNodeCarry.Instance != null && LymphNodeCarry.Instance.Carried.Count == 0)
+                lines.Add("No sample reached the lymph node, so no killer T cells or antibodies were made. In the body, dendritic cells do this job.");
+            else if (d != null && d.Day < 5)
                 lines.Add("Adaptive cells (killer T cells, antibodies) take days to get ready. That's why the first days are the hardest.");
             else
                 lines.Add("Antibodies fit one shape of virus. A flu that has changed its shape gets past them, which is why there's a new flu shot every year.");

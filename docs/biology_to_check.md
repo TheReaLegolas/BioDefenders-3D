@@ -138,3 +138,8 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 101 | Neutrophils and macrophages (innate cells) are ready at once; killer T cells and antibodies (adaptive) take several days to get ready the first time. | Defense mode: killer T cells can be bought from day 5, antibodies from day 6. | |
 | 102 | A healthy person's immune system usually clears flu in about a week. | Defense mode: 7 days of waves; doctor's report after a win. | |
 | 103 | New neutrophils keep arriving from the blood during an infection. | Defense mode: free neutrophils every day. | |
+| 104 | The lymph nodes in the neck collect what comes from the nose and throat; that is where T and B cells meet the virus pieces. | Defense mode: the lymph node (green ball) sits at the throat. | |
+| 105 | Killer T cells and antibodies are only made after virus pieces reach a lymph node, and it takes days; antibodies made for one form fit a changed form badly. | Defense mode: carry a sample to unlock them from the next day; antibodies are made for the forms you carried. | |
+| 106 | A fever slows how fast viruses copy themselves but costs the body a lot of energy. | Defense mode: F fever (factories at 60%, drains energy). | |
+| 107 | Antibiotics don't work on flu; there are separate antiviral medicines for flu. | Defense mode: the antibiotic in the shop does nothing; doctor's report. | |
+| 108 | A flu shot gives the body antibodies (and memory cells) for the strains in the vaccine, ready before the real infection. | Defense mode, vaccinated Ali: you start with antibodies for the normal flu form. | |

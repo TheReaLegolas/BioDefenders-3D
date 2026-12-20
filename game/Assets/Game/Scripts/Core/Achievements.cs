@@ -29,7 +29,7 @@ namespace PathogenCommander
             new Info { id = "fast_and_furious", name = "Fast and furious", how = "Win a route in under 20 minutes." },
             new Info { id = "every_way_in", name = "Every way in", how = "Win all five routes.", comesWith = "the other routes" },
             new Info { id = "antibody_hero", name = "Antibody hero", how = "Win a defense match." },
-            new Info { id = "doctors_orders", name = "Doctor's orders", how = "Stop the flu without giving antibiotics.", comesWith = "defense mode" },
+            new Info { id = "doctors_orders", name = "Doctor's orders", how = "Stop the flu without giving antibiotics." },
             new Info { id = "survival_of_the_fittest", name = "Survival of the fittest", how = "Win with the superbug.", comesWith = "the MRSA route" },
             new Info { id = "caught_red_handed", name = "Caught red-handed", how = "Catch 5 dendritic cells in one match before they reach the lymph node." },
         };
@@ -142,6 +142,7 @@ namespace PathogenCommander
             if (session.IsDefense)
             {
                 Earn("antibody_hero");
+                if (DefenseMode.Instance != null && !DefenseMode.Instance.AntibioticGiven) Earn("doctors_orders");
                 return;   // the other achievements and the fastest-time record are for attack mode
             }
             float time = session.ElapsedTime;

@@ -163,6 +163,10 @@ namespace PathogenCommander
                 Current.energySpent = defense.EnergySpent;
                 Current.healthyEndPercent = Mathf.RoundToInt(defense.Healthy01 * 100f);
                 Current.healthyLowestPercent = Mathf.RoundToInt(defense.LowestHealthy01 * 100f);
+                Current.feverSeconds = Mathf.RoundToInt(defense.FeverSeconds);
+                Current.antibioticUsed = defense.AntibioticGiven;
+                var carry = LymphNodeCarry.Instance;
+                if (carry != null) { Current.carryDay = carry.FirstDeliveryDay; Current.samplesCarried = carry.Carried.Count; }
             }
             Current.furthestRegion = furthest;
             Current.cardsShown = CardsShown;
@@ -234,7 +238,7 @@ namespace PathogenCommander
                           "regions_captured,regions_lost,retreats,furthest_region,units_fired,forms_fired,mutant_vs_vaccinated,mutations," +
                           "cells_infected,factories_destroyed_by_killer_t,units_lost,coughs,commander_deaths,dendritic_caught,cards_shown,sepsis_found,game_version," +
                           "dendritic_escaped,antibiotic_event,boss_defeated,calm_cards_shown,defeat_cause,encyclopedia_cards_opened,achievements_earned,new_record,guns_fired,specials_used," +
-                          "viruses_killed,energy_spent,healthy_end_pct,healthy_lowest_pct");
+                          "viruses_killed,energy_spent,healthy_end_pct,healthy_lowest_pct,carry_day,samples_carried,fever_s,antibiotic_used");
             var inv = CultureInfo.InvariantCulture;
             foreach (var m in list.matches)
             {
@@ -253,7 +257,8 @@ namespace PathogenCommander
                   .Append(m.dendriticCellsEscaped).Append(',').Append(m.antibioticEventSeen ? 1 : 0).Append(',').Append(m.bossDefeated ? 1 : 0).Append(',').Append(m.calmCardsShown).Append(',').Append(Q(m.defeatCause)).Append(',').Append(m.encyclopediaCardsOpened).Append(',')
                   .Append(Q(string.Join(";", m.achievementsEarned))).Append(',').Append(m.newRecord ? 1 : 0).Append(',')
                   .Append(Q(m.gunsFired)).Append(',').Append(Q(m.specialsUsed)).Append(',')
-                  .Append(m.virusesKilled).Append(',').Append(m.energySpent).Append(',').Append(m.healthyEndPercent).Append(',').Append(m.healthyLowestPercent).AppendLine();
+                  .Append(m.virusesKilled).Append(',').Append(m.energySpent).Append(',').Append(m.healthyEndPercent).Append(',').Append(m.healthyLowestPercent).Append(',')
+                  .Append(m.carryDay).Append(',').Append(m.samplesCarried).Append(',').Append(m.feverSeconds).Append(',').Append(m.antibioticUsed ? 1 : 0).AppendLine();
             }
             return sb.ToString();
         }

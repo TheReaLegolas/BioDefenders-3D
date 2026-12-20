@@ -1,6 +1,6 @@
 # Step 4 work plan: flu defense mode (design 14)
 
-**Status: parts 1-3 built on the `defense` branch (not tested in Unity yet).** Kaan said to go on, so they use *my picks* for the choices at the end until you tick them; each is easy to change. Parts 4-8 are next. Test checklist for parts 1-3 is at the end.
+**Status: parts 1-5 and the vaccine half of part 6 built on the `defense` branch (not tested in Unity yet).** Kaan said to go on, so they use *my picks* for the choices at the end until you tick them; each is easy to change. Still to do: memory across matches (waits for choice 5), defense teaching texts and cards, final unlock polish. Test checklist is at the end.
 
 The order in design 19 is: playtests (3), then the map (3.5), then defense (4). This plan doesn't change that. It's ready for when you get there, and if you'd rather build defense on today's airway first, choice 1 at the end lets you say so.
 
@@ -104,5 +104,13 @@ Rough size: L (about a week of sessions), like step 2.2.
 7. Lose on purpose (stand still): the match ends when the bar falls under 40%. Win: clear everything after day 7.
 8. Test keys in defense: **F8** +10 viruses ahead, **F10** +20 energy, **F11** skip the calm / end the wave.
 9. CSV: `mode` = defense, and the new columns `viruses_killed, energy_spent, healthy_end_pct, healthy_lowest_pct`.
+
+Parts 4-5:
+10. Destroy a virus: a pink sample drops (the first one always). Walk over it; the HUD shows where the lymph node (green ball, in the throat) is. Bring it there: banner and radio.
+11. Shop: killer T cells and antibodies say what they wait for (the carry, then the next day, then day 5 / 6).
+12. F: fever on (bottom left), energy drops every second, F again turns it off. It turns off by itself at 0 energy.
+13. Shop: give the antibiotic. It costs energy and does nothing, and the radio says why. Win without it: "Doctor's orders".
+14. Tick "flu shot" on the start screen: you start with 8 antibodies.
+15. CSV: `carry_day, samples_carried, fever_s, antibiotic_used`.
 
 **Things I expect to need tuning after the first try:** how fast viruses run from your cells, how many viruses a wave brings, and the 40% line.

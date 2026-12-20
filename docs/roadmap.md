@@ -47,7 +47,7 @@ Sizes are rough: **S** = one sitting, **M** = a few sittings, **L** = a week or 
 | # | Task | Who | Size |
 |---|---|---|---|
 | 12 | Defense mode in the same airway: you command immune cells, flu viruses come in waves, energy for upgrades between waves, the healthy-cell pile, win and lose rules. *Parts 1-3 built on the `defense` branch (mode switch, your immune army, flu waves, energy and shop), using Claude's picks for the 5 choices in `docs/plan_step_4.md` until you tick them. Not tested in Unity yet.* | Claude | L |
-| 13 | Defense teaching: antibiotics (R) do nothing to flu, fever (F) slows pathogens but drains energy, vaccine as a pre-match option, the lymph-node carry for killer T and B cells | Claude | M |
+| 13 | Defense teaching: antibiotics (R) do nothing to flu, fever (F) slows pathogens but drains energy, vaccine as a pre-match option, the lymph-node carry for killer T and B cells. *Built on the `defense` branch (antibiotic is a shop item, per Claude's pick). Not tested in Unity yet.* | Claude | M |
 | 14 | Unlocks after the first win; logging for defense matches | Claude | S |
 | 15 | Playtest defense | You | M |
 
