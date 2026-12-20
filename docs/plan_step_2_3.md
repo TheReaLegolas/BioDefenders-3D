@@ -1,5 +1,7 @@
 # Step 2.3 work plan (cards, news, report, encyclopedia, balance)
 
+**Status: all 7 tasks done on the `step-2.3` branch. Not tested in Unity yet. The test checklist is at the end.**
+
 Written 20 December 2026, for Claude Code to follow while Kaan is away. Kaan reviews everything when back.
 
 ## Ground rules while Kaan is away
@@ -49,3 +51,16 @@ Written 20 December 2026, for Claude Code to follow while Kaan is away. Kaan rev
 ## Questions for the team (filled in while working)
 - Balance: which of the suggested changes in `docs/balance.md` to try (after the next playtest).
 - The budding burst (rifle special) is my pick: keep it or swap it for another idea?
+
+## Test checklist (when Kaan is back)
+1. Bring `step-2.3` to the Mac and click into Unity (it should compile with no errors).
+2. Run **Pathogen Commander → Flu → Create flu route scene**. It fills in the field-notes texts and makes `News settings`, without touching your tuning.
+3. Play the flu scene. Use fn+F11 to skip ahead and fn+F9 to move on.
+   - **Field notes:** meet a neutrophil in wave 1. When the calm starts, a "FIELD NOTES" card appears top right, then the next one after 14 s. It waits while Tab or Esc is open.
+   - **Patient log:** new days, a quiet calm, buying a mutation, losing an area and infecting 25 cells all give ticker lines. They shouldn't repeat back to back.
+   - **Encyclopedia:** Tab, then the "Encyclopedia" button at the top left. Cells you've met have names, the rest show ???. Click one to read it. A cough or fever gives the radio line "New encyclopedia card". Start a new match: the cards are still there.
+   - **Defeat line:** lose on purpose (fire away your whole army). The reason ends with one biology sentence.
+   - **Doctor's report:** on the end screen, under the numbers, 3 lines.
+   - **CSV:** download it. The last 3 columns are `calm_cards_shown`, `defeat_cause` and `encyclopedia_cards_opened`.
+4. If it all works, merge `step-2.3` into `main` and push, so Çağan gets it.
+5. Read `docs/balance.md` together and pick changes for the next playtest.
