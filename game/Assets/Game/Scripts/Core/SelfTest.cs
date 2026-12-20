@@ -77,14 +77,25 @@ namespace PathogenCommander
             for (int i = 0; i < session.Weapons.guns.Length; i++) allOpen &= session.IsGunUnlocked(i);
             Check(session.Weapons.gunsFromAchievements || allOpen, "Every gun is open (Guns From Achievements is off)");
             Check(session.Front != null && session.FrontIndex == 0, $"The front starts at the first area ({(session.Front != null ? session.Front.displayName : "none")})");
+            // Step 5 polish: the parts are there, the graphics setting cycles, the frame rate is counted.
+            Check(session.TryGetComponent<Ambience>(out _) && session.TryGetComponent<ScreenEffects>(out _) &&
+                  session.TryGetComponent<AirMotes>(out _) && session.TryGetComponent<PerfOverlay>(out _),
+                  "Ambience, screen effects, air specks and the F3 overlay are on the session");
+            Check(ParticleKit.Material != null, "A particle material is there (specks and puffs can show)");
+            int graphicsWas = GraphicsQuality.Level;
+            var levelsSeen = new System.Collections.Generic.List<string>();
+            for (int i = 0; i < 3; i++) { GraphicsQuality.Level = (GraphicsQuality.Level + 1) % 3; yield return null; levelsSeen.Add(QualitySettings.names[QualitySettings.GetQualityLevel()]); }
+            Check(GraphicsQuality.Level == graphicsWas, $"Graphics cycles Low/Medium/High and back (quality levels: {string.Join(", ", levelsSeen)})");
             yield return new WaitForSeconds(3f);
             Check(c != null && c.IsAlive, "The commander is alive after 3 s");
+            Check(PerfOverlay.AverageFps > 0, $"Frame rate counted: avg {PerfOverlay.AverageFps}, 1% low {PerfOverlay.LowFps}");
             session.EndMatch(MatchResult.Quit, "Self-test");
             yield return null;
             var log = FindAnyObjectByType<MatchLogger>();
             var rec = log != null ? log.Current : null;
             Check(rec != null && rec.mode == "attack", "The match log says mode = attack");
             Check(rec != null && !string.IsNullOrEmpty(rec.gunsOpen), $"guns_open is logged ({(rec != null ? rec.gunsOpen : "-")})");
+            Check(rec != null && rec.fpsAverage > 0 && !string.IsNullOrEmpty(rec.graphics), $"fps_avg / graphics are logged ({(rec != null ? rec.fpsAverage + " / " + rec.graphics : "-")})");
         }
 
         // ---------- Defense ----------

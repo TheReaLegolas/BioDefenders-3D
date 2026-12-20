@@ -327,9 +327,9 @@ namespace PathogenCommander
         /// <summary>Mouse sensitivity slider (saved on this computer, so each student can set it once).</summary>
         void DrawSensitivity(float x, float y, float w)
         {
-            // Three parts: mouse sensitivity, sound volume and screen shake (all saved on this computer).
-            // Shake at 0% also stops head bob, recoil and the field-of-view changes, for players who feel sick.
-            float part = (w - 32 * scale) / 3f;
+            // Four parts: mouse sensitivity, sound volume, screen shake and graphics (all saved on this computer).
+            // Shake at 0% also stops head bob, recoil, the field-of-view changes and the hit colour split, for players who feel sick.
+            float part = (w - 48 * scale) / 4f;
             float v = GameInput.SensitivityMultiplier;
             GUI.Label(new Rect(x, y, part * 0.55f, 30 * scale), $"Mouse: {v:0.0}x", small);
             float nv = GUI.HorizontalSlider(new Rect(x + part * 0.55f, y + 10 * scale, part * 0.45f, 20 * scale), v, 0.2f, 3f);
@@ -342,6 +342,10 @@ namespace PathogenCommander
             GUI.Label(new Rect(sx, y, part * 0.55f, 30 * scale), $"Shake: {Mathf.RoundToInt(shake * 100)}%", small);
             float nshake = GUI.HorizontalSlider(new Rect(sx + part * 0.55f, y + 10 * scale, part * 0.45f, 20 * scale), shake, 0f, 1f);
             if (!Mathf.Approximately(nshake, shake)) CameraShake.Strength = Mathf.Round(nshake * 10f) / 10f;
+            // Graphics: click to go Low -> Medium -> High (F3 in a match shows the frame rate).
+            float gx = x + 3f * (part + 16 * scale);
+            if (GUI.Button(new Rect(gx, y, part, 30 * scale), $"Graphics: {GraphicsQuality.Name}"))
+                GraphicsQuality.Level = (GraphicsQuality.Level + 1) % 3;
         }
 
         void DrawDownloadButtons(float x, float y, float w)

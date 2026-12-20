@@ -61,6 +61,11 @@ namespace PathogenCommander
             if (GetComponent<Achievements>() == null) gameObject.AddComponent<Achievements>();
             if (GetComponent<Sfx>() == null) gameObject.AddComponent<Sfx>();
             if (GetComponent<DefenseMode>() == null) gameObject.AddComponent<DefenseMode>();
+            // Step 5 polish: background sound, screen effects, floating specks, the F3 performance overlay.
+            if (GetComponent<Ambience>() == null) gameObject.AddComponent<Ambience>();
+            if (GetComponent<ScreenEffects>() == null) gameObject.AddComponent<ScreenEffects>();
+            if (GetComponent<AirMotes>() == null) gameObject.AddComponent<AirMotes>();
+            if (GetComponent<PerfOverlay>() == null) gameObject.AddComponent<PerfOverlay>();
 #if UNITY_EDITOR
             // F8-F11 test shortcuts, only in the Unity editor (never in the build students play).
             if (GetComponent<DebugKeys>() == null) gameObject.AddComponent<DebugKeys>();

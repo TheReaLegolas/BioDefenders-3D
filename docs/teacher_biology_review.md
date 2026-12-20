@@ -1,7 +1,7 @@
 # Biology review for the teacher
 
 Pathogen Commander (TÜBİTAK 2204-A). Every biology fact the game uses, grouped by topic.
-119 facts. Made from `biology_to_check.md` by `tools/teacher_doc.py`; the numbers match that file.
+120 facts. Made from `biology_to_check.md` by `tools/teacher_doc.py`; the numbers match that file.
 
 **How to check:** mark each line ✅ correct, ⚠️ needs changing (write what), or ❓ unsure.
 "Where" says where a student meets the fact in the game, so you can judge if the wording fits a high-school student.
@@ -190,6 +190,7 @@ Pathogen Commander (TÜBİTAK 2204-A). Every biology fact the game uses, grouped
 | 117 | The left main bronchus passes close to the heart. | Flu v2 map: the heart beats next to the left bronchus and shoves you when you're close. | | |
 | 118 | The air sacs (alveoli) grow and shrink as you breathe in and out; air flows into the lungs when you breathe in and out when you breathe out. | Flu v2 map: the air pushes you deeper on the in-breath and back on the out-breath; the air sacs swell. | | |
 | 119 | *(Check needed)* Flu that gets swallowed doesn't infect you through the stomach: flu infects the cells of the airway. | Flu v2 map: the food pipe is a dead end; viruses there are lost. | | |
+| 120 | *(Check needed)* The heart beats faster with fever: roughly 10 more beats a minute for each degree above normal. | Every map: the heartbeat you hear (and the heart wall in Flu v2) speeds up while Ali has a fever. | | |
 
 ---
 

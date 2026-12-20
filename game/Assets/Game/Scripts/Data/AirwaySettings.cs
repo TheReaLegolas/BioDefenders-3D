@@ -60,6 +60,9 @@ namespace PathogenCommander
         [Tooltip("A beat shoves the commander away from the heart wall when this close (metres).")]
         public float heartReach = 3f;
         public float heartShove = 5f;
+        [Tooltip("Extra heartbeats per minute for each degree of fever above 37 C (the heart speeds up with fever; " +
+                 "about 10 per degree is the usual rule of thumb, biology fact 120). Heard in every map.")]
+        public float feverHeartPerDegree = 10f;
 
         [Header("Air sacs")]
         [Tooltip("How much the air sacs swell on a full breath in (0.25 = 25% bigger).")]

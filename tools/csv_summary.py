@@ -66,6 +66,32 @@ def table(head, body):
     return out + [""]
 
 
+def perf(rows):
+    """Step 5 / roadmap #18: frame rate per Graphics setting, so slow machines show up (both modes)."""
+    out = []
+    P = out.append
+    if not has(rows, "fps_avg"):
+        return out
+    by = {}
+    for r in rows:
+        try:
+            avg, low = int(float(r.get("fps_avg") or 0)), int(float(r.get("fps_low") or 0))
+        except ValueError:
+            continue
+        if avg > 0:
+            by.setdefault(r.get("graphics") or "?", []).append((avg, low))
+    if not by:
+        return out
+    P("## Frame rate (roadmap #18)")
+    P("")
+    for g, v in sorted(by.items()):
+        lows = sorted(l for _, l in v)
+        P(f"- Frame rate at {g} graphics ({len(v)} matches): average {round(sum(a for a, _ in v) / len(v))} FPS, "
+          f"worst 1% low {lows[0]}" + (" (below 30: try Low graphics on that machine)" if lows[0] < 30 else "") + ".")
+    P("")
+    return out
+
+
 def summarise(rows):
     out = []
     P = out.append
@@ -300,7 +326,7 @@ def main(argv):
         print(__doc__ or "usage: python3 tools/csv_summary.py <folder or csv files> [--out file.md]")
         return 1
     files, rows = read_rows(args)
-    lines = ["# Playtest results", "", f"From {len(files)} CSV file(s).", ""] + summarise(rows) + summarise_defense(rows)
+    lines = ["# Playtest results", "", f"From {len(files)} CSV file(s).", ""] + summarise(rows) + summarise_defense(rows) + perf(rows)
     text = "\n".join(lines)
     if out_path:
         with open(out_path, "w", encoding="utf-8") as fh:

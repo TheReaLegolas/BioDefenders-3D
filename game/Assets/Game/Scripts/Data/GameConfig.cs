@@ -24,6 +24,8 @@ namespace PathogenCommander
         public DefenseSettings defense;
         [Tooltip("The moving airway of the new map (breathing, swallowing, vocal folds, heart). Empty = defaults.")]
         public AirwaySettings airway;
+        [Tooltip("Step 5 polish: screen effects, floating specks, the body's background sound. Empty = defaults.")]
+        public EffectsSettings effects;
         [Tooltip("Real sounds that replace the made-up placeholders: name each clip like a sound in SfxId (Rifle, Hit, Cough...).")]
         public AudioClip[] sounds;
 

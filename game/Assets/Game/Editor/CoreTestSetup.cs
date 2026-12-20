@@ -15,7 +15,7 @@ namespace PathogenCommander.EditorTools
     /// </summary>
     public static class CoreTestSetup
     {
-        const string Root = "Assets/Game";
+        internal const string Root = "Assets/Game";
         internal const string DataDir = Root + "/Data";
         internal const string UnitDir = DataDir + "/Units";
         const string MatDir = Root + "/Materials";

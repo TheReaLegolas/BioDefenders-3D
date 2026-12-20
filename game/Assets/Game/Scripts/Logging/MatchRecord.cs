@@ -72,6 +72,9 @@ namespace PathogenCommander
         public int feverSeconds;
         public bool antibioticUsed;
         public string gunsOpen;           // attack: the guns open at the end, e.g. "1;2;4" (8.6 unlocks)
+        public int fpsAverage;            // frames per second over the match (roadmap #18)
+        public int fpsLow;                // the "1% low": how slow the slowest frames were
+        public string graphics;           // the Graphics setting: Low / Medium / High
     }
 
     [Serializable]

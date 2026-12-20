@@ -53,6 +53,8 @@ namespace PathogenCommander
             8 => Down(k => k.f8Key), 9 => Down(k => k.f9Key), 10 => Down(k => k.f10Key), 11 => Down(k => k.f11Key), _ => false,
         };
         public static bool ShiftHeld => Held(k => k.leftShiftKey) || Held(k => k.rightShiftKey);
+        /// <summary>F3: the performance overlay (works in the build too).</summary>
+        public static bool PerfToggleDown => Down(k => k.f3Key);
         public static bool JumpDown => GameplayEnabled && Down(k => k.spaceKey);
         public static bool FireDown => GameplayEnabled && M != null && M.leftButton.wasPressedThisFrame;
         public static bool RecallHeld => GameplayEnabled && M != null && M.rightButton.isPressed;
@@ -95,6 +97,7 @@ namespace PathogenCommander
         public static bool Sprint => GameplayEnabled && Input.GetKey(KeyCode.LeftShift);
         public static bool DebugKeyDown(int n) => n >= 8 && n <= 11 && Input.GetKeyDown(KeyCode.F8 + (n - 8));
         public static bool ShiftHeld => Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+        public static bool PerfToggleDown => Input.GetKeyDown(KeyCode.F3);
         public static bool JumpDown => GameplayEnabled && Input.GetKeyDown(KeyCode.Space);
         public static bool FireDown => GameplayEnabled && Input.GetMouseButtonDown(0);
         public static bool RecallHeld => GameplayEnabled && Input.GetMouseButton(1);

@@ -271,6 +271,8 @@ namespace PathogenCommander.EditorTools
             if (config.defense == null) { config.defense = defense; changed = true; }
             if (config.transparentMaterial == null && mats.clear != null) { config.transparentMaterial = mats.clear; changed = true; }
             if (config.boss == null) { config.boss = boss; changed = true; }
+            if (config.effects == null) { config.effects = EffectsAsset(); changed = true; }
+            else if (config.effects.particleMaterial == null) { config.effects.particleMaterial = ParticleMaterial(); EditorUtility.SetDirty(config.effects); }
             // The old weapon cards (before playtest 6) come out of the mutation screen.
             if (config.mutations.RemoveAll(m => m == null || m.unlocksWeapon != WeaponKind.None) > 0) changed = true;
             foreach (var m in new[] { aM1, aGlycan, aPax })
@@ -472,6 +474,36 @@ namespace PathogenCommander.EditorTools
             r[8].residentCount = 4;
 
             MakeSession(config);
+        }
+
+        /// <summary>Step 5: the effects settings (screen effects, specks, background sound), only made if missing.</summary>
+        static EffectsSettings EffectsAsset() =>
+            CoreTestSetup.Asset<EffectsSettings>($"{CoreTestSetup.DataDir}/Effects settings.asset", e => e.particleMaterial = ParticleMaterial());
+
+        /// <summary>
+        /// A soft see-through URP particle material saved as an asset, so the shader is in the web build
+        /// (Shader.Find alone can't find a shader the build left out).
+        /// </summary>
+        static Material ParticleMaterial()
+        {
+            const string path = CoreTestSetup.Root + "/Materials/Particles (soft).mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (shader == null) { Debug.LogWarning("No URP particle shader found: specks and puffs stay off."); return null; }
+            m = new Material(shader) { name = "Particles (soft)" };
+            // Transparent, alpha-blended, no depth write (the URP particle shader's "Transparent / Alpha" choice).
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            m.SetOverrideTag("RenderType", "Transparent");
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            AssetDatabase.CreateAsset(m, path);
+            return m;
         }
 
         static GameSession MakeSession(GameConfig config)

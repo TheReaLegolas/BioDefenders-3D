@@ -162,6 +162,7 @@ namespace PathogenCommander
         public static void Burst(Vector3 position, Color color, float size)
         {
             Pop(position, color, size * 1.2f);
+            ParticleKit.Puff(position + Vector3.up * size * 0.5f, color, size);
             Sparks(position + Vector3.up * size * 0.5f, color, size > 1f ? 10 : 6, 4f + size * 2f, size * 0.22f);
         }
 

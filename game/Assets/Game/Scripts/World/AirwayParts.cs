@@ -194,7 +194,7 @@ namespace PathogenCommander
         public Transform look;
         public Collider wall;
         Vector3 baseScale;
-        float beatTime;
+        float lastT;
         int beatStep;
 
         void Start() { if (look != null) baseScale = look.localScale; }
@@ -202,15 +202,13 @@ namespace PathogenCommander
         void Update()
         {
             var s = AirwaySettings.Current;
-            float period = 60f / Mathf.Max(20f, s.heartBeatsPerMinute);
-            beatTime += Time.deltaTime;
-            // "Lub-dub": two beats close together, then a pause.
-            float t = beatTime / period;
-            if (t >= 1f) { beatTime -= period; t -= 1f; beatStep = 0; }
-            float pulse = Mathf.Exp(-Mathf.Pow((t - 0.05f) * 18f, 2f)) + 0.6f * Mathf.Exp(-Mathf.Pow((t - 0.28f) * 18f, 2f));
-            if (look != null) look.localScale = baseScale * (1f + 0.08f * pulse);
-            if (beatStep == 0 && t >= 0.05f) { beatStep = 1; Beat(s, 1f); }
-            else if (beatStep == 1 && t >= 0.28f) { beatStep = 2; Beat(s, 0.6f); }
+            // The shared clock (Heartbeat): the wall, the sound and the low-health pulse beat together, faster with fever.
+            float t = Heartbeat.T;
+            if (t < lastT) beatStep = 0;
+            lastT = t;
+            if (look != null) look.localScale = baseScale * (1f + 0.08f * Heartbeat.Pulse);
+            if (beatStep == 0 && t >= Heartbeat.Lub) { beatStep = 1; Beat(s, 1f); }
+            else if (beatStep == 1 && t >= Heartbeat.Dub) { beatStep = 2; Beat(s, 0.6f); }
         }
 
         void Beat(AirwaySettings s, float strength)

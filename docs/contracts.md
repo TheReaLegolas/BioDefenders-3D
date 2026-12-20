@@ -119,3 +119,15 @@ Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty): `guns[
 - `GrapplePoint.Aim` (in `CommanderWeapons.Hook`): a marked point within 7° of the aim and 1.4 × hook range catches the hook first.
 - `FluRouteSetup` is partial: `FluRouteSetup.V2.cs` builds the new map from the same building blocks. `Corridor` can slope, `CellsAlong` follows the slope, and `MakeRegion` takes the box's depth below the floor and its height.
 
+
+## Contract 17: step 5 polish (sound, effects, performance)
+- `EffectsSettings` (`GameConfig.effects`, `EffectsSettings.Current` falls back to defaults) holds every look/feel number and the particle material. The Flu setup menu creates `Data/Effects settings.asset` and `Materials/Particles (soft).mat` (a URP Particles/Unlit material saved as an asset so the shader reaches the web build).
+- `GameSession.Awake` adds four parts to the session, so old scenes get them too:
+  - `Ambience`: background hum, breath (follows `BreathingCycle` when the map has one), heartbeat, a pulse under waves. It also sets `Heartbeat.Temperature` from `FeverChanged`.
+  - `ScreenEffects`: a global URP `Volume` made in code (bloom, vignette, colour adjustments, chromatic aberration). It switches the commander camera's `renderPostProcessing` / `renderShadows` to follow the Graphics setting. The hit flash's colour split is scaled by `CameraShake.Strength`.
+  - `AirMotes`: specks round the camera, pushed by `BreathingCycle.PushAt`.
+  - `PerfOverlay`: F3 (also in builds) shows FPS; `AverageFps` / `LowFps` (1% low) for the current match.
+- `Heartbeat` is the one heart clock (`T`, `Pulse`, `Lub`, `Dub`; faster with fever by `AirwaySettings.feverHeartPerDegree`). `HeartWall`, `Ambience` and the low-health vignette all use it.
+- `ParticleKit.Make` builds a bare particle system with the shared material; `ParticleKit.Puff` is called from `Effects.Burst` (Medium/High only). No particle material → no particles, nothing breaks.
+- `GraphicsQuality.Level` (0 Low, 1 Medium, 2 High; PlayerPrefs "graphics"; default Medium in the web build, High elsewhere). High uses the "PC" quality level, the others "Mobile". In the editor, the quality level is put back when Play mode ends. The settings row has a Graphics button.
+- CSV: `fps_avg`, `fps_low`, `graphics` at the end of every row.

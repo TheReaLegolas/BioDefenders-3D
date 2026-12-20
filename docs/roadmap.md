@@ -56,8 +56,8 @@ Sizes are rough: **S** = one sitting, **M** = a few sittings, **L** = a week or 
 | # | Task | Who | Size |
 |---|---|---|---|
 | 16 | Sound: guns, hits, immune cells, cough, ambience. Free sounds or made by you; Claude wires them in. *Placeholders made in code are done (away-work); real clips replace them by name.* | Both | M |
-| 17 | Effects and game feel: particles, screen effects, better animations. *First pass done (away-work): recoil, head bob, FOV, sparks, damage direction, floating points, shake slider. Real particles and animations come with the art pass.* | Claude | M |
-| 18 | Performance check of the full game on the M4 MacBook Airs (web build, Safari and Chrome, school Wi-Fi) | You | S |
+| 17 | Effects and game feel: particles, screen effects, better animations. *First pass done (away-work): recoil, head bob, FOV, sparks, damage direction, floating points, shake slider. Step 5 pass done: screen effects (glow, red edge on hits and low health, warm fever tint, grey when down), specks in the air that drift with the breath, particle puffs on kills (`ScreenEffects`, `AirMotes`, `ParticleKit`). Animations come with the art pass.* | Claude | M |
+| 18 | Performance check of the full game on the M4 MacBook Airs (web build, Safari and Chrome, school Wi-Fi). *Tools ready: F3 shows the frame rate in any build, the Graphics button (Low/Medium/High) in settings, and every match logs `fps_avg`, `fps_low`, `graphics` to the CSV. Aim: 1% low above 30 at Medium.* | You | S |
 
 ## Step 6: the other routes, one at a time (design 10, 19.6)
 
