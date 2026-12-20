@@ -30,6 +30,11 @@ namespace PathogenCommander
         UnitDefinition cardUnit;
         float cardUntil;
         readonly HashSet<UnitDefinition> cardsSeen = new HashSet<UnitDefinition>();
+        // Longer cards (section 13): queued when you meet a cell, shown one by one in the calm.
+        readonly Queue<UnitDefinition> calmCards = new Queue<UnitDefinition>();
+        UnitDefinition calmCard;
+        float calmCardLeft;
+        const float CalmCardSeconds = 14f;
 
         bool hadLock;
         float scale = 1f;
@@ -141,6 +146,7 @@ namespace PathogenCommander
 
         void Update()
         {
+            UpdateCalmCard();
             // News ticker: one line at a time, each for 5 seconds.
             if (Time.unscaledTime >= tickerUntil && tickerQueue.Count > 0)
             {
@@ -156,6 +162,7 @@ namespace PathogenCommander
                 cardUnit = u.Definition;
                 cardUntil = Time.unscaledTime + 9f;
                 if (logger != null) logger.CardsShown++;
+                if (!string.IsNullOrEmpty(u.Definition.longCardText)) calmCards.Enqueue(u.Definition);
                 break;
             }
 
@@ -408,6 +415,8 @@ namespace PathogenCommander
                     DrawCenter($"Back in {Mathf.CeilToInt(c.RespawnAt - Time.time)} s...");
             }
 
+            DrawCalmCard();
+
             // Radio line, bottom centre.
             if (Time.unscaledTime < radioUntil)
                 GUI.Label(new Rect(W / 2 - 400 * scale, H - 120 * scale, 800 * scale, 60 * scale), $"<color=#9fe8ff>RADIO:</color> {radioText}", centered);
@@ -432,6 +441,42 @@ namespace PathogenCommander
             DrawWeaponBar(c);
             DrawUnderAttackArrow(c);
             DrawActThree(c);
+        }
+
+        // ---------- Field notes: the longer card in the calm (section 13) ----------
+
+        void UpdateCalmCard()
+        {
+            // Only in the calm and while you're playing (not in Tab or the pause menu), so the wave never hides it.
+            if (session.Phase != MatchPhase.Calm || screen != Screen.Playing) return;
+            if (calmCard != null)
+            {
+                calmCardLeft -= Time.unscaledDeltaTime;
+                if (calmCardLeft > 0f) return;
+                calmCard = null;
+            }
+            if (calmCards.Count == 0) return;
+            calmCard = calmCards.Dequeue();
+            calmCardLeft = CalmCardSeconds;
+            if (logger != null) logger.CalmCardsShown++;
+        }
+
+        void DrawCalmCard()
+        {
+            if (calmCard == null || session.Phase != MatchPhase.Calm) return;
+            float cw = 430 * scale, ch = 190 * scale;
+            float x = W - cw - 18 * scale, y = 150 * scale;
+            Panel(new Rect(x, y, cw, ch), 0.8f);
+            var old = GUI.color;
+            GUI.color = calmCard.color;
+            GUI.DrawTexture(new Rect(x, y, 6 * scale, ch), Texture2D.whiteTexture);   // the cell's colour as a stripe
+            GUI.color = new Color(1f, 1f, 1f, 0.6f);
+            GUI.DrawTexture(new Rect(x, y + ch - 3 * scale, cw * Mathf.Clamp01(calmCardLeft / CalmCardSeconds), 3 * scale), Texture2D.whiteTexture);
+            GUI.color = old;
+            GUI.Label(new Rect(x + 16 * scale, y + 8 * scale, cw - 24 * scale, 24 * scale), "<color=#9fe8ff>FIELD NOTES</color>" +
+                      (calmCards.Count > 0 ? $"  <color=#999999>({calmCards.Count} more)</color>" : ""), small);
+            GUI.Label(new Rect(x + 16 * scale, y + 28 * scale, cw - 24 * scale, 28 * scale), $"<b>{calmCard.displayName}</b>", label);
+            GUI.Label(new Rect(x + 16 * scale, y + 58 * scale, cw - 24 * scale, ch - 64 * scale), calmCard.longCardText, small);
         }
 
         // ---------- Weapon bar (bottom centre): key, name, cooldown ----------

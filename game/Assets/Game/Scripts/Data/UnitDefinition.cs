@@ -141,6 +141,8 @@ namespace PathogenCommander
         [Header("Teaching")]
         [Tooltip("1-2 sentences shown in a corner the first time this unit appears. Never pauses the game.")]
         [TextArea(2, 4)] public string cardText = "";
+        [Tooltip("2-4 sentences: what the cell really is and does. Shown during the next calm after you first meet it, and in the encyclopedia.")]
+        [TextArea(3, 6)] public string longCardText = "";
 
         public float MultiplierFor(DamageType type)
         {

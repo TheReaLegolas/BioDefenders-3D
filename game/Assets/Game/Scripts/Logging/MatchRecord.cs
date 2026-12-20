@@ -53,6 +53,7 @@ namespace PathogenCommander
         public bool antibioticEventSeen;
         public bool bossDefeated;
         public int cardsShown;
+        public int calmCardsShown;          // step 2.3: the longer cards in the calm
         public bool sepsisRouteFound;
     }
 

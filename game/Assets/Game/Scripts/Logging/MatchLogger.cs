@@ -18,6 +18,7 @@ namespace PathogenCommander
 
         public MatchRecord Current { get; private set; }
         public int CardsShown { get; set; }
+        public int CalmCardsShown { get; set; }
 
         GameSession session;
         readonly Dictionary<UnitDefinition, int> fired = new Dictionary<UnitDefinition, int>();
@@ -125,6 +126,7 @@ namespace PathogenCommander
             Current.dayReached = session.Waves.Day;
             Current.furthestRegion = furthest;
             Current.cardsShown = CardsShown;
+            Current.calmCardsShown = CalmCardsShown;
             Current.formsFired.Clear();
             foreach (var kv in fired) Current.formsFired.Add(new FormCount { form = kv.Key.formId, fired = kv.Value });
 
@@ -181,7 +183,7 @@ namespace PathogenCommander
             sb.AppendLine("participant_code,match_number,started_at,coop,mode,route,vaccinated,result,result_reason,duration_s,waves_survived,day_reached," +
                           "regions_captured,regions_lost,retreats,furthest_region,units_fired,forms_fired,mutant_vs_vaccinated,mutations," +
                           "cells_infected,factories_destroyed_by_killer_t,units_lost,coughs,commander_deaths,dendritic_caught,cards_shown,sepsis_found,game_version," +
-                          "dendritic_escaped,antibiotic_event,boss_defeated");
+                          "dendritic_escaped,antibiotic_event,boss_defeated,calm_cards_shown");
             var inv = CultureInfo.InvariantCulture;
             foreach (var m in list.matches)
             {
@@ -197,7 +199,7 @@ namespace PathogenCommander
                   .Append(m.cellsInfected).Append(',').Append(m.factoriesDestroyedByKillerT).Append(',').Append(m.unitsLostToImmuneSystem).Append(',')
                   .Append(m.coughs).Append(',').Append(m.commanderDeaths).Append(',').Append(m.dendriticCellsCaught).Append(',').Append(m.cardsShown).Append(',')
                   .Append(m.sepsisRouteFound ? 1 : 0).Append(',').Append(Q(m.gameVersion)).Append(',')
-                  .Append(m.dendriticCellsEscaped).Append(',').Append(m.antibioticEventSeen ? 1 : 0).Append(',').Append(m.bossDefeated ? 1 : 0).AppendLine();
+                  .Append(m.dendriticCellsEscaped).Append(',').Append(m.antibioticEventSeen ? 1 : 0).Append(',').Append(m.bossDefeated ? 1 : 0).Append(',').Append(m.calmCardsShown).AppendLine();
             }
             return sb.ToString();
         }

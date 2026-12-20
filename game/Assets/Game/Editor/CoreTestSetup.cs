@@ -38,6 +38,7 @@ namespace PathogenCommander.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             EditorSceneManager.SaveScene(scene, ScenePath);
             AddToBuild(ScenePath);
+            TeachingTexts.FillUnitCards();   // step 2.3: field notes, only where empty
             AssetDatabase.SaveAssets();
             Debug.Log("Core test scene created at " + ScenePath + ". Press Play.");
         }

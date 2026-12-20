@@ -395,7 +395,7 @@ Real biology: **dendritic cells grab a piece of the pathogen and carry it to the
 |---|---|
 | **Game rules** | Where the real teaching happens (sections 8–12) |
 | **First area = hidden tutorial** | Controls are revealed one at a time; first encounters are with a single enemy |
-| **Unit/enemy cards** | 1–2 sentences in a corner when something new appears. Never pauses. Longer ones show during the calm between waves. |
+| **Unit/enemy cards** | 1–2 sentences in a corner when something new appears. Never pauses. Longer ones show during the calm between waves. *Built in 2.3:* "Field notes" cards, one at a time in the calm (14 s each, only while playing); texts in `Editor/TeachingTexts.cs` for the teacher. |
 | **Patient log (news ticker)** | *"Ali's temperature: 38.5°C"*, *"Doctor prescribed antibiotics… but you're a virus."* |
 | **Commander radio lines** | *"Macrophage incoming!"*, *"Antibodies can't see our mutants!"* |
 | **Defeat line** | One-sentence reason: *"Killer T cells destroyed your factories: infected cells are their targets."* |

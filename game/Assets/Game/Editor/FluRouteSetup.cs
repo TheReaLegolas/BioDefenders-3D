@@ -59,6 +59,7 @@ namespace PathogenCommander.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             EditorSceneManager.SaveScene(scene, ScenePath);
             CoreTestSetup.AddToBuild(ScenePath);
+            TeachingTexts.FillUnitCards();   // step 2.3: field notes, only where empty
             AssetDatabase.SaveAssets();
             Debug.Log("Flu route scene created at " + ScenePath + ". Press Play.");
         }
