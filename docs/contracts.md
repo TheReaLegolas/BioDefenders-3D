@@ -100,3 +100,9 @@ Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty): `guns[
 - `GameSession.GunUnlockHint(i)` is the "Earn ..." line for a locked gun; `GameSession.OpenGuns()` gives "1;2;4" for the CSV column `guns_open` (attack matches only).
 - `Achievements.OpensGun(id, out key)`: the gun an achievement opens (null when the switch is off). `Earn` adds it to the banner and the radio.
 - `WeaponSettings.SuggestedUnlocks` is Claude's pick; the flu setup menu copies it only into guns that have no `unlockAchievement` yet. `OnValidate` warns about ids that aren't in `Achievements.All`.
+
+## Contract 15: editor self-test
+- `SelfTest` (editor only, `#if UNITY_EDITOR`) plays a match by itself when the menu **Pathogen Commander → Self-test** asks for one (`SelfTest.Request`, via `SessionState`). It starts through `GameUI.StartForTest` (the real start button) with the code `ZZ-999`, logs `[SelfTest] PASS/FAIL` lines and a `DONE` line, and stops Play mode.
+- The defense test briefly moves `DefenseSettings.loseHealthyBelow` to test losing and always puts it back (also in `OnDestroy`). `tools/csv_summary.py` skips codes starting with `ZZ-`.
+- When a system changes, update its checks in `SelfTest.cs`.
+

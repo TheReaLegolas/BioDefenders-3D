@@ -126,6 +126,9 @@ namespace PathogenCommander
             homePoint = transform.position;
         }
 
+        /// <summary>Seconds until a short-lived cell dies (infinity for long-lived cells). Used by the self-test.</summary>
+        public float LifeLeft => dieAt == float.MaxValue ? float.PositiveInfinity : dieAt - Time.time;
+
         public UnitDefinition AntibodyForm => FixedAntibodyForm != null ? FixedAntibodyForm
             : (GameSession.Instance != null ? GameSession.Instance.AntibodyTarget : null);
 

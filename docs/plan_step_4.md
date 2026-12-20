@@ -95,6 +95,7 @@ Rough size: L (about a week of sessions), like step 2.2.
 
 ## Test checklist for parts 1-3 (defense branch)
 
+0. Quick check first: **Pathogen Commander → Self-test → Defense mode**. It plays about 30 s by itself, writes PASS/FAIL lines to the Console, then stops. Tell Claude the result (or just say "ran the self-test": Claude can read it in Editor.log).
 1. Run **Pathogen Commander → Flu → Create flu route scene** (it adds `Defense settings` and links it; nothing you tuned is changed).
 2. Play attack mode once as before: nothing should be different.
 3. Start screen → **Defense**, Start. You have 10 neutrophils and 2 macrophages following you.

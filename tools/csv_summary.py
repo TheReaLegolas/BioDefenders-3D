@@ -27,6 +27,8 @@ def read_rows(paths):
                 key = (r.get("participant_code"), r.get("match_number"), r.get("started_at"))
                 if key in seen:
                     continue
+                if (r.get("participant_code") or "").upper().startswith("ZZ-"):
+                    continue  # the editor self-test (SelfTest.cs) plays as ZZ-999
                 seen.add(key)
                 rows.append(r)
     return files, rows

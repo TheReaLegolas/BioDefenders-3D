@@ -204,6 +204,17 @@ namespace PathogenCommander
             }
         }
 
+#if UNITY_EDITOR
+        /// <summary>The self-test (SelfTest.cs) starts a match through the real start button.</summary>
+        public void StartForTest(string participantCode, GameMode mode)
+        {
+            code = participantCode;
+            chosenMode = mode;
+            vaccinated = false;
+            StartPressed();
+        }
+#endif
+
         void StartPressed()
         {
             var c = code.Trim().ToUpperInvariant();
