@@ -28,7 +28,7 @@ Sizes are rough: **S** = one sitting, **M** = a few sittings, **L** = a week or 
 | 7 | Fix what the playtests show, then test again. Repeat until it's good | Both | M |
 
 **Claude can do these while you're away, before the playtests:**
-- **Achievements and records** (design 13.5): the approved list that fits flu (Never look back, One of a kind, Shot through, Fast and furious, Caught red-handed), the fastest-time record, and an achievements page next to the encyclopedia. **M**
+- **Done (achievements branch): achievements and records** (design 13.5): the approved list that fits flu (Never look back, One of a kind, Shot through, Fast and furious, Caught red-handed), the fastest-time record, and an achievements page next to the encyclopedia. **M**
 - **Weapon unlocks through achievements** (Planned in 8.6): which gun each achievement opens is a decision for you; Claude can build the system with everything unlocked until you choose. **S**
 - **A playtest helper:** a one-page sheet for the person watching (what to note), plus a small script that summarises a folder of CSVs. **S**
 - **Teacher document:** `biology_to_check.md` (99 facts) turned into a clean document for the biology teacher, grouped by topic, with a column to tick. **S**

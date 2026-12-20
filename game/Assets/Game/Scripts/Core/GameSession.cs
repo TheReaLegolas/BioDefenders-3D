@@ -55,6 +55,7 @@ namespace PathogenCommander
             if (GetComponent<PatientLog>() == null) gameObject.AddComponent<PatientLog>();
             if (GetComponent<LossCauses>() == null) gameObject.AddComponent<LossCauses>();
             if (GetComponent<Encyclopedia>() == null) gameObject.AddComponent<Encyclopedia>();
+            if (GetComponent<Achievements>() == null) gameObject.AddComponent<Achievements>();
 #if UNITY_EDITOR
             // F8-F11 test shortcuts, only in the Unity editor (never in the build students play).
             if (GetComponent<DebugKeys>() == null) gameObject.AddComponent<DebugKeys>();
@@ -142,6 +143,7 @@ namespace PathogenCommander
             Result = result;
             ResultReason = reason;
             endTime = Time.time;
+            if (Achievements.Instance != null) Achievements.Instance.MatchEnding(result);   // before the logger saves the match
             EventBus.Publish(new MatchEnded { result = result, reason = reason });
         }
 
@@ -336,7 +338,10 @@ namespace PathogenCommander
         public bool IsGunUnlocked(int index)
         {
             var guns = Weapons.guns;
-            return index >= 0 && index < guns.Length && (guns[index].startsUnlocked || unlockedGuns.Contains(index));
+            if (index < 0 || index >= guns.Length) return false;
+            var g = guns[index];
+            if (g.startsUnlocked || unlockedGuns.Contains(index)) return true;
+            return !string.IsNullOrEmpty(g.unlockAchievement) && Achievements.Instance != null && Achievements.Instance.Has(g.unlockAchievement);
         }
 
         /// <summary>A special is usable when a gun you have carries it (or a card unlocked it).</summary>

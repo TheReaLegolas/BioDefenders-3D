@@ -749,6 +749,12 @@ namespace PathogenCommander
             float x = (W - w) / 2, y = (H - h) / 2;
             Panel(new Rect(x, y, w, h), 0.9f);
             DrawTabPages(x, y);
+            if (tabPage == TabPage.Achievements)
+            {
+                DrawAchievements(x, y, w, h);
+                DrawTabButtons(x, y, w, h);
+                return;
+            }
             if (tabPage == TabPage.Encyclopedia)
             {
                 DrawEncyclopedia(x, y, w, h);
@@ -834,7 +840,7 @@ namespace PathogenCommander
 
         // ---------- Encyclopedia page of the Tab screen (section 13) ----------
 
-        enum TabPage { Mutations, Encyclopedia }
+        enum TabPage { Mutations, Encyclopedia, Achievements }
         TabPage tabPage;
         Encyclopedia.Entry selectedEntry;
 
@@ -842,16 +848,48 @@ namespace PathogenCommander
         {
             float bw = 150 * scale, bh = 32 * scale, bx = x + 18 * scale, by = y + 12 * scale;
             var old = GUI.color;
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < 3; i++)
             {
                 var page = (TabPage)i;
                 GUI.color = tabPage == page ? Color.white : new Color(1f, 1f, 1f, 0.55f);
-                string text = page == TabPage.Mutations ? "Mutations" : "Encyclopedia";
+                string text = page == TabPage.Mutations ? "Mutations" : page == TabPage.Encyclopedia ? "Encyclopedia" : "Achievements";
                 if (page == TabPage.Encyclopedia && Encyclopedia.Instance != null)
                     text += $" {Encyclopedia.Instance.MetCount}";
+                if (page == TabPage.Achievements && Achievements.Instance != null)
+                    text += $" {Achievements.Instance.EarnedCount}";
                 if (GUI.Button(new Rect(bx + i * (bw + 8 * scale), by, bw, bh), text, button)) tabPage = page;
             }
             GUI.color = old;
+        }
+
+        void DrawAchievements(float x, float y, float w, float h)
+        {
+            var ach = Achievements.Instance;
+            GUI.Label(new Rect(x, y + 8 * scale, w, 40 * scale), "Achievements", title);
+            if (ach == null) return;
+            float best = ach.BestTime();
+            GUI.Label(new Rect(x, y + 48 * scale, w, 28 * scale),
+                $"<b>{ach.EarnedCount}</b> of {Achievements.All.Length}   ·   fastest time to make Ali sick ({session.Config.routeName}): <b>{(best < 0f ? "no win yet" : FormatTime(best))}</b>", centered);
+
+            float pad = 18 * scale, gap = 10 * scale, top = y + 92 * scale;
+            float colW = (w - pad * 2 - gap) / 2f, rowH = 58 * scale;
+            for (int i = 0; i < Achievements.All.Length; i++)
+            {
+                var a = Achievements.All[i];
+                bool have = ach.Has(a.id);
+                bool later = !string.IsNullOrEmpty(a.comesWith);
+                var r = new Rect(x + pad + (i % 2) * (colW + gap), top + (i / 2) * (rowH + gap), colW, rowH);
+                var old = GUI.color;
+                GUI.color = new Color(0.12f, 0.04f, 0.1f, have ? 1f : 0.75f);
+                GUI.DrawTexture(r, Texture2D.whiteTexture);
+                GUI.color = have ? new Color(1f, 0.82f, 0.3f) : new Color(0.35f, 0.35f, 0.35f);
+                GUI.DrawTexture(new Rect(r.x, r.y, 6 * scale, r.height), Texture2D.whiteTexture);
+                GUI.color = old;
+                string name = have ? $"<b>{a.name}</b>  <color=#ffd34d>done</color>" : later ? $"<color=#888888>{a.name}</color>" : a.name;
+                string how = later ? $"<color=#777777>{a.how} (comes with {a.comesWith})</color>" : $"<color=#bbbbbb>{a.how}</color>";
+                GUI.Label(new Rect(r.x + 14 * scale, r.y + 4 * scale, r.width - 20 * scale, 26 * scale), name, label);
+                GUI.Label(new Rect(r.x + 14 * scale, r.y + 30 * scale, r.width - 20 * scale, 24 * scale), how, small);
+            }
         }
 
         static readonly string[] EncyclopediaGroups = { "Your viruses", "Immune system", "The body" };
@@ -1105,6 +1143,22 @@ namespace PathogenCommander
                     $"Cells infected {r.cellsInfected} · viruses fired {r.unitsFiredTotal} · lost to the immune system {r.unitsLostToImmuneSystem}",
                     centered);
                 y += 120 * scale;
+
+                // New achievements and records (section 13.5).
+                var ach = Achievements.Instance;
+                if (ach != null && (ach.EarnedThisMatch.Count > 0 || ach.NewRecordThisMatch))
+                {
+                    var names = new List<string>();
+                    foreach (var id in ach.EarnedThisMatch)
+                    {
+                        var info = System.Array.Find(Achievements.All, a => a.id == id);
+                        if (info != null) names.Add(info.name);
+                    }
+                    string line = names.Count > 0 ? "<color=#ffd34d>Achievement: " + string.Join(", ", names) + "</color>" : "";
+                    if (ach.NewRecordThisMatch) line += (line.Length > 0 ? "   ·   " : "") + $"<color=#ffd34d>New record: {FormatTime(r.durationSeconds)}</color>";
+                    GUI.Label(new Rect(x, y, w, 26 * scale), line, centered);
+                    y += 32 * scale;
+                }
 
                 // The doctor's report (section 13): what really happened, in 3 lines.
                 var report = DoctorReport.Lines(r);

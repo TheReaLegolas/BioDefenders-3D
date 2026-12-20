@@ -434,6 +434,8 @@ Cancer: **shelved** (not contagious; the body's own cells; a sensitive topic).
 | Survival of the fittest | Win with the superbug |
 | Caught red-handed *(new, Planned)* | Catch 5 dendritic cells before they reach the lymph node |
 
+*Built (achievements branch, not tested in Unity yet):* an Achievements page in the Tab screen and the fastest-time record per route. The five that fit flu can be earned now; the other five are listed with what they're waiting for. *Builder's choices:* progress is saved per participant code, so students sharing a computer in the experiment don't see each other's; "Caught red-handed" counts 5 catches in one match. New achievements are logged in the CSV (`achievements_earned`, `new_record`). Guns can be tied to an achievement (`unlockAchievement` in Weapon settings), but all four stay open until the team decides (roadmap question 9).
+
 ---
 
 ## 14. Defense mode (approved)

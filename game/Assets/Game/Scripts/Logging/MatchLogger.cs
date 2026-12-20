@@ -127,6 +127,12 @@ namespace PathogenCommander
             Current.furthestRegion = furthest;
             Current.cardsShown = CardsShown;
             Current.calmCardsShown = CalmCardsShown;
+            Current.achievementsEarned.Clear();
+            if (Achievements.Instance != null)
+            {
+                Current.achievementsEarned.AddRange(Achievements.Instance.EarnedThisMatch);
+                Current.newRecord = Achievements.Instance.NewRecordThisMatch;
+            }
             Current.encyclopediaCardsOpened = Encyclopedia.Instance != null ? Encyclopedia.Instance.OpenedThisMatch : 0;
             Current.defeatCause = e.result == MatchResult.Loss && LossCauses.Instance != null ? LossCauses.Instance.MainCauseId : "";
             Current.formsFired.Clear();
@@ -185,7 +191,7 @@ namespace PathogenCommander
             sb.AppendLine("participant_code,match_number,started_at,coop,mode,route,vaccinated,result,result_reason,duration_s,waves_survived,day_reached," +
                           "regions_captured,regions_lost,retreats,furthest_region,units_fired,forms_fired,mutant_vs_vaccinated,mutations," +
                           "cells_infected,factories_destroyed_by_killer_t,units_lost,coughs,commander_deaths,dendritic_caught,cards_shown,sepsis_found,game_version," +
-                          "dendritic_escaped,antibiotic_event,boss_defeated,calm_cards_shown,defeat_cause,encyclopedia_cards_opened");
+                          "dendritic_escaped,antibiotic_event,boss_defeated,calm_cards_shown,defeat_cause,encyclopedia_cards_opened,achievements_earned,new_record");
             var inv = CultureInfo.InvariantCulture;
             foreach (var m in list.matches)
             {
@@ -201,7 +207,8 @@ namespace PathogenCommander
                   .Append(m.cellsInfected).Append(',').Append(m.factoriesDestroyedByKillerT).Append(',').Append(m.unitsLostToImmuneSystem).Append(',')
                   .Append(m.coughs).Append(',').Append(m.commanderDeaths).Append(',').Append(m.dendriticCellsCaught).Append(',').Append(m.cardsShown).Append(',')
                   .Append(m.sepsisRouteFound ? 1 : 0).Append(',').Append(Q(m.gameVersion)).Append(',')
-                  .Append(m.dendriticCellsEscaped).Append(',').Append(m.antibioticEventSeen ? 1 : 0).Append(',').Append(m.bossDefeated ? 1 : 0).Append(',').Append(m.calmCardsShown).Append(',').Append(Q(m.defeatCause)).Append(',').Append(m.encyclopediaCardsOpened).AppendLine();
+                  .Append(m.dendriticCellsEscaped).Append(',').Append(m.antibioticEventSeen ? 1 : 0).Append(',').Append(m.bossDefeated ? 1 : 0).Append(',').Append(m.calmCardsShown).Append(',').Append(Q(m.defeatCause)).Append(',').Append(m.encyclopediaCardsOpened).Append(',')
+                  .Append(Q(string.Join(";", m.achievementsEarned))).Append(',').Append(m.newRecord ? 1 : 0).AppendLine();
             }
             return sb.ToString();
         }

@@ -19,6 +19,8 @@ namespace PathogenCommander
         [Tooltip("The real biology behind it.")]
         [TextArea(2, 3)] public string biology = "";
         public bool startsUnlocked = true;
+        [Tooltip("Later (section 13.5): an achievement id that opens this gun, e.g. never_look_back. Only used when Starts Unlocked is off.")]
+        public string unlockAchievement = "";
         public Color color = Color.white;
         [Header("Shooting")]
         [Tooltip("Viruses fired per shot (each one is a virus from your army).")]
