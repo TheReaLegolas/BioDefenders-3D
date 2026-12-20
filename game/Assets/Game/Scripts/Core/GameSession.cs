@@ -283,7 +283,13 @@ namespace PathogenCommander
         void OnCellInfectedPoints(CellInfected e) => AddFraction(config.rules.pointsPerCellInfected);
         void OnUnitDiedPoints(UnitDied e)
         {
-            if (e.unit != null && e.unit.Team == Team.Blue) AddFraction(e.unit.Definition.pointsOnKill);
+            if (e.unit == null || e.unit.Team != Team.Blue) return;
+            float pts = e.unit.Definition.pointsOnKill;
+            // Floating "+0.5" over the cell: killing immune cells is how you earn mutations (playtest 6).
+            if (pts >= 0.1f && (Phase == MatchPhase.Calm || Phase == MatchPhase.Wave))
+                Effects.FloatText(e.unit.transform.position + Vector3.up * (e.unit.Definition.size + 0.5f),
+                    "+" + pts.ToString("0.##"), new Color(0.85f, 0.6f, 1f));
+            AddFraction(pts);
         }
 
         /// <summary>Progress toward the next mutation point (0-1), for the HUD.</summary>

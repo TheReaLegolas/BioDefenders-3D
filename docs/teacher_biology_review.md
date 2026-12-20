@@ -19,7 +19,7 @@ Pathogen Commander (TÜBİTAK 2204-A). Every biology fact the game uses, grouped
 | 43 | Flu viruses come in different shapes: mostly small round particles, but also long thread-shaped (filamentous) ones. | Gun 1 (round virions) and gun 3 (filament virions). | | |
 | 44 | Flu particles can stick together in clumps (aggregates). | Gun 2 (virus clump, shotgun). | | |
 | 45 | Flu also makes defective particles that can't infect a cell on their own but carry the same surface proteins, so the immune system still reacts to them. | Gun 4 (decoys that immune cells chase). | | |
-| 64 | New flu viruses leave an infected cell by budding: they push out through the cell membrane and take a piece of it as their coat. One infected cell releases many new viruses (often said to be hundreds to thousands). | Budding burst (right click, gun 1): the rifle fires much faster for a moment. | | |
+| 64 | New flu viruses leave an infected cell by budding: they push out through the cell membrane and take a piece of it as their coat. One infected cell releases many new viruses (often said to be hundreds to thousands). | Budding burst (right click, gun 1): the rifle fires much faster for a moment. Also: a small bud pops on the infected cell's surface each time a new virus leaves it. | | |
 | 87 | A flu-infected cell starts releasing new viruses within hours; flu often starts suddenly. | Doctor's report on the end screen (`DoctorReport.cs`). | | |
 | 97 | The flu virus has 8 pieces of RNA as its genes, a fatty envelope, and the surface proteins hemagglutinin (HA) and neuraminidase (NA); it needs a cell to make copies. | Encyclopedia / field notes: Flu virus. | | |
 

@@ -233,8 +233,10 @@ namespace PathogenCommander
             }
             NetTrap.ClearNear(center, r);
             CameraShake.Add(0.6f);
+            CameraShake.FovPunch(7f);
             Sfx.Play(SfxId.Slam, 1f);
             var col = WeaponSettings.ColorOf(WeaponKind.Slam);
+            Effects.Sparks(center + Vector3.up * 0.3f, col, 24, 9f, 0.25f, true);
             for (int i = 0; i < 12; i++)
             {
                 float a = i * Mathf.PI / 6f;

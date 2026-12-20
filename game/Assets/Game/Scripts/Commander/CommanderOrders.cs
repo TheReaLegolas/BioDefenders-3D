@@ -207,6 +207,7 @@ namespace PathogenCommander
             nextFire = Time.time + g.cooldown / rate;
             Effects.Pop(Muzzle + commander.Eye.transform.forward * 0.4f, g.color, g.pellets > 1 ? 0.3f : 0.2f);   // muzzle flash
             CommanderLauncher.Kick();
+            CameraShake.Recoil(CameraShake.RecoilFor(g));
             if (g.pellets > 1) CameraShake.Add(0.12f);
         }
 
@@ -245,6 +246,7 @@ namespace PathogenCommander
                 if (!grabber && d > 0.01f && Vector3.Dot(to / d, fwd) < cos) continue;
                 Damage.Deal(u, new DamageInfo(DamageType.Physical, s.meleeDamage * (heavy ? s.comboDamageMultiplier : 1f), commander));
                 Effects.Hit(!u.IsAlive);
+                Effects.Sparks(u.transform.position + Vector3.up * u.Definition.size * 0.5f, new Color(1f, 0.85f, 0.95f), heavy ? 8 : 4, heavy ? 8f : 5f, 0.12f);
                 // A hit cell lets go: it stops eating your units and gets knocked back.
                 if (u.IsAlive && u is ImmuneCell cell)
                     cell.Stagger(s.meleeStun * (heavy ? 1.5f : 1f), fwd * s.meleeKnockback * (heavy ? s.comboKnockbackMultiplier : 1f));

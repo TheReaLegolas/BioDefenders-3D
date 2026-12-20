@@ -225,6 +225,7 @@ namespace PathogenCommander
                 {
                     Damage.Deal(u, new DamageInfo(DamageType.Infection, g.damage, this));
                     Effects.Hit(!u.IsAlive);
+                    Effects.Sparks(centre, g.color, 4, 5f, 0.12f);
                 }
                 Effects.Pop(centre, g.color, 0.5f);
                 if (pierceLeft-- <= 0) { Remove(); return; }

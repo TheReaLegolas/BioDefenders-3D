@@ -298,16 +298,21 @@ namespace PathogenCommander
         /// <summary>Mouse sensitivity slider (saved on this computer, so each student can set it once).</summary>
         void DrawSensitivity(float x, float y, float w)
         {
-            // Two halves: mouse sensitivity, then the sound volume (both saved on this computer).
-            float half = (w - 16 * scale) / 2f;
+            // Three parts: mouse sensitivity, sound volume and screen shake (all saved on this computer).
+            // Shake at 0% also stops head bob, recoil and the field-of-view changes, for players who feel sick.
+            float part = (w - 32 * scale) / 3f;
             float v = GameInput.SensitivityMultiplier;
-            GUI.Label(new Rect(x, y, half * 0.55f, 30 * scale), $"Mouse: {v:0.0}x", small);
-            float nv = GUI.HorizontalSlider(new Rect(x + half * 0.55f, y + 10 * scale, half * 0.45f, 20 * scale), v, 0.2f, 3f);
+            GUI.Label(new Rect(x, y, part * 0.55f, 30 * scale), $"Mouse: {v:0.0}x", small);
+            float nv = GUI.HorizontalSlider(new Rect(x + part * 0.55f, y + 10 * scale, part * 0.45f, 20 * scale), v, 0.2f, 3f);
             if (!Mathf.Approximately(nv, v)) GameInput.SensitivityMultiplier = Mathf.Round(nv * 10f) / 10f;
-            float vx = x + half + 16 * scale, vol = Sfx.Volume;
-            GUI.Label(new Rect(vx, y, half * 0.55f, 30 * scale), $"Sound: {Mathf.RoundToInt(vol * 100)}%", small);
-            float nvol = GUI.HorizontalSlider(new Rect(vx + half * 0.55f, y + 10 * scale, half * 0.45f, 20 * scale), vol, 0f, 1f);
+            float vx = x + part + 16 * scale, vol = Sfx.Volume;
+            GUI.Label(new Rect(vx, y, part * 0.55f, 30 * scale), $"Sound: {Mathf.RoundToInt(vol * 100)}%", small);
+            float nvol = GUI.HorizontalSlider(new Rect(vx + part * 0.55f, y + 10 * scale, part * 0.45f, 20 * scale), vol, 0f, 1f);
             if (!Mathf.Approximately(nvol, vol)) Sfx.Volume = Mathf.Round(nvol * 20f) / 20f;
+            float sx = x + 2f * (part + 16 * scale), shake = CameraShake.Strength;
+            GUI.Label(new Rect(sx, y, part * 0.55f, 30 * scale), $"Shake: {Mathf.RoundToInt(shake * 100)}%", small);
+            float nshake = GUI.HorizontalSlider(new Rect(sx + part * 0.55f, y + 10 * scale, part * 0.45f, 20 * scale), shake, 0f, 1f);
+            if (!Mathf.Approximately(nshake, shake)) CameraShake.Strength = Mathf.Round(nshake * 10f) / 10f;
         }
 
         void DrawDownloadButtons(float x, float y, float w)
@@ -340,12 +345,8 @@ namespace PathogenCommander
                 GUI.color = old;
             }
 
-            // Hurt flash.
-            if (c != null && Time.time - c.LastHurtTime < 0.25f)
-            {
-                var old = GUI.color; GUI.color = new Color(1f, 0f, 0f, 0.25f);
-                GUI.DrawTexture(new Rect(0, 0, W, H), Texture2D.whiteTexture); GUI.color = old;
-            }
+            DrawHurt(c);
+            DrawFloatingTexts();
 
             // Crosshair, with a hit marker: an X when your shot or knife hits, red when it kills.
             GUI.Label(new Rect(W / 2 - 20, H / 2 - 20 * scale, 40, 40 * scale), "+", centered);
@@ -413,8 +414,13 @@ namespace PathogenCommander
             {
                 Panel(new Rect(6 * scale, H - 86 * scale, 300 * scale, 80 * scale));
                 Bar(new Rect(12 * scale, H - 76 * scale, 288 * scale, 16 * scale), c.Health / c.MaxHealth, new Color(0.95f, 0.35f, 0.5f));
-                GUI.Label(new Rect(12 * scale, H - 56 * scale, 288 * scale, 30 * scale),
-                    $"Mutation points: <b>{session.MutationPoints}</b>   (Tab)", small);
+                // The line lights up gold for a moment when you earn a point.
+                if (session.MutationPoints > shownPoints) pointsGainedAt = Time.time;
+                shownPoints = session.MutationPoints;
+                bool fresh = Time.time - pointsGainedAt < 1.2f;
+                GUI.Label(new Rect(12 * scale, H - 56 * scale, 288 * scale, 30 * scale), fresh
+                    ? $"<color=#ffd27a>Mutation points: <b>{session.MutationPoints}</b>  +1!</color>   (Tab)"
+                    : $"Mutation points: <b>{session.MutationPoints}</b>   (Tab)", small);
                 // Progress to the next point: infecting cells and killing immune cells fill it.
                 Bar(new Rect(12 * scale, H - 24 * scale, 288 * scale, 6 * scale), session.PointProgress, new Color(1f, 0.82f, 0.45f));
                 if (!c.IsAlive)
@@ -553,7 +559,111 @@ namespace PathogenCommander
             GUI.Label(new Rect(r.x + 6 * scale, r.y + 18 * scale, bw - 8 * scale, 22 * scale), cd > 0f ? "<color=#999999>HA hook</color>" : "<b>HA hook</b>", nameStyle);
         }
 
-        static Texture2D dropletTexture;
+        static Texture2D dropletTexture, vignetteTexture, markTexture;
+        int shownPoints;
+        float pointsGainedAt = -999f;
+
+        /// <summary>
+        /// Being hurt (game feel): red at the edges of the screen instead of over the whole view, a red mark
+        /// pointing to where the hit came from, and a slow red pulse when health is low.
+        /// </summary>
+        void DrawHurt(Commander c)
+        {
+            if (c == null) return;
+            var old = GUI.color;
+            float since = Time.time - c.LastHurtTime;
+            float a = since < 0.35f ? 0.55f * (1f - since / 0.35f) : 0f;
+            float low = c.IsAlive ? c.Health / Mathf.Max(1f, c.MaxHealth) : 0f;
+            if (c.IsAlive && low < 0.35f) a = Mathf.Max(a, (0.35f - low) / 0.35f * (0.25f + 0.15f * Mathf.Sin(Time.time * 7f)));
+            if (a > 0.01f)
+            {
+                GUI.color = new Color(0.85f, 0f, 0.1f, a);
+                GUI.DrawTexture(new Rect(0, 0, W, H), VignetteTexture(), ScaleMode.StretchToFill);
+            }
+
+            // Direction marks: a red bar around the crosshair, on the side the hit came from.
+            var fwd = c.FlatForward;
+            float radius = Mathf.Min(W, H) * 0.22f;
+            var marks = Commander.HurtMarks;
+            for (int i = marks.Count - 1; i >= 0; i--)
+            {
+                float age = Time.time - marks[i].time;
+                if (age > 1.2f) { marks.RemoveAt(i); continue; }
+                var to = (marks[i].from - c.Position).WithY(0f);
+                if (to.sqrMagnitude < 0.01f) continue;
+                float angle = Vector3.SignedAngle(fwd, to, Vector3.up);   // 0 = ahead, 90 = right, 180 = behind
+                var matrix = GUI.matrix;
+                GUIUtility.RotateAroundPivot(angle, new Vector2(W / 2f, H / 2f));
+                GUI.color = new Color(1f, 0.15f, 0.2f, 0.9f * (1f - age / 1.2f));
+                float mw = 150f * scale, mh = 26f * scale;
+                GUI.DrawTexture(new Rect(W / 2f - mw / 2f, H / 2f - radius - mh / 2f, mw, mh), MarkTexture());
+                GUI.matrix = matrix;
+            }
+            GUI.color = old;
+        }
+
+        /// <summary>"+0.5" floating up from immune cells you killed (Effects.FloatText).</summary>
+        void DrawFloatingTexts()
+        {
+            var cam = Commander.Instance != null ? Commander.Instance.Eye : Camera.main;
+            var texts = Effects.Texts;
+            if (cam == null || texts.Count == 0) return;
+            var style = new GUIStyle(centered) { fontSize = Mathf.RoundToInt(22 * scale), fontStyle = FontStyle.Bold };
+            for (int i = texts.Count - 1; i >= 0; i--)
+            {
+                float t = (Time.time - texts[i].time) / Effects.TextLife;
+                if (t >= 1f) { texts.RemoveAt(i); continue; }
+                var p = cam.WorldToScreenPoint(texts[i].position + Vector3.up * t * 1.2f);
+                if (p.z <= 0f || p.z > 60f) continue;
+                var col = texts[i].color; col.a = 1f - t * t;
+                string hex = ColorUtility.ToHtmlStringRGBA(col);
+                GUI.Label(new Rect(p.x - 60, H - p.y - 16 * scale, 120, 32 * scale), $"<color=#{hex}>{texts[i].text}</color>", style);
+            }
+        }
+
+        /// <summary>Clear in the middle, solid at the edges (drawn once in code).</summary>
+        static Texture2D VignetteTexture()
+        {
+            if (vignetteTexture != null) return vignetteTexture;
+            const int n = 128;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[n * n];
+            for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                float d = Mathf.Sqrt(dx * dx + dy * dy) / 1.414f;
+                float a = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, d));
+                px[y * n + x] = new Color(1f, 1f, 1f, a);
+            }
+            t.SetPixels(px);
+            t.Apply();
+            vignetteTexture = t;
+            return t;
+        }
+
+        /// <summary>A soft curved bar for the damage direction marks.</summary>
+        static Texture2D MarkTexture()
+        {
+            if (markTexture != null) return markTexture;
+            const int w = 96, h = 16;
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color[w * h];
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                float u = (x + 0.5f) / w * 2f - 1f;            // -1..1 along the bar
+                float bend = (1f - u * u) * 0.35f;              // curved like a piece of a ring
+                float v = (y + 0.5f) / h - bend;                // 0 = bottom
+                float across = 1f - Mathf.Abs(v - 0.45f) / 0.3f;
+                float along = 1f - Mathf.Pow(Mathf.Abs(u), 3f);
+                px[y * w + x] = new Color(1f, 1f, 1f, Mathf.Clamp01(across) * Mathf.Clamp01(along));
+            }
+            t.SetPixels(px);
+            t.Apply();
+            markTexture = t;
+            return t;
+        }
 
         /// <summary>Soft blobs, like droplets on a lens (drawn once in code).</summary>
         static Texture2D DropletTexture()

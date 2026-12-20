@@ -45,7 +45,6 @@ namespace PathogenCommander
             instance.restRot = root.transform.localRotation;
             instance.tipRenderer = tip.GetComponent<Renderer>();
             instance.knife = BuildKnife(eye);
-            eye.gameObject.AddComponent<CameraShake>();
         }
 
         public static void Kick() { if (instance != null) instance.kick = 1f; }
@@ -108,30 +107,6 @@ namespace PathogenCommander
                 var s = GameSession.Instance;
                 return s == null || s.Weapons.knifeShowsBlade;
             }
-        }
-    }
-
-    /// <summary>Small camera shake for hits and coughs.</summary>
-    public class CameraShake : MonoBehaviour
-    {
-        static CameraShake instance;
-        float trauma;
-        Vector3 basePos;
-
-        void Awake() { instance = this; basePos = transform.localPosition; }
-
-        public static void Add(float amount)
-        {
-            if (instance != null) instance.trauma = Mathf.Min(1f, instance.trauma + amount);
-        }
-
-        void LateUpdate()
-        {
-            trauma = Mathf.MoveTowards(trauma, 0f, Time.deltaTime * 1.5f);
-            float s = trauma * trauma * 0.25f;
-            transform.localPosition = basePos + new Vector3(
-                (Mathf.PerlinNoise(Time.time * 25f, 0f) - 0.5f) * s,
-                (Mathf.PerlinNoise(0f, Time.time * 25f) - 0.5f) * s, 0f);
         }
     }
 }

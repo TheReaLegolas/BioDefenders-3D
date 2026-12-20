@@ -41,6 +41,8 @@ namespace PathogenCommander
         float pullSpeed, pullUntil;
 
         public bool IsGrounded => body != null && body.isGrounded;
+        /// <summary>How fast the commander is moving (for the head bob and the sprint view).</summary>
+        public Vector3 Velocity => body != null ? body.velocity : Vector3.zero;
         public bool IsPulling => pulling;
         public Vector3 PullTarget => pullTarget;
         /// <summary>Called when a slam hits the ground.</summary>
@@ -87,6 +89,7 @@ namespace PathogenCommander
             if (!IsAlive || pulling) return;
             planarVelocity += push.WithY(0f);
             verticalVelocity = Mathf.Max(verticalVelocity, push.y);
+            if (push.sqrMagnitude > 16f) CameraShake.FovPunch(Mathf.Min(8f, push.magnitude * 0.4f));
         }
 
         /// <summary>Slow down for a while (the strongest slow wins).</summary>
@@ -183,7 +186,7 @@ namespace PathogenCommander
             eyeGo.transform.localPosition = new Vector3(0f, settings.eyeHeight, 0f);
             c.Eye = eyeGo.AddComponent<Camera>();
             c.Eye.nearClipPlane = 0.05f;
-            c.Eye.fieldOfView = 75f;
+            c.Eye.fieldOfView = CameraShake.BaseFov;
             eyeGo.tag = "MainCamera";
             eyeGo.AddComponent<AudioListener>();
 
@@ -217,12 +220,16 @@ namespace PathogenCommander
             if (!IsAlive)
             {
                 if (Time.time >= RespawnAt) Respawn();
-                return;
             }
-
-            Look();
-            Move();
-            Regenerate();
+            else
+            {
+                Look();
+                Move();
+                Regenerate();
+            }
+            // The eye: mouse look plus shake, recoil, head bob, landing dip and field of view.
+            landDip = Mathf.MoveTowards(landDip, 0f, Time.deltaTime * 0.8f);
+            CameraShake.Apply(this, pitch, landDip);
         }
 
         void Look()
@@ -231,7 +238,6 @@ namespace PathogenCommander
             var d = GameInput.LookDelta() * (Settings.lookSensitivity * GameInput.SensitivityMultiplier);
             transform.Rotate(0f, d.x, 0f);
             pitch = Mathf.Clamp(pitch - d.y, -85f, 85f);
-            Eye.transform.localEulerAngles = new Vector3(pitch, 0f, 0f);
         }
 
         void Move()
@@ -290,8 +296,6 @@ namespace PathogenCommander
             bool nowGrounded = body.isGrounded;
             if (nowGrounded && !wasGrounded && verticalVelocity < -4f) landDip = Mathf.Clamp(-verticalVelocity * 0.012f, 0.03f, 0.25f);
             wasGrounded = nowGrounded;
-            landDip = Mathf.MoveTowards(landDip, 0f, dt * 0.8f);
-            Eye.transform.localPosition = new Vector3(0f, s.eyeHeight - landDip, 0f);
 
             // Fell out of the level: back to the front.
             if (transform.position.y < -50f) TeleportTo(GameSession.Instance.RespawnPoint);
@@ -310,8 +314,15 @@ namespace PathogenCommander
             if (!IsAlive) return false;
             Health -= amount;
             LastHurtTime = Time.time;
-            if (amount > 0.5f) Sfx.Play(SfxId.Hurt, 0.7f, 1f, 0.25f);
+            if (amount > 0.5f)
+            {
+                Sfx.Play(SfxId.Hurt, 0.7f, 1f, 0.25f);
+                CameraShake.Add(Mathf.Clamp(amount / Mathf.Max(1f, MaxHealth) * 2f, 0.06f, 0.5f));
+                // Where it came from, for the red marks at the edge of the screen (GameUI).
+                if (hit.source is Component from && from != null) MarkHurt(from.transform.position);
+            }
             if (Health > 0f) return false;
+            CameraShake.Add(0.8f);
 
             IsAlive = false;
             grabbedBy = null;
@@ -319,6 +330,22 @@ namespace PathogenCommander
             RespawnAt = Time.time + Settings.respawnDelay;
             EventBus.Publish(new CommanderDied { position = transform.position });
             return true;
+        }
+
+        /// <summary>The last few hits that came from somewhere (newest last), for the damage direction marks.</summary>
+        public static readonly System.Collections.Generic.List<HurtMark> HurtMarks = new System.Collections.Generic.List<HurtMark>();
+        public struct HurtMark { public Vector3 from; public float time; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { HurtMarks.Clear(); }
+
+        void MarkHurt(Vector3 from)
+        {
+            // Hits from the same cell close together refresh one mark instead of stacking.
+            for (int i = HurtMarks.Count - 1; i >= 0; i--)
+                if ((HurtMarks[i].from - from).sqrMagnitude < 4f) { HurtMarks.RemoveAt(i); break; }
+            HurtMarks.Add(new HurtMark { from = from, time = Time.time });
+            if (HurtMarks.Count > 6) HurtMarks.RemoveAt(0);
         }
 
         void Respawn()

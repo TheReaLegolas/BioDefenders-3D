@@ -174,6 +174,7 @@ namespace PathogenCommander
                     transform.localScale = baseScale * 0.55f;
                     SetMaterial(cfg != null ? cfg.deadCellMaterial : null);
                     Effects.Pop(transform.position, new Color(0.6f, 0.3f, 0.5f), baseScale.x);
+                    Effects.Sparks(transform.position + Vector3.up * baseScale.y * 0.5f, new Color(0.6f, 0.3f, 0.5f), 8, 5f, baseScale.x * 0.15f);
                     // Cells killed by killer T cells are replaced by new healthy cells, so the region's control
                     // falls and the virus has to win it back. Cells the virus burst stay counted as taken.
                     if (s == CellState.Destroyed && cfg != null && cfg.rules.cellRegrowTime > 0f)
@@ -205,6 +206,8 @@ namespace PathogenCommander
                     var unit = Army.Spawn(InfectedBy, spawnAt);
                     if (unit != null)
                     {
+                        // A small bud on the cell's surface: new flu viruses leave the cell by budding.
+                        Effects.Pop(spawnAt, InfectedBy.color, InfectedBy.size * 0.8f);
                         // New viruses wait here; the commander collects them with recall (right click).
                         // Your ammo only grows if you keep infecting cells and collecting what they release.
                         unit.Wait();
