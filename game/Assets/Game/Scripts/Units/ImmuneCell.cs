@@ -54,6 +54,8 @@ namespace PathogenCommander
 
             if (Time.time < busyUntil) { Stop(); return; }
 
+            if (Definition.behavior == ImmuneBehavior.Carrier) { CarrierUpdate(); return; }
+            Summon();
             if (UpdateAttack()) return;
 
             if (Time.time >= nextThink)
@@ -157,6 +159,76 @@ namespace PathogenCommander
 
             busyUntil = Time.time + (Definition.behavior == ImmuneBehavior.Phagocyte ? Definition.digestTime : Definition.attackCooldown);
             if (!t.IsAlive) target = null;
+        }
+
+        // ---------- Dendritic cell: the carry mechanic (section 12.3) ----------
+
+        public bool CarryingSample { get; private set; }
+        Vector3 exitPoint;
+        float nextCarrierThink, nextTrail;
+
+        void CarrierUpdate()
+        {
+            if (!CarryingSample)
+            {
+                // Look for a piece of the virus: a free virus or an infected cell.
+                if (Time.time < nextCarrierThink) return;
+                nextCarrierThink = Time.time + 0.3f;
+                var pos = transform.position;
+                Vector3? sample = null;
+                var u = Nearest<Unit>(Unit.Red, pos, Definition.aggroRadius, NotFlying);
+                if (u != null) sample = u.Position;
+                var cell = HostCell.NearestInfected(pos, Definition.aggroRadius);
+                if (cell != null && (sample == null || (cell.Position - pos).sqrMagnitude < (sample.Value - pos).sqrMagnitude)) sample = cell.Position;
+                if (sample == null) { Roam(); return; }
+                if ((sample.Value - pos).WithY(0f).magnitude <= Definition.attackRange + 0.8f)
+                {
+                    CarryingSample = true;
+                    exitPoint = BodyEvents.LymphExit(pos);
+                    SetSpeedMultiplier(1.25f);
+                    Effects.Pop(sample.Value, new Color(1f, 0.85f, 1f), 0.8f);
+                    if (BodyEvents.Instance != null) BodyEvents.Instance.SampleTaken(this);
+                    MoveTo(exitPoint);
+                    return;
+                }
+                MoveTo(sample.Value);
+                return;
+            }
+
+            // Run for the lymph node, leaving a glowing trail so you can follow it.
+            if (Time.time >= nextTrail) { nextTrail = Time.time + 0.25f; Effects.Pop(transform.position, new Color(1f, 0.85f, 1f), 0.35f); }
+            if (Time.time >= nextCarrierThink) { nextCarrierThink = Time.time + 0.5f; MoveTo(exitPoint); }
+            if ((exitPoint - transform.position).WithY(0f).sqrMagnitude < 4f)
+            {
+                CarryingSample = false;
+                if (BodyEvents.Instance != null) BodyEvents.Instance.SampleDelivered();
+                Remove();
+            }
+        }
+
+        // ---------- Bosses call for help ----------
+
+        float nextSummon;
+
+        void Summon()
+        {
+            var d = Definition;
+            if (d.summonUnit == null || d.summonCount <= 0) return;
+            if (nextSummon == 0f) nextSummon = Time.time + d.summonInterval * 0.5f;
+            if (Time.time < nextSummon) return;
+            var c = Commander.Instance;
+            if (c == null || !c.IsAlive || (c.Position - transform.position).sqrMagnitude > d.aggroRadius * d.aggroRadius * 4f) return;
+            nextSummon = Time.time + d.summonInterval;
+            var waves = GameSession.Instance != null ? GameSession.Instance.Waves : null;
+            if (waves == null) return;
+            // Macrophages release signals (cytokines) that call neutrophils to the spot.
+            for (int i = 0; i < d.summonCount; i++)
+            {
+                var off = Random.insideUnitSphere.WithY(0f).normalized * (d.size * 0.7f + 1.5f);
+                var n = waves.SpawnImmune(d.summonUnit, transform.position + off);
+                if (n != null) Effects.Pop(n.transform.position, d.summonUnit.color, 1f);
+            }
+            Radio.Say($"The {d.displayName.ToLower()} is calling neutrophils!");
         }
 
         static float Notice => GameSession.Instance != null ? GameSession.Instance.Mods.NoticeFactor : 1f;

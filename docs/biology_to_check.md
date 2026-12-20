@@ -89,3 +89,13 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 57 | Airway mucus is a sticky gel that can form strands. | Hanging mucus strands that slow you. | |
 | 58 | Fast-moving air over the wet airway lining breaks it into tiny droplets (how flu droplets form). | Droplet clouds that blur your view. | |
 
+## Added in step 2.2b (act 3)
+
+| # | Fact | Where the game uses it | Check |
+|---|---|---|---|
+| 59 | A higher body temperature (fever) slows how fast the flu virus copies itself. | Fever: infected cells make viruses at 60% speed. | |
+| 60 | The temperatures used: fever starts at about 38.3 °C and can rise to about 40 °C with flu. | Fever ticker lines. | |
+| 61 | Catching (killing) the dendritic cell before it reaches the lymph node delays the adaptive response; some real viruses interfere with this step. | Each caught dendritic cell delays adaptive cells by a day (also fact 19). | |
+| 62 | Macrophages release signals (cytokines) that call neutrophils to the place of infection. | The boss calls neutrophils. | |
+| 63 | The boss is a "giant" alveolar macrophage: real alveolar macrophages are much smaller; the size is a game exaggeration. Please check that this is acceptable. | Air-sac boss. | |
+

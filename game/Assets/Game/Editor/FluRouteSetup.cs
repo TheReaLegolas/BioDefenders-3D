@@ -109,6 +109,22 @@ namespace PathogenCommander.EditorTools
                 u.shotDamage = 10f; u.grabSeconds = 2.5f; u.pointsOnKill = 1f;
             });
 
+            // The act 3 boss (step 2.2b): a giant alveolar macrophage that guards the air sacs and calls neutrophils.
+            var boss = CoreTestSetup.Asset<UnitDefinition>($"{units}/Giant alveolar macrophage (boss).asset", u =>
+            {
+                u.displayName = "Giant alveolar macrophage"; u.formId = "boss_alveolar_macrophage";
+                u.team = Team.Blue; u.microbeType = MicrobeType.Immune; u.behavior = ImmuneBehavior.Phagocyte;
+                u.color = new Color(1f, 0.92f, 0.8f); u.size = 4.2f; u.isBoss = true;
+                u.maxHealth = 800f; u.moveSpeed = 2.4f;
+                u.damageType = DamageType.Phagocytosis; u.damage = 999f; u.attackRange = 3.6f; u.digestTime = 0.5f; u.aggroRadius = 20f;
+                u.attack = EnemyAttack.Grab; u.attackReach = 4.8f; u.attackWindup = 0.7f; u.attackRecharge = 5f;
+                u.shotDamage = 14f; u.grabSeconds = 2.5f;
+                u.summonUnit = AssetDatabase.LoadAssetAtPath<UnitDefinition>($"{units}/Neutrophil.asset");
+                u.summonCount = 3; u.summonInterval = 14f;
+                u.pointsOnKill = 5f; u.dataVersion = 1;
+                u.cardText = "Giant alveolar macrophage. The boss of the air sacs: it swallows viruses, grabs you, and calls neutrophils. The slam only hurts it.";
+            });
+
             // The flu mutation tree (section 8.4, from v3). Effects are in MutationDefinition.
             string md = dir + "/Mutations";
             var mMutant = CoreTestSetup.Asset<MutationDefinition>($"{md}/Mutant virus.asset", m => { m.displayName = "Mutant virus"; m.id = "mutant_virus"; m.cost = 2; m.unlocksForm = mutant; });
@@ -207,6 +223,7 @@ namespace PathogenCommander.EditorTools
             // Bring an existing config up to date without touching what the team tuned: add what's missing.
             bool changed = false;
             if (config.weapons == null) { config.weapons = weapons; changed = true; }
+            if (config.boss == null) { config.boss = boss; changed = true; }
             // The old weapon cards (before playtest 6) come out of the mutation screen.
             if (config.mutations.RemoveAll(m => m == null || m.unlocksWeapon != WeaponKind.None) > 0) changed = true;
             foreach (var m in new[] { aM1, aGlycan, aPax })

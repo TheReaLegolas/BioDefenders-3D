@@ -199,7 +199,7 @@ namespace PathogenCommander
                 Radio.Say($"No {def.displayName.ToLower()} with me: firing {firedDef.displayName.ToLower()} instead.");
             }
             nextFire = Time.time + g.cooldown;
-            Effects.Pop(Muzzle, g.color, g.pellets > 1 ? 0.55f : 0.35f);   // muzzle flash
+            Effects.Pop(Muzzle + commander.Eye.transform.forward * 0.4f, g.color, g.pellets > 1 ? 0.3f : 0.2f);   // muzzle flash
             CommanderLauncher.Kick();
             if (g.pellets > 1) CameraShake.Add(0.12f);
         }
@@ -233,8 +233,10 @@ namespace PathogenCommander
             {
                 var to = u.transform.position - origin; to.y = 0f;
                 float d = to.magnitude;
-                if (d > s.meleeRange + u.Definition.size * 0.5f) continue;
-                if (d > 0.01f && Vector3.Dot(to / d, fwd) < cos) continue;
+                // The cell holding you is always in reach, wherever you look.
+                bool grabber = u == commander.GrabbedBy;
+                if (!grabber && d > s.meleeRange + u.Definition.size * 0.5f) continue;
+                if (!grabber && d > 0.01f && Vector3.Dot(to / d, fwd) < cos) continue;
                 Damage.Deal(u, new DamageInfo(DamageType.Physical, s.meleeDamage * (heavy ? s.comboDamageMultiplier : 1f), commander));
                 Effects.Hit(!u.IsAlive);
                 // A hit cell lets go: it stops eating your units and gets knocked back.

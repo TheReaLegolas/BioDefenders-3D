@@ -279,12 +279,12 @@ Since playtest 6 the immune cells fight back like enemies in a shooter (section 
 |---|---|---|
 | **Macrophage** | Big, slow; **swallows** any pathogen it reaches | Phagocytosis |
 | **Neutrophil** | Fast, short-lived, first to arrive | Neutrophils are first responders |
-| **Dendritic cell** | Grabs a piece of a pathogen and runs to the lymph node (section 12.3) | Antigen presentation starts adaptive immunity |
+| **Dendritic cell** | Grabs a piece of a pathogen and runs to the lymph node (section 12.3). From day 2, one per wave | Antigen presentation starts adaptive immunity |
 | **Mucus + cilia** | A moving floor that pushes you back out. Sticky **strands** hang from the roof and slow you (NA spray cuts them), and **droplet clouds** float in the air and blur your view (playtest 6) | Mucociliary clearance; mucus is sticky and gel-like; moving air breaks the wet lining into droplets |
 | **Stomach acid** | Pools that destroy units | Stomach acid barrier |
 | **Good gut bacteria** | Already occupy space; hard to settle | Microbiota competition |
 | **Clotting** | Closes passages in the wound | Blood clotting |
-| **Fever** (global) | Slows your units | Fever slows pathogen replication |
+| **Fever** (global) | From act 3 (built in 2.2b): infected cells make viruses at 60% speed; the temperature rises every day (38.3 °C up to 40 °C) | A higher body temperature slows how fast the virus copies itself |
 | **Cough / sneeze** (global, airways) | Throws out part of the army. The more the airway is infected, the more often | Reflex clearance |
 | **Interferon** (flu) | A newly infected cell warns its neighbors, which resist infection for a while | Interferon response |
 
@@ -317,7 +317,7 @@ Immune cells give mutation points when they die: antibodies 0.05, neutrophils 0.
 - ❌ "Block the vaccine on its way" stays **removed** (biologically wrong; could read as anti-vaccine).
 
 ### 9.5 Medication events
-- **Antibiotic:** heavy damage to bacteria, good gut bacteria included. **No effect on viruses**; on virus routes the event happens, nothing changes, and the ticker jokes about it.
+- **Antibiotic:** heavy damage to bacteria, good gut bacteria included. **No effect on viruses**; on virus routes the event happens, nothing changes, and the ticker jokes about it. *Built for flu in 2.2b:* at the start of day 4's calm, pills rain down, the antibiotic hits every unit through the shared damage rules (0 damage to viruses), and the radio says why.
 - **Not used:** the message "stopping antibiotics early causes resistance." Current medical advice on this is changing, so the game doesn't teach it.
 
 ---
@@ -339,7 +339,7 @@ Immune cells give mutation points when they die: antibodies 0.05, neutrophils 0.
 |---|---|---|
 | 1. The nose | Nostril → Nasal cavity → Back of the nose | Nose hairs; three ridges (turbinates); mucus floor sweeping you out |
 | 2. The throat | Throat → Voice box → Windpipe | Lead 14 viruses through the narrow voice box while it coughs; the mucus escalator carries you back up |
-| 3. The lungs | Bronchi → Bronchioles → Air sacs | Left and right branches, the right one wider; more macrophages in the air sacs; boss wave |
+| 3. The lungs | Bronchi → Bronchioles → Air sacs | Left and right branches, the right one wider; more macrophages in the air sacs; **boss:** a giant alveolar macrophage appears when you reach the air sacs, grabs you, calls neutrophils every 14 s, and the air sacs can't be taken while it lives (built in 2.2b) |
 
 - Each area has a symptom line for Ali: sneezing, stuffy nose, sore throat, hoarse voice, dry cough, tight chest, short of breath, in bed.
 
@@ -383,7 +383,7 @@ Kept from v3 as plans: norovirus (hand washing, survives stomach acid, vomiting 
 ### 12.3 The carry mechanic (Planned)
 Real biology: **dendritic cells grab a piece of the pathogen and carry it to the lymph node**, which starts the adaptive response.
 - **Defense:** the player grabs a sample (E), runs it to the lymph node while enemies chase them, and unlocks antibodies for that form.
-- **Attack:** a dendritic cell grabs a sample and runs for the lymph node. **Catch it** and you delay the antibodies.
+- **Attack (built in 2.2b):** a dendritic cell grabs a sample (a free virus or an infected cell) and runs for the lymph node, leaving a pink trail; a pink arrow and the distance show on screen. **Catch it** and the adaptive cells (killer T, antibodies, plasma cells) come a day later, up to 3 days. If it escapes, they come on time.
 - It teaches **why adaptive immunity takes days**, through play. *(Goes on `biology_to_check.md`, together with the fact that some real viruses interfere with this step.)*
 
 ---
@@ -571,7 +571,7 @@ Ask for every new mechanic:
 |---|---|
 | v3 2D prototype (Godot) | Built and online. Not continued. |
 | Engine test (`game/Assets/EngineTest`, see `docs/engine-test.md`) | **Passed** on an Apple M4 Mac (19 December 2026). Editor: about 940 units at 159 fps. **Web build (9.6 MB): 60 fps (the browser's limit) with up to 1000 units in both Chrome and Safari.** Chrome showed the first frame 3.0 s after opening the page (served from the same Mac). Still to check: load time from GitHub Pages over school Wi-Fi. |
-| v4 3D game (Unity) | **Step 1, core systems: first version built** (`game/Assets/Game`, see `docs/contracts.md`). Commander, fire/recall/hold, damage, regions with retreat, waves with calm and cough, mutation shop, data logging with CSV/JSON download, grey-box test map (menu **Pathogen Commander → Core**). Playtested and tuned. **Step 2.1, flu route: built** (menu **Pathogen Commander → Flu**): 9 areas in 3 acts going downhill, act banners, Ali's symptoms, nose hairs, mucus escalator, interferon, resident alveolar macrophages, the 9-choice flu mutation tree. Playtests 1-5 fixes (throws, fleeing, E to gather, Tab pause, reinforcements, momentum, body map, mutation screen in columns). **Step 2.2 started:** after playtest 6 the combat was rebuilt (2.2a): four guns that shoot your viruses, specials on right click, F strain switch, knife, points from infecting and killing (section 8.6). Then (2.2a, pushes 2-3) the immune cells got shooter-style attacks (section 9.2a), the Armour column, a harder knife, procedural animation, hit markers, mucus strands and droplet clouds. Then 2.2b: fever, antibiotic event, dendritic cell, air-sac boss; then 2.3 (cards, news, balance). |
+| v4 3D game (Unity) | **Step 1, core systems: first version built** (`game/Assets/Game`, see `docs/contracts.md`). Commander, fire/recall/hold, damage, regions with retreat, waves with calm and cough, mutation shop, data logging with CSV/JSON download, grey-box test map (menu **Pathogen Commander → Core**). Playtested and tuned. **Step 2.1, flu route: built** (menu **Pathogen Commander → Flu**): 9 areas in 3 acts going downhill, act banners, Ali's symptoms, nose hairs, mucus escalator, interferon, resident alveolar macrophages, the 9-choice flu mutation tree. Playtests 1-5 fixes (throws, fleeing, E to gather, Tab pause, reinforcements, momentum, body map, mutation screen in columns). **Step 2.2 started:** after playtest 6 the combat was rebuilt (2.2a): four guns that shoot your viruses, specials on right click, F strain switch, knife, points from infecting and killing (section 8.6). Then (2.2a, pushes 2-3) the immune cells got shooter-style attacks (section 9.2a), the Armour column, a harder knife, procedural animation, hit markers, mucus strands and droplet clouds. **Step 2.2b built:** fever from act 3, the antibiotic event (day 4), dendritic cells you can catch to delay adaptive immunity, the air-sac boss. Next: 2.3 (cards, news, balance). |
 | Design | This document |
 | Biology check and teacher review | Not done |
 

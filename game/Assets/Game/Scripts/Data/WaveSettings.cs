@@ -42,6 +42,27 @@ namespace PathogenCommander
         public UnitDefinition vaccineAntibody;
         public int vaccineAntibodyCount = 4;
 
+        [Header("Adaptive immunity and the dendritic cell (sections 7.4, 12.3)")]
+        [Tooltip("Wave entries from this day on are adaptive (killer T, antibodies, plasma cells); catching a dendritic cell delays them.")]
+        public int adaptiveFromDay = 5;
+        [Tooltip("The dendritic cell (leave empty for none).")]
+        public UnitDefinition dendriticUnit;
+        public int dendriticFromDay = 2;
+        [Tooltip("Days the adaptive cells come later for each dendritic cell you catch with a sample.")]
+        public int delayPerCatch = 1;
+        public int maxAdaptiveDelay = 3;
+
+        [Header("Fever and medicine (section 9.1, 9.5)")]
+        [Tooltip("Fever starts when the front reaches this act.")]
+        public int feverFromAct = 3;
+        [Tooltip("During fever, infected cells make viruses this much slower (0.6 = at 60% speed).")]
+        public float feverFactorySpeed = 0.6f;
+        public float feverStartTemperature = 38.3f;
+        public float feverRisePerDay = 0.4f;
+        public float feverMaxTemperature = 40f;
+        [Tooltip("The doctor gives Ali antibiotics at the start of this day's calm (0 = never). On a virus route nothing happens.")]
+        public int antibioticDay = 4;
+
         [Header("Cough (airway routes, section 9.1)")]
         public bool coughEnabled = true;
         public int coughFromDay = 2;

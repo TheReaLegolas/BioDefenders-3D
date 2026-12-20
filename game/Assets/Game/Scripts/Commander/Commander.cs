@@ -76,6 +76,7 @@ namespace PathogenCommander
         /// <summary>Max health with armour (M1 matrix).</summary>
         public float MaxHealth => Settings.maxHealth + (GameSession.Instance != null ? Mathf.Max(0f, GameSession.Instance.Mods.commanderHealthBonus) : 0f);
         public bool IsGrabbed => grabbedBy != null;
+        public Unit GrabbedBy => grabbedBy;
         public void Heal(float amount) { if (IsAlive) Health = Mathf.Min(MaxHealth, Health + amount); }
         /// <summary>1 = normal speed. Lower while a NET or mucus strand holds you.</summary>
         public float SpeedFactor => Time.time < slowUntil ? slowFactor : 1f;

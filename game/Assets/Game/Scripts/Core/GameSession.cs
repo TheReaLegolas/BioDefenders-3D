@@ -50,6 +50,8 @@ namespace PathogenCommander
         {
             Instance = this;
             Waves = GetComponent<WaveDirector>();
+            // Fever, antibiotics, dendritic cells and the boss (step 2.2b); added here so existing scenes get it too.
+            if (GetComponent<BodyEvents>() == null) gameObject.AddComponent<BodyEvents>();
             UnitRoot = new GameObject("Army").transform;
             ImmuneRoot = new GameObject("Immune system").transform;
         }

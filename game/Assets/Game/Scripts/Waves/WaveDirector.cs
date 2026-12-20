@@ -17,6 +17,13 @@ namespace PathogenCommander
         public float PhaseEndsAt { get; private set; }
         public int WaveRemaining => waveAlive.Count + toSpawn.Count;
         public int WavesSurvived { get; private set; }
+        /// <summary>Days the adaptive cells come later, from dendritic cells you caught (section 12.3).</summary>
+        public int AdaptiveDelay { get; private set; }
+
+        public void DelayAdaptive(int days) => AdaptiveDelay = Mathf.Clamp(AdaptiveDelay + days, 0, settings.maxAdaptiveDelay);
+
+        /// <summary>The first day an entry appears, after any delay from caught dendritic cells.</summary>
+        public int FirstDayOf(WaveEntry e) => e.firstDay >= settings.adaptiveFromDay ? e.firstDay + AdaptiveDelay : e.firstDay;
 
         GameSession session;
         WaveSettings settings;
@@ -75,8 +82,9 @@ namespace PathogenCommander
             var list = new List<(UnitDefinition, bool)>();
             foreach (var e in settings.entries)
             {
-                if (e.unit == null || Day < e.firstDay) continue;
-                int n = Mathf.Min(e.maxCount, e.baseCount + Mathf.FloorToInt(e.extraPerDay * (Day - e.firstDay)));
+                int first = FirstDayOf(e);
+                if (e.unit == null || Day < first) continue;
+                int n = Mathf.Min(e.maxCount, e.baseCount + Mathf.FloorToInt(e.extraPerDay * (Day - first)));
                 for (int i = 0; i < n; i++) list.Add((e.unit, false));
             }
             // Vaccinated Ali: antibodies against the normal form are there from day one (section 9.4).
@@ -88,6 +96,14 @@ namespace PathogenCommander
             foreach (var x in list) toSpawn.Enqueue(x);
 
             EventBus.Publish(new WaveStarted { day = Day, enemyCount = list.Count });
+
+            // A dendritic cell comes with the wave, looking for a sample to carry to the lymph node (section 12.3).
+            if (settings.dendriticUnit != null && Day >= settings.dendriticFromDay)
+            {
+                var dc = SpawnImmune(settings.dendriticUnit, SpawnPoint());
+                if (dc != null && seenBefore.Add(settings.dendriticUnit))
+                    EventBus.Publish(new RadioMessage { text = $"{settings.dendriticUnit.displayName} incoming! If it grabs a sample, catch it." });
+            }
             nextSpawn = Time.time;
             nextCoughCheck = Time.time + settings.coughCheckInterval;
         }
@@ -126,7 +142,7 @@ namespace PathogenCommander
             return r.transform.position;
         }
 
-        public ImmuneCell SpawnImmune(UnitDefinition def, Vector3 position)
+        public ImmuneCell SpawnImmune(UnitDefinition def, Vector3 position, bool dayGrowth = true)
         {
             if (!NavMesh.SamplePosition(position, out var hit, 6f, NavMesh.AllAreas)) return null;
             var go = new GameObject(def.displayName);
@@ -136,7 +152,7 @@ namespace PathogenCommander
             var cell = go.AddComponent<ImmuneCell>();
             // The body grows stronger every day (section 7.4).
             var s = settings != null ? settings : session.Config.waves;
-            cell.Init(def, 1f + s.healthGrowthPerDay * Mathf.Max(0, Day - 1));
+            cell.Init(def, dayGrowth ? 1f + s.healthGrowthPerDay * Mathf.Max(0, Day - 1) : 1f);
             return cell;
         }
 

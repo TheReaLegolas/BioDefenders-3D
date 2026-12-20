@@ -24,6 +24,10 @@ namespace PathogenCommander
         [Tooltip("The mutation shop (Tab).")]
         public List<MutationDefinition> mutations = new List<MutationDefinition>();
 
+        [Header("Boss (section 6.1, act 3)")]
+        [Tooltip("Appears when the front reaches the last region, and guards it: the region can't be taken while it lives.")]
+        public UnitDefinition boss;
+
         [Header("Placeholder materials (filled in by the setup menu)")]
         public Material unitMaterial;
         public Material cellMaterial;

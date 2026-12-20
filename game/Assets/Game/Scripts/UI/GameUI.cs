@@ -49,6 +49,7 @@ namespace PathogenCommander
         void OnEnable()
         {
             EventBus.Subscribe<RadioMessage>(OnRadio);
+            EventBus.Subscribe<BannerMessage>(OnBanner);
             EventBus.Subscribe<TickerMessage>(OnTicker);
             EventBus.Subscribe<MatchEnded>(OnEnded);
             EventBus.Subscribe<RetreatStarted>(OnRetreat);
@@ -62,6 +63,7 @@ namespace PathogenCommander
         void OnDisable()
         {
             EventBus.Unsubscribe<RadioMessage>(OnRadio);
+            EventBus.Unsubscribe<BannerMessage>(OnBanner);
             EventBus.Unsubscribe<TickerMessage>(OnTicker);
             EventBus.Unsubscribe<MatchEnded>(OnEnded);
             EventBus.Unsubscribe<RetreatStarted>(OnRetreat);
@@ -77,6 +79,7 @@ namespace PathogenCommander
 
         void OnRadio(RadioMessage e) { radioText = e.text; radioUntil = Time.unscaledTime + 4f; }
         void OnTicker(TickerMessage e) => tickerQueue.Enqueue(e.text);
+        void OnBanner(BannerMessage e) => Banner(e.main, e.sub);
         void OnRetreat(RetreatStarted e) => Banner("RETREAT!", $"Fall back to the {e.to.displayName.ToLower()}");
         int lastAct = 1;
 
@@ -428,6 +431,7 @@ namespace PathogenCommander
             DrawBodyMap(c);
             DrawWeaponBar(c);
             DrawUnderAttackArrow(c);
+            DrawActThree(c);
         }
 
         // ---------- Weapon bar (bottom centre): key, name, cooldown ----------
@@ -602,6 +606,51 @@ namespace PathogenCommander
         }
 
         /// <summary>An arrow at the screen edge toward units of yours that were just hit (section 5).</summary>
+        // ---------- Act 3: boss bar, fever, dendritic cell on the run (step 2.2b) ----------
+
+        void DrawActThree(Commander c)
+        {
+            var body = BodyEvents.Instance;
+            if (body == null) return;
+
+            // Boss health, under the day panel.
+            var boss = body.Boss;
+            if (boss != null && boss.IsAlive)
+            {
+                float bw = 520 * scale, bx = W / 2 - bw / 2, by = 86 * scale;
+                Panel(new Rect(bx - 6, by - 4, bw + 12, 46 * scale));
+                GUI.Label(new Rect(bx, by - 2, bw, 22 * scale), $"<b>{boss.Definition.displayName}</b>", centered);
+                Bar(new Rect(bx, by + 22 * scale, bw, 14 * scale), boss.Health / boss.MaxHealth, new Color(1f, 0.35f, 0.3f));
+            }
+
+            // Fever, under the day panel (and under the boss bar if there is one).
+            if (body.FeverOn)
+                GUI.Label(new Rect(W / 2 - 260 * scale, (boss != null && boss.IsAlive ? 136 : 84) * scale, 520 * scale, 24 * scale),
+                    $"<color=#ff9a6a>Fever {body.Temperature:0.0} C: cells copy viruses slower</color>", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
+
+            // A dendritic cell carrying a sample: a pink arrow and how far it is.
+            if (c == null || !c.IsAlive) return;
+            ImmuneCell runner = null;
+            float best = float.MaxValue;
+            foreach (var u in Unit.Blue)
+                if (u is ImmuneCell ic && ic.CarryingSample)
+                {
+                    float d = (ic.transform.position - c.transform.position).sqrMagnitude;
+                    if (d < best) { best = d; runner = ic; }
+                }
+            if (runner == null) return;
+            var to = runner.transform.position - c.transform.position; to.y = 0f;
+            GUI.Label(new Rect(0, H * 0.18f, W, 30 * scale), $"<color=#ffb3ff>Dendritic cell with a sample: {Mathf.RoundToInt(to.magnitude)} m. Catch it!</color>", centered);
+            if (to.magnitude < 6f) return;
+            var local = c.transform.InverseTransformDirection(to.normalized);
+            float angle = Mathf.Atan2(local.x, local.z) * Mathf.Rad2Deg;
+            var pos = new Vector2(W / 2, H / 2) + new Vector2(Mathf.Sin(angle * Mathf.Deg2Rad), -Mathf.Cos(angle * Mathf.Deg2Rad)) * (H * 0.3f);
+            var m = GUI.matrix;
+            GUIUtility.RotateAroundPivot(angle, pos);
+            GUI.Label(new Rect(pos.x - 30, pos.y - 30, 60, 60), "<color=#ff8cff>^</color>", big);
+            GUI.matrix = m;
+        }
+
         void DrawUnderAttackArrow(Commander c)
         {
             if (c == null || !c.IsAlive) return;

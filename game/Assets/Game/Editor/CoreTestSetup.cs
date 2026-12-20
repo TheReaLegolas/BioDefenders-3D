@@ -200,6 +200,17 @@ namespace PathogenCommander.EditorTools
                 u.cardText = "Mast cell. It sits in the airway lining and releases histamine: the tissue swells and throws you back. Keep moving.";
             });
 
+            // Step 2.2b: the dendritic cell carries a sample to the lymph node (section 12.3).
+            var dendritic = Asset<UnitDefinition>($"{UnitDir}/Dendritic cell.asset", u =>
+            {
+                u.displayName = "Dendritic cell"; u.formId = "dendritic_cell";
+                u.team = Team.Blue; u.microbeType = MicrobeType.Immune; u.behavior = ImmuneBehavior.Carrier;
+                u.color = new Color(1f, 0.78f, 0.95f); u.size = 1.1f;
+                u.maxHealth = 30f; u.moveSpeed = 6f; u.aggroRadius = 45f; u.attackRange = 1.6f;
+                u.damage = 0f; u.pointsOnKill = 1f; u.dataVersion = 1;
+                u.cardText = "Dendritic cell. It grabs a piece of the virus and runs to the lymph node, where the body learns your shape. Catch it to delay the antibodies.";
+            });
+
             Upgrade(neutrophil, u =>
             {
                 u.attack = EnemyAttack.GranuleBurst; u.attackReach = 9f; u.attackWindup = 0.45f; u.attackRecharge = 2.6f;
@@ -258,6 +269,7 @@ namespace PathogenCommander.EditorTools
             { waves.entries.Add(new WaveEntry { unit = mast, firstDay = 2, baseCount = 1, extraPerDay = 0.5f, maxCount = 6 }); wavesChanged = true; }
             if (!waves.entries.Exists(e => e.unit == plasma))
             { waves.entries.Add(new WaveEntry { unit = plasma, firstDay = 6, baseCount = 2, extraPerDay = 0.7f, maxCount = 8 }); wavesChanged = true; }
+            if (waves.dendriticUnit == null) { waves.dendriticUnit = dendritic; wavesChanged = true; }
             if (wavesChanged) EditorUtility.SetDirty(waves);
             // F switches strain now (playtest 6), not key 2.
             if (mutantMutation.description != null && mutantMutation.description.Contains("Key 2."))

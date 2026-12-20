@@ -41,6 +41,10 @@ namespace PathogenCommander
             EventBus.Subscribe<CoughHappened>(OnCough);
             EventBus.Subscribe<CommanderDied>(OnCommanderDied);
             EventBus.Subscribe<MutationBought>(OnMutation);
+            EventBus.Subscribe<DendriticCaught>(OnDendriticCaught);
+            EventBus.Subscribe<DendriticEscaped>(OnDendriticEscaped);
+            EventBus.Subscribe<AntibioticGiven>(OnAntibiotic);
+            EventBus.Subscribe<BossDefeated>(OnBoss);
         }
 
         void OnDisable()
@@ -57,6 +61,10 @@ namespace PathogenCommander
             EventBus.Unsubscribe<CoughHappened>(OnCough);
             EventBus.Unsubscribe<CommanderDied>(OnCommanderDied);
             EventBus.Unsubscribe<MutationBought>(OnMutation);
+            EventBus.Unsubscribe<DendriticCaught>(OnDendriticCaught);
+            EventBus.Unsubscribe<DendriticEscaped>(OnDendriticEscaped);
+            EventBus.Unsubscribe<AntibioticGiven>(OnAntibiotic);
+            EventBus.Unsubscribe<BossDefeated>(OnBoss);
         }
 
         void OnStarted(MatchStarted e)
@@ -102,6 +110,10 @@ namespace PathogenCommander
         void OnCough(CoughHappened e) { if (Current != null) Current.coughs++; }
         void OnCommanderDied(CommanderDied e) { if (Current != null) Current.commanderDeaths++; }
         void OnMutation(MutationBought e) { if (Current != null) Current.mutationsBought.Add(e.mutation.id); }
+        void OnDendriticCaught(DendriticCaught e) { if (Current != null) Current.dendriticCellsCaught++; }
+        void OnDendriticEscaped(DendriticEscaped e) { if (Current != null) Current.dendriticCellsEscaped++; }
+        void OnAntibiotic(AntibioticGiven e) { if (Current != null) Current.antibioticEventSeen = true; }
+        void OnBoss(BossDefeated e) { if (Current != null) Current.bossDefeated = true; }
 
         void OnEnded(MatchEnded e)
         {
@@ -168,7 +180,8 @@ namespace PathogenCommander
             var sb = new StringBuilder();
             sb.AppendLine("participant_code,match_number,started_at,coop,mode,route,vaccinated,result,result_reason,duration_s,waves_survived,day_reached," +
                           "regions_captured,regions_lost,retreats,furthest_region,units_fired,forms_fired,mutant_vs_vaccinated,mutations," +
-                          "cells_infected,factories_destroyed_by_killer_t,units_lost,coughs,commander_deaths,dendritic_caught,cards_shown,sepsis_found,game_version");
+                          "cells_infected,factories_destroyed_by_killer_t,units_lost,coughs,commander_deaths,dendritic_caught,cards_shown,sepsis_found,game_version," +
+                          "dendritic_escaped,antibiotic_event,boss_defeated");
             var inv = CultureInfo.InvariantCulture;
             foreach (var m in list.matches)
             {
@@ -183,7 +196,8 @@ namespace PathogenCommander
                   .Append(Q(string.Join(";", m.mutationsBought))).Append(',')
                   .Append(m.cellsInfected).Append(',').Append(m.factoriesDestroyedByKillerT).Append(',').Append(m.unitsLostToImmuneSystem).Append(',')
                   .Append(m.coughs).Append(',').Append(m.commanderDeaths).Append(',').Append(m.dendriticCellsCaught).Append(',').Append(m.cardsShown).Append(',')
-                  .Append(m.sepsisRouteFound ? 1 : 0).Append(',').Append(Q(m.gameVersion)).AppendLine();
+                  .Append(m.sepsisRouteFound ? 1 : 0).Append(',').Append(Q(m.gameVersion)).Append(',')
+                  .Append(m.dendriticCellsEscaped).Append(',').Append(m.antibioticEventSeen ? 1 : 0).Append(',').Append(m.bossDefeated ? 1 : 0).AppendLine();
             }
             return sb.ToString();
         }

@@ -34,6 +34,17 @@ namespace PathogenCommander
 
     /// <summary>A short line from your own commander ("Macrophage incoming!").</summary>
     public struct RadioMessage { public string text; }
+    /// <summary>A big line across the screen (GameUI).</summary>
+    public struct BannerMessage { public string main, sub; }
+
+    // Act 3 and medicine (step 2.2b)
+    public struct FeverChanged { public float temperature; }
+    public struct AntibioticGiven { public int unitsHurt; }
+    public struct BossAppeared { public ImmuneCell boss; }
+    public struct BossDefeated { public UnitDefinition boss; }
+    public struct DendriticGotSample { public ImmuneCell cell; }
+    public struct DendriticCaught { public int delayDays; }
+    public struct DendriticEscaped { }
     /// <summary>A line on Ali's news ticker ("Ali's temperature: 38.5°C").</summary>
     public struct TickerMessage { public string text; }
 }

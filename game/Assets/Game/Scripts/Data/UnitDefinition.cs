@@ -18,6 +18,8 @@ namespace PathogenCommander
         Antibody,
         /// <summary>Keeps its distance from the commander and only fights with its attack (plasma cell, mast cell).</summary>
         Shooter,
+        /// <summary>Dendritic cell: grabs a piece of the virus and runs to the lymph node (section 12.3). Catch it!</summary>
+        Carrier,
     }
 
     /// <summary>
@@ -130,6 +132,10 @@ namespace PathogenCommander
         public float grabSeconds = 2f;
         [Tooltip("Killer T: speed while dashing to an infected cell (x normal).")]
         public float dashMultiplier = 2.2f;
+        [Tooltip("Bosses: calls in these cells from time to time (macrophages send signals that bring neutrophils).")]
+        public UnitDefinition summonUnit;
+        public int summonCount = 3;
+        public float summonInterval = 14f;
         [HideInInspector] public int dataVersion;
 
         [Header("Teaching")]

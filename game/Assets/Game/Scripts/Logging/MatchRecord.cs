@@ -48,7 +48,10 @@ namespace PathogenCommander
         public int coughs;
         public int commanderDeaths;
 
-        public int dendriticCellsCaught;   // attack mode, comes with the carry mechanic (section 12.3)
+        public int dendriticCellsCaught;   // attack mode, the carry mechanic (section 12.3)
+        public int dendriticCellsEscaped;
+        public bool antibioticEventSeen;
+        public bool bossDefeated;
         public int cardsShown;
         public bool sepsisRouteFound;
     }

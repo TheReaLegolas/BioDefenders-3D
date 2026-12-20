@@ -61,3 +61,8 @@ Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty): `guns[
 - Editor: `CoreTestSetup.Upgrade(unit, ...)` applies playtest 6 values once to units made earlier (`dataVersion`), then leaves them to the team.
 - Animation: `Unit.LateUpdate` squashes, stretches and bobs every unit (`AnimVelocity`, `ExtraScale` overrides); `Effects.Burst` for deaths, `Effects.Hit` for the crosshair hit marker.
 
+## Contract 10: act 3 events (step 2.2b)
+- `BodyEvents` (added to the GameSession object at Awake): fever (`HostCell.FactorySpeed`, `FeverChanged`), the antibiotic event (`AntibioticGiven`, damage type Antibiotic through `Damage.Deal`), dendritic results (`DendriticGotSample/Caught/Escaped`, `WaveDirector.DelayAdaptive`), the boss (`GameConfig.boss`, `BossAppeared/Defeated`, `BossGuards(region)` checked by `Region.Update` before capture). Numbers in Wave settings ("Adaptive immunity and the dendritic cell", "Fever and medicine").
+- `ImmuneBehavior.Carrier` = dendritic cell (`ImmuneCell.CarryingSample`). `UnitDefinition.summonUnit/Count/Interval` for bosses. `WaveDirector.FirstDayOf(entry)` applies the adaptive delay to entries from `adaptiveFromDay`.
+- `BannerMessage` shows a banner from anywhere. The match record and CSV gain `dendritic_escaped`, `antibiotic_event`, `boss_defeated` (at the end of each row; `dendritic_caught` now counts).
+

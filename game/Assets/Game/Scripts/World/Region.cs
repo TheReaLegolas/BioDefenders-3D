@@ -137,7 +137,12 @@ namespace PathogenCommander
                 return;
             }
 
-            if (Control >= 1f) { Capture(); return; }
+            if (Control >= 1f)
+            {
+                // A boss guards its region: no capture while it lives (step 2.2b).
+                if (BodyEvents.Instance != null && BodyEvents.Instance.BossGuards(this)) Control = 0.99f;
+                else { Capture(); return; }
+            }
             if (Control >= rules.footholdThreshold) { HadFoothold = true; State = RegionState.Contested; }
             // Only infected-cell areas can be lost this way; in a "get through" area your units just walked out.
             else if (kind != RegionKind.Cross && HadFoothold && Control <= 0f && IsFront) Lose();

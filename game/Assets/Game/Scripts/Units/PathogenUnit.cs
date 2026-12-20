@@ -380,7 +380,8 @@ namespace PathogenCommander
         static bool IsThreat(ImmuneCell c)
         {
             // Killer T cells only go for infected cells, and a dazed cell can't do anything for now.
-            return c.Definition.behavior != ImmuneBehavior.KillerT && Time.time >= c.StaggeredUntil;
+            return c.Definition.behavior != ImmuneBehavior.KillerT && c.Definition.behavior != ImmuneBehavior.Carrier
+                && Time.time >= c.StaggeredUntil;
         }
 
         void Seek()
