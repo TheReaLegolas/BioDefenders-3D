@@ -54,6 +54,7 @@ namespace PathogenCommander
         public bool bossDefeated;
         public int cardsShown;
         public int calmCardsShown;          // step 2.3: the longer cards in the calm
+        public int encyclopediaCardsOpened; // step 2.3 (section 16)
         public string defeatCause;          // step 2.3: what the body beat you with most (killer_t, phagocytosis, antibody, physical...)
         public bool sepsisRouteFound;
     }

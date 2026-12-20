@@ -6,13 +6,22 @@ namespace PathogenCommander.EditorTools
     /// <summary>
     /// The longer teaching texts (design doc section 13), in one place so the biology teacher can read them together.
     /// The setup menus call this; it only fills texts that are still empty, so the team's edits in the Inspector stay.
-    /// Every fact here is listed in docs/biology_to_check.md (facts 65-73).
+    /// Every fact here is listed in docs/biology_to_check.md (facts 65-73 and 93-99).
     /// </summary>
     public static class TeachingTexts
     {
         /// <summary>Unit formId → the "field notes" card shown in the calm and in the encyclopedia.</summary>
         static readonly Dictionary<string, string> UnitLong = new Dictionary<string, string>
         {
+            ["flu_normal"] =
+                "The influenza (flu) virus is a tiny particle: its genes (8 pieces of RNA) wrapped in a fatty envelope studded with two proteins, " +
+                "hemagglutinin (HA) and neuraminidase (NA). On its own it can't do anything. It has to get into a cell, which then makes the copies.",
+            ["flu_mutant"] =
+                "A flu virus whose surface proteins changed a little, through small mistakes when its genes were copied. " +
+                "Antibodies made for the old shape fit it badly, so it can slip past them. This is called antigenic drift.",
+            ["flu_drifted"] =
+                "More small changes piled up: a shape the body's antibodies barely know. Flu drifts like this every year, " +
+                "which is why you can catch flu again and why the flu vaccine is updated every year.",
             ["neutrophil"] =
                 "Neutrophils are the most common white blood cells in the blood, and the first to arrive when tissue sends out alarm signals. " +
                 "They swallow microbes, release granules full of killing chemicals, and can throw out a web of their own DNA (a NET) that traps microbes. " +

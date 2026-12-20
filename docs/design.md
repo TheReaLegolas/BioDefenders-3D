@@ -400,7 +400,7 @@ Real biology: **dendritic cells grab a piece of the pathogen and carry it to the
 | **Commander radio lines** | *"Macrophage incoming!"*, *"Antibodies can't see our mutants!"* |
 | **Defeat line** | One-sentence reason: *"Killer T cells destroyed your factories: infected cells are their targets."* *Built in 2.3:* `LossCauses` counts how your viruses died and which factories killer T cells destroyed; the biggest cause is added to the loss reason and logged as `defeat_cause`. |
 | **Post-match doctor's report** | "What really happened in this match?" in 3 lines. *Built in 2.3:* how far the infection got; what the body did (killer T cells, dendritic cells, antibiotics, or the innate defence); one real flu fact from the last mutation you bought (or about the vaccine). |
-| **Encyclopedia** | A card for everything met. Optional, collectible. |
+| **Encyclopedia** | A card for everything met. Optional, collectible. *Built in 2.3:* a page of the Tab screen with three columns (your viruses, immune system, the body: cough, interferon, fever, antibiotics). A unit counts as met within 30 m; cards are saved on the computer; `encyclopedia_cards_opened` is logged. |
 
 All text short, witty, in game language, and **checked by the biology teacher**.
 

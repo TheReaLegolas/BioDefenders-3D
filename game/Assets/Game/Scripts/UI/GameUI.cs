@@ -748,6 +748,13 @@ namespace PathogenCommander
             float w = Mathf.Min(W - 40, 1440 * scale), h = Mathf.Min(H - 40, 660 * scale);
             float x = (W - w) / 2, y = (H - h) / 2;
             Panel(new Rect(x, y, w, h), 0.9f);
+            DrawTabPages(x, y);
+            if (tabPage == TabPage.Encyclopedia)
+            {
+                DrawEncyclopedia(x, y, w, h);
+                DrawTabButtons(x, y, w, h);
+                return;
+            }
             GUI.Label(new Rect(x, y + 8 * scale, w, 40 * scale), "Mutations", title);
             GUI.Label(new Rect(x, y + 48 * scale, w, 28 * scale),
                 $"<b>{session.MutationPoints}</b> points   ·   the game is paused while you choose   ·   mouse over a card to learn more", centered);
@@ -807,6 +814,12 @@ namespace PathogenCommander
                 GUI.Label(new Rect(info.x + 10 * scale, info.y + 6 * scale, info.width - 20 * scale, info.height - 10 * scale),
                     "<color=#bbbbbb>Click a card to mutate. Some need another one first; two of them can't be owned together.</color>", small);
 
+            DrawTabButtons(x, y, w, h);
+        }
+
+        void DrawTabButtons(float x, float y, float w, float h)
+        {
+            float pad = 18 * scale, bottomH = 66 * scale;
             float by = y + h - bottomH + 6 * scale;
             if (session.Phase == MatchPhase.Calm && GUI.Button(new Rect(x + pad, by, 300 * scale, 48 * scale), "Start the next wave now", button))
             {
@@ -817,6 +830,82 @@ namespace PathogenCommander
             {
                 screen = Screen.Playing; SetPlayMode(true);
             }
+        }
+
+        // ---------- Encyclopedia page of the Tab screen (section 13) ----------
+
+        enum TabPage { Mutations, Encyclopedia }
+        TabPage tabPage;
+        Encyclopedia.Entry selectedEntry;
+
+        void DrawTabPages(float x, float y)
+        {
+            float bw = 150 * scale, bh = 32 * scale, bx = x + 18 * scale, by = y + 12 * scale;
+            var old = GUI.color;
+            for (int i = 0; i < 2; i++)
+            {
+                var page = (TabPage)i;
+                GUI.color = tabPage == page ? Color.white : new Color(1f, 1f, 1f, 0.55f);
+                string text = page == TabPage.Mutations ? "Mutations" : "Encyclopedia";
+                if (page == TabPage.Encyclopedia && Encyclopedia.Instance != null)
+                    text += $" {Encyclopedia.Instance.MetCount}";
+                if (GUI.Button(new Rect(bx + i * (bw + 8 * scale), by, bw, bh), text, button)) tabPage = page;
+            }
+            GUI.color = old;
+        }
+
+        static readonly string[] EncyclopediaGroups = { "Your viruses", "Immune system", "The body" };
+
+        void DrawEncyclopedia(float x, float y, float w, float h)
+        {
+            var book = Encyclopedia.Instance;
+            GUI.Label(new Rect(x, y + 8 * scale, w, 40 * scale), "Encyclopedia", title);
+            if (book == null) return;
+            int found = 0;
+            foreach (var e in book.Entries) if (book.IsMet(e)) found++;
+            GUI.Label(new Rect(x, y + 48 * scale, w, 28 * scale),
+                $"Found <b>{found}</b> of {book.Entries.Count}   ·   click a card to read it   ·   saved on this computer", centered);
+
+            float pad = 18 * scale, gap = 14 * scale, infoH = 130 * scale, bottomH = 66 * scale;
+            float top = y + 90 * scale;
+            float colW = (w - pad * 2 - gap * 2) / 3f, tileH = 38 * scale;
+            var mouse = Event.current.mousePosition;
+            for (int gi = 0; gi < EncyclopediaGroups.Length; gi++)
+            {
+                float cx = x + pad + gi * (colW + gap), cy = top;
+                GUI.Label(new Rect(cx, cy, colW, 26 * scale), $"<b>{EncyclopediaGroups[gi]}</b>", label);
+                cy += 32 * scale;
+                foreach (var e in book.Entries)
+                {
+                    if (e.group != EncyclopediaGroups[gi]) continue;
+                    if (cy + tileH > y + h - bottomH - infoH - 8 * scale) break;
+                    bool known = book.IsMet(e);
+                    var r = new Rect(cx, cy, colW, tileH);
+                    bool hover = r.Contains(mouse);
+                    var old = GUI.color;
+                    GUI.color = new Color(0.12f, 0.04f, 0.1f, selectedEntry == e ? 1f : hover ? 0.95f : 0.8f);
+                    GUI.DrawTexture(r, Texture2D.whiteTexture);
+                    GUI.color = known ? e.color : new Color(0.4f, 0.4f, 0.4f);
+                    GUI.DrawTexture(new Rect(r.x, r.y, 6 * scale, r.height), Texture2D.whiteTexture);
+                    GUI.color = old;
+                    GUI.Label(new Rect(r.x + 14 * scale, r.y + 8 * scale, r.width - 20 * scale, 24 * scale),
+                        known ? e.name : "<color=#777777>???</color>", label);
+                    if (hover && Event.current.type == EventType.MouseDown && known)
+                    {
+                        selectedEntry = e;
+                        book.Open(e);
+                        Event.current.Use();
+                    }
+                    cy += tileH + 6 * scale;
+                }
+            }
+
+            var info = new Rect(x + pad, y + h - bottomH - infoH, w - pad * 2, infoH - 8 * scale);
+            Panel(info, 0.5f);
+            string text = selectedEntry != null
+                ? $"<b>{selectedEntry.name}.</b> {selectedEntry.text}"
+                : "<color=#bbbbbb>Cards appear as you meet things in the body. ??? = not met yet.</color>";
+            GUI.Label(new Rect(info.x + 10 * scale, info.y + 6 * scale, info.width - 20 * scale, info.height - 10 * scale), text, small);
         }
 
         void DrawMutationCard(MutationDefinition m, Rect r, Color col, bool hover)

@@ -127,3 +127,10 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 90 | Over the years, real flu (e.g. H3N2) has added sugar chains to its hemagglutinin, which helps it hide from antibodies. | Doctor's report on the end screen (`DoctorReport.cs`). | |
 | 91 | PA-X shuts down the infected cell's own protein making, which weakens the cell's alarm. | Doctor's report on the end screen (`DoctorReport.cs`). | |
 | 92 | Most healthy people get over flu in less than two weeks; the flu vaccine lowers the chance of getting sick; a vaccine trains the body before the real virus comes. | Doctor's report on the end screen (`DoctorReport.cs`). | |
+| 93 | Coughing is a reflex that blasts mucus out of the airway; it protects the lungs but spreads flu in droplets. | Encyclopedia: Cough. | |
+| 94 | Interferon is an alarm signal released by infected cells; neighbouring cells switch on defences that make it harder for the virus to copy itself. | Encyclopedia: Interferon. | |
+| 95 | In a fever, the brain raises the body's temperature in answer to immune signals; many microbes copy worse when warmer, and some immune cells work better. | Encyclopedia: Fever. | |
+| 96 | Antibiotics kill bacteria or stop them growing; they don't work on viruses; unneeded use helps bacteria become resistant. | Encyclopedia: Antibiotics. | |
+| 97 | The flu virus has 8 pieces of RNA as its genes, a fatty envelope, and the surface proteins hemagglutinin (HA) and neuraminidase (NA); it needs a cell to make copies. | Encyclopedia / field notes: Flu virus. | |
+| 98 | Small copying mistakes change flu's surface proteins (antigenic drift), so antibodies for the old shape fit badly. | Encyclopedia / field notes: Mutant flu virus. | |
+| 99 | Flu drifts every year, so people can catch flu again and the vaccine is updated every year. | Encyclopedia / field notes: Drifted flu virus. | |
