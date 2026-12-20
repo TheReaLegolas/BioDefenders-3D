@@ -20,7 +20,7 @@ namespace PathogenCommander.EngineTest.Editor
         const string ScenePath = Root + "/EngineTest.unity";
         const string BuildFolder = "Builds/Web";
 
-        [MenuItem("Pathogen Commander/1. Create engine test scene", priority = 1)]
+        [MenuItem("Pathogen Commander/Engine test (old)/Create engine test scene", priority = 100)]
         public static void CreateScene()
         {
             if (!AssetDatabase.IsValidFolder(MaterialFolder)) AssetDatabase.CreateFolder(Root, "Materials");
@@ -40,10 +40,10 @@ namespace PathogenCommander.EngineTest.Editor
             Debug.Log($"[EngineTest] Scene ready: {ScenePath}. Press Play to try it.");
         }
 
-        [MenuItem("Pathogen Commander/2. Build web version (for hosting)", priority = 2)]
+        [MenuItem("Pathogen Commander/Engine test (old)/Build engine test for the web", priority = 101)]
         public static void BuildWeb() => Build(false);
 
-        [MenuItem("Pathogen Commander/3. Build web version and open in browser", priority = 3)]
+        [MenuItem("Pathogen Commander/Engine test (old)/Build engine test and open in browser", priority = 102)]
         public static void BuildAndRun() => Build(true);
 
         static void Build(bool runAfter)

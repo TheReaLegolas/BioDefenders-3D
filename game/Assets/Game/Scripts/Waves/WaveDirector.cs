@@ -49,6 +49,9 @@ namespace PathogenCommander
             EventBus.Publish(new CalmStarted { day = Day, duration = duration });
         }
 
+        /// <summary>Debug key (editor only): end the wave now, as if it pulled back.</summary>
+        public void DebugEndWave() { if (session.Phase == MatchPhase.Wave) EndWave(true); }
+
         /// <summary>Skip the rest of the calm (the "ready" button in the shop).</summary>
         public void StartWaveNow()
         {

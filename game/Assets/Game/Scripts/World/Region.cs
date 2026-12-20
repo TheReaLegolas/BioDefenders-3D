@@ -170,6 +170,15 @@ namespace PathogenCommander
             return (float)taken / Cells.Count / Mathf.Max(0.01f, rules.infectFractionToCapture);
         }
 
+        /// <summary>Debug key (editor only): infect what can be infected here and take the region now.</summary>
+        public void DebugCapture(UnitDefinition form)
+        {
+            if (State == RegionState.Captured) return;
+            if (kind != RegionKind.Cross && form != null)
+                foreach (var c in Cells) if (c.IsInfectable) c.Infect(form);
+            Capture();
+        }
+
         void Capture()
         {
             State = RegionState.Captured;

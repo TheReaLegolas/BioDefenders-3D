@@ -25,12 +25,14 @@ Everything is built by code when the scene starts. The scene holds only one obje
 1. Open `game` in Unity Hub (Unity **6000.6.12f1**).
 2. Open `Assets/EngineTest/EngineTest.unity` and press **Play** ▶. Click the Game view to take control of the mouse.
 
-If the scene is ever missing, **Pathogen Commander → 1. Create engine test scene** makes it again.
+If the scene is ever missing, **Pathogen Commander → Engine test (old) → Create engine test scene** makes it again.
 
 ## Build it for the browser
 
-- **Pathogen Commander → 3. Build web version and open in browser**: builds and opens it on your Mac right away (Unity runs a small local server).
-- **Pathogen Commander → 2. Build web version (for hosting)**: builds into `game/Builds/Web` and shows the folder.
+(This is the engine test only. The real game has its own menu: **Pathogen Commander → Web build**, see `CLAUDE.md`.)
+
+- **Pathogen Commander → Engine test (old) → Build engine test and open in browser**: builds and opens it on your Mac right away (Unity runs a small local server).
+- **Pathogen Commander → Engine test (old) → Build engine test for the web**: builds into `game/Builds/Web` and shows the folder.
   A `build_size.txt` file inside lists the total download size.
 
 The build settings are set for you: Brotli compression **plus "Decompression Fallback"**, which GitHub Pages needs.

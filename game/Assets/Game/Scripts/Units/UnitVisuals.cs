@@ -21,9 +21,30 @@ namespace PathogenCommander
         public static Material TransparentMaterial(Color color)
         {
             if (clearMaterials.TryGetValue(color, out var m) && m != null) return m;
-            var template = GameSession.Instance != null ? GameSession.Instance.Config.unitMaterial : null;
-            m = template != null ? new Material(template) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            // URP Lit switched to Transparent (what the Inspector does when you pick Surface Type: Transparent).
+            var config = GameSession.Instance != null ? GameSession.Instance.Config : null;
+            if (config != null && config.transparentMaterial != null)
+            {
+                // A saved transparent material: its shader variant is in the web build for sure.
+                m = new Material(config.transparentMaterial);
+            }
+            else
+            {
+                var template = config != null ? config.unitMaterial : null;
+                m = template != null ? new Material(template) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                MakeTransparent(m);
+            }
+            m.color = color;
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", color);
+            clearMaterials[color] = m;
+            return m;
+        }
+
+        /// <summary>
+        /// Switches a URP Lit material to Transparent (what the Inspector does when you pick
+        /// Surface Type: Transparent). The editor setup menu uses this too, to save one as an asset.
+        /// </summary>
+        public static void MakeTransparent(Material m)
+        {
             if (m.HasProperty("_Surface")) m.SetFloat("_Surface", 1f);
             if (m.HasProperty("_Blend")) m.SetFloat("_Blend", 0f);
             m.SetOverrideTag("RenderType", "Transparent");
@@ -36,10 +57,6 @@ namespace PathogenCommander
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
             m.DisableKeyword("_ALPHATEST_ON");
             m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
-            m.color = color;
-            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", color);
-            clearMaterials[color] = m;
-            return m;
         }
 
         public static Mesh Sphere

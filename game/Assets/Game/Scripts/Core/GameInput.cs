@@ -47,6 +47,12 @@ namespace PathogenCommander
 
         public static Vector2 LookDelta() => !GameplayEnabled || M == null ? Vector2.zero : M.delta.ReadValue() * 0.1f;
         public static bool Sprint => GameplayEnabled && Held(k => k.leftShiftKey);
+        /// <summary>Editor-only debug keys F8-F11 (DebugKeys). n = 8..11.</summary>
+        public static bool DebugKeyDown(int n) => n switch
+        {
+            8 => Down(k => k.f8Key), 9 => Down(k => k.f9Key), 10 => Down(k => k.f10Key), 11 => Down(k => k.f11Key), _ => false,
+        };
+        public static bool ShiftHeld => Held(k => k.leftShiftKey) || Held(k => k.rightShiftKey);
         public static bool JumpDown => GameplayEnabled && Down(k => k.spaceKey);
         public static bool FireDown => GameplayEnabled && M != null && M.leftButton.wasPressedThisFrame;
         public static bool RecallHeld => GameplayEnabled && M != null && M.rightButton.isPressed;
@@ -85,6 +91,8 @@ namespace PathogenCommander
 
         public static Vector2 LookDelta() => !GameplayEnabled ? Vector2.zero : new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
         public static bool Sprint => GameplayEnabled && Input.GetKey(KeyCode.LeftShift);
+        public static bool DebugKeyDown(int n) => n >= 8 && n <= 11 && Input.GetKeyDown(KeyCode.F8 + (n - 8));
+        public static bool ShiftHeld => Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
         public static bool JumpDown => GameplayEnabled && Input.GetKeyDown(KeyCode.Space);
         public static bool FireDown => GameplayEnabled && Input.GetMouseButtonDown(0);
         public static bool RecallHeld => GameplayEnabled && Input.GetMouseButton(1);

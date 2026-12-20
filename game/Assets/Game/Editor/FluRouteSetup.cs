@@ -223,6 +223,7 @@ namespace PathogenCommander.EditorTools
             // Bring an existing config up to date without touching what the team tuned: add what's missing.
             bool changed = false;
             if (config.weapons == null) { config.weapons = weapons; changed = true; }
+            if (config.transparentMaterial == null && mats.clear != null) { config.transparentMaterial = mats.clear; changed = true; }
             if (config.boss == null) { config.boss = boss; changed = true; }
             // The old weapon cards (before playtest 6) come out of the mutation screen.
             if (config.mutations.RemoveAll(m => m == null || m.unlocksWeapon != WeaponKind.None) > 0) changed = true;

@@ -55,7 +55,7 @@ namespace PathogenCommander.EditorTools
 
         // ---------- Materials ----------
 
-        internal class Mats { public Material unit, cell, infected, dead, floor, wall, ridge, mucus, gate; }
+        internal class Mats { public Material unit, cell, infected, dead, floor, wall, ridge, mucus, gate, clear; }
 
         internal static Mats CreateMaterials()
         {
@@ -71,6 +71,7 @@ namespace PathogenCommander.EditorTools
                 ridge = Mat("Turbinate ridge", new Color(0.8f, 0.36f, 0.44f)),
                 mucus = Mat("Mucus", new Color(0.65f, 0.85f, 0.55f)),
                 gate = Mat("Closed passage", new Color(0.35f, 0.12f, 0.2f)),
+                clear = ClearMat("See-through"),
             };
         }
 
@@ -83,6 +84,24 @@ namespace PathogenCommander.EditorTools
             m = new Material(shader) { color = color, enableInstancing = instancing };
             if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", color);
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.35f);
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
+        /// <summary>
+        /// A transparent URP Lit material saved as an asset. Materials made only at runtime can lose
+        /// their transparent shader variant in a web build (Unity strips variants nothing uses).
+        /// </summary>
+        internal static Material ClearMat(string name)
+        {
+            string path = $"{MatDir}/{name}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
+            m = new Material(shader) { color = new Color(1f, 1f, 1f, 0.3f) };
+            if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", m.color);
+            if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.5f);
+            UnitVisuals.MakeTransparent(m);
             AssetDatabase.CreateAsset(m, path);
             return m;
         }
@@ -278,7 +297,7 @@ namespace PathogenCommander.EditorTools
                 EditorUtility.SetDirty(mutantMutation);
             }
 
-            return Asset<GameConfig>($"{DataDir}/Game config (core test).asset", g =>
+            var coreConfig = Asset<GameConfig>($"{DataDir}/Game config (core test).asset", g =>
             {
                 g.routeId = "flu"; g.routeName = "Droplet: flu";
                 g.commander = commander; g.rules = rules; g.waves = waves;
@@ -286,6 +305,12 @@ namespace PathogenCommander.EditorTools
                 g.mutations = new List<MutationDefinition> { mutantMutation };
                 g.unitMaterial = mats.unit; g.cellMaterial = mats.cell; g.infectedCellMaterial = mats.infected; g.deadCellMaterial = mats.dead;
             });
+            if (coreConfig.transparentMaterial == null && mats.clear != null)
+            {
+                coreConfig.transparentMaterial = mats.clear;
+                EditorUtility.SetDirty(coreConfig);
+            }
+            return coreConfig;
         }
 
         // ---------- The grey-box level ----------

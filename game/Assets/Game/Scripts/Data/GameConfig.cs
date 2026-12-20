@@ -35,6 +35,8 @@ namespace PathogenCommander
         public Material deadCellMaterial;
         [Tooltip("A healthy cell warned by interferon (can't be infected for a while).")]
         public Material warnedCellMaterial;
+        [Tooltip("A see-through material (mucus strands, droplet clouds, NETs). Saved as an asset so the web build keeps its shader.")]
+        public Material transparentMaterial;
 
         [Header("Acts (section 6.1)")]
         public string[] actNames = { "Getting in", "Spreading", "The body fights back" };

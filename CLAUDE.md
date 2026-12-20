@@ -14,4 +14,5 @@ Read `docs/design.md` at the start of every session, before writing code. Its se
 - Numbers (health, damage, timings) go in ScriptableObjects, not in code.
 - Always commit `.meta` files together with their assets.
 - Unity must be closed before running it in batch mode (`-batchmode -quit -projectPath game ...`).
-- The web build is made with the editor menu **Pathogen Commander → 2/3** or `-executeMethod PathogenCommander.EngineTest.Editor.EngineTestSetup.BuildWeb`; output goes to `game/Builds/Web` (not committed).
+- The game's web build: editor menu **Pathogen Commander → Web build** or `-executeMethod PathogenCommander.EditorTools.GameBuild.BuildFromCommandLine`. It builds only `Flu.unity` into `game/Builds/Game` plus `game/Builds/PathogenCommander-web.zip` for itch.io (not committed). The old engine test build is under **Pathogen Commander → Engine test (old)** (`game/Builds/Web`).
+- Test shortcuts in Play mode, editor only: F8 +20 viruses, F9 take the front area (Shift+F9 jump to act 3), F10 +10 points, F11 next wave. On a Mac hold **fn**. They never reach the web build, so experiment data stays clean.
