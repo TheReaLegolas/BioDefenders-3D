@@ -162,7 +162,7 @@ namespace PathogenCommander
             float time = session.ElapsedTime;
             if (retreats == 0) Earn("never_look_back");
             if (formsFired.Count == 1) Earn("one_of_a_kind");
-            if (session.Vaccinated) Earn("shot_through");
+            if (session.Vaccinated && session.Config.routeId == "flu") Earn("shot_through");   // the flu shot; the norovirus box is hand washing
             if (time < FastWinSeconds) Earn("fast_and_furious");
             if (result == MatchResult.Sepsis) Earn("secret_route");
 

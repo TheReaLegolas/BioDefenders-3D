@@ -151,7 +151,30 @@ namespace PathogenCommander
             _ => 1f,
         };
 
-        public static string Name(WeaponKind k) => k switch
+        [Header("Special names (step 6: each route names them after its own microbe; empty = the flu name)")]
+        public string hookName = "";
+        public string buddingName = "";
+        public string sprayName = "";
+        public string slamName = "";
+        public string silencerName = "";
+
+        /// <summary>The special's name in this match's route (the route's weapon settings can rename it).</summary>
+        public static string Name(WeaponKind k)
+        {
+            var w = GameSession.Instance != null ? GameSession.Instance.Weapons : null;
+            if (w != null)
+            {
+                string o = k switch
+                {
+                    WeaponKind.Hook => w.hookName, WeaponKind.Budding => w.buddingName, WeaponKind.Spray => w.sprayName,
+                    WeaponKind.Slam => w.slamName, WeaponKind.Silencer => w.silencerName, _ => "",
+                };
+                if (!string.IsNullOrEmpty(o)) return o;
+            }
+            return FluName(k);
+        }
+
+        public static string FluName(WeaponKind k) => k switch
         {
             WeaponKind.Hook => "HA hook",
             WeaponKind.Budding => "Budding burst",

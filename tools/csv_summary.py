@@ -66,6 +66,36 @@ def table(head, body):
     return out + [""]
 
 
+def routes(rows):
+    """Step 6: matches per route, and the norovirus route's own numbers."""
+    out = []
+    P = out.append
+    attack = [r for r in rows if r.get("mode", "attack") != "defense"]
+    by = {}
+    for r in attack:
+        by.setdefault(r.get("route") or "?", []).append(r)
+    noro = by.get("noro", [])
+    if len(by) <= 1 and not noro:
+        return out
+    P("## Routes")
+    P("")
+    for name, rs in sorted(by.items()):
+        wins = sum(1 for r in rs if r.get("result") == "win")
+        P(f"- {name}: {len(rs)} matches, {wins} won.")
+    if noro:
+        def avg(col):
+            vals = [float(r.get(col) or 0) for r in noro if r.get(col) not in (None, "")]
+            return sum(vals) / len(vals) if vals else 0.0
+        washed = [r for r in noro if r.get("vaccinated") in ("1", "True", "true")]
+        P(f"- Norovirus: {avg('hand_washes'):.1f} hand washes and {avg('washed_off'):.1f} viruses washed off per match, "
+          f"{avg('vomits'):.1f} vomits. {len(washed)} of {len(noro)} played with the proper hand-washing box.")
+        stuck = sum(1 for r in noro if r.get("result") == "loss" and r.get("furthest_region") in ("Door handle", "Palm", "Fingertips"))
+        if stuck:
+            P(f"- {stuck} norovirus losses ended on the hand: the washes may be too strong (Gut settings: rinseShare, washEvery).")
+    P("")
+    return out
+
+
 def perf(rows):
     """Step 5 / roadmap #18: frame rate per Graphics setting, so slow machines show up (both modes)."""
     out = []
@@ -326,7 +356,7 @@ def main(argv):
         print(__doc__ or "usage: python3 tools/csv_summary.py <folder or csv files> [--out file.md]")
         return 1
     files, rows = read_rows(args)
-    lines = ["# Playtest results", "", f"From {len(files)} CSV file(s).", ""] + summarise(rows) + summarise_defense(rows) + perf(rows)
+    lines = ["# Playtest results", "", f"From {len(files)} CSV file(s).", ""] + summarise(rows) + summarise_defense(rows) + routes(rows) + perf(rows)
     text = "\n".join(lines)
     if out_path:
         with open(out_path, "w", encoding="utf-8") as fh:

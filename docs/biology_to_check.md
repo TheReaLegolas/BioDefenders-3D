@@ -155,3 +155,28 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 118 | The air sacs (alveoli) grow and shrink as you breathe in and out; air flows into the lungs when you breathe in and out when you breathe out. | Flu v2 map: the air pushes you deeper on the in-breath and back on the out-breath; the air sacs swell. | |
 | 119 | *(Check needed)* Flu that gets swallowed doesn't infect you through the stomach: flu infects the cells of the airway. | Flu v2 map: the food pipe is a dead end; viruses there are lost. | |
 | 120 | *(Check needed)* The heart beats faster with fever: roughly 10 more beats a minute for each degree above normal. | Every map: the heartbeat you hear (and the heart wall in Flu v2) speeds up while Ali has a fever. | |
+
+## Added in step 6 (route 2: dirty hands, norovirus)
+
+| # | Fact the game uses | Where in the game | Check |
+|---|---|---|---|
+| 121 | *(Check needed)* Very few norovirus particles are enough to make someone sick: as few as about 18. | Norovirus route: you start with 18 viruses. | |
+| 122 | Norovirus spreads from person to person mostly through the mouth: hands, surfaces and food touched by unwashed hands (the fecal-oral route), and vomit. | The route starts on a toilet door handle and goes hand → mouth. | |
+| 123 | The spots people miss most when washing their hands are the fingertips, the thumbs, between the fingers and under the nails. A quick rinse with water takes off fewer germs than washing with soap for about 20 seconds. | Hand washing: viruses hiding by the thumb, between the fingers and under the nails survive a quick rinse; only the nails survive a proper wash. | |
+| 124 | Alcohol hand gel works less well against norovirus than washing with soap and water. | Encyclopedia card "Hand washing", doctor's report, patient log. | |
+| 125 | Norovirus survives stomach acid: its protein shell has no fatty envelope and stays stable in acid. An enveloped virus like flu would not. | Acid pools in the stomach don't hurt norovirus. | |
+| 126 | Norovirus infects the cells lining the small intestine (on the villi). When the infected cells die, the villi get shorter and the gut takes in less water. | Body cells only in the duodenum, jejunum and ileum, between villi. | |
+| 127 | Norovirus symptoms: nausea, vomiting, watery diarrhea and stomach cramps, sometimes a low fever and aches. People get sick 12-48 hours after swallowing it and usually get better in 1-3 days. | Ali's symptom lines; a low fever (up to about 38.6 C) in act 3; doctor's report. | |
+| 128 | In the gut, most antibodies are IgA, made by plasma cells in the gut wall. Peyer's patches are lumps of immune tissue in the wall of the ileum that sample what passes by. | Gut waves (antibodies, plasma cells); a Peyer's patch with macrophages in the ileum. | |
+| 129 | Vomit and diarrhea from a person with norovirus contain huge numbers of viruses and spread it. People should stay home until two days after their symptoms stop. | Vomiting and diarrhea throw your viruses out; ticker and encyclopedia lines. | |
+| 130 | Norovirus can survive on surfaces for days to weeks, and many cleaners don't kill it; bleach does. | Tough shell armour; patient log. | |
+| 131 | New norovirus variants (mostly GII.4) appear every few years. The part of the shell that changes most, the P2 tip, is where antibodies grab. | New variant form; Changing tip armour. | |
+| 132 | *(Check needed)* Some norovirus strains copy themselves better with bile around (found in lab-grown gut tissue). | Bile boost mutation. | |
+| 133 | Norovirus attaches to sugars on gut cells (histo-blood group antigens, HBGAs). People who don't make these sugars in their gut resist many strains. | Sugar grip mutation. | |
+| 134 | *(Check needed)* Some norovirus proteins slow down what the infected cell sends out, which may weaken its alarm (interferon) signals. | Quiet alarm mutation. | |
+| 135 | *(Check needed)* There is no approved norovirus vaccine yet (vaccines are being tested). | Doctor's report; the start screen's box is hand washing, not a vaccine. | |
+| 136 | Peristalsis: waves of muscle squeezing push food one way along the food pipe and the gut, even upside down. | Push zones in the food pipe and the small intestine. | |
+| 137 | The pyloric sphincter, a ring of muscle at the stomach's exit, opens a little at a time to let food into the small intestine. | A door at the stomach's exit that opens every few seconds. | |
+| 138 | *(Check needed)* Norovirus can leave cells in clusters wrapped in a small bubble (vesicle). | Gun 2 "Vesicle cluster" (biology line). | |
+| 139 | *(Check needed)* Infected cells also make empty norovirus shells with no genes inside, which can't infect. | Gun 4 "Empty shells" (decoys). | |
+| 140 | Diarrhea happens when the damaged gut lining can't take water back in, so the gut empties fast. Losing water is the main danger, so people should drink. | Diarrhea event; patient log. | |

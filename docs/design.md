@@ -543,7 +543,7 @@ Pre/post test: 2 questions per goal, in English, written with the biology teache
    *The old `Flu` scene stays the one the web build uses until v2 is playtested and better.*
 4. **Flu defense mode** in the same airway.
 5. **Polish:** sound, effects, game feel. *Started early (Builder's choice, away-work branch):* placeholder sounds made in code (`Sfx`) for guns, hits, kills, infections, immune attacks winding up (a rising tone, so you hear attacks from behind), the hook, slam, specials, cough, waves, banners and achievements, plus a volume slider. Real sounds replace them by name (Game config → Sounds). *Game feel pass (away-work):* camera recoil per gun, head bob, wider view when sprinting or on the hook, a camera that sinks when the commander goes down, sparks on hits, deaths and the slam, a small bud on infected cells each time a virus leaves, a floating "+0.5" over killed immune cells, red screen edges and a mark pointing to where a hit came from, a red pulse at low health. A "Shake" slider (0% = still camera) for players who feel motion sick.
-6. **Then the other routes, one at a time:** norovirus → salmonella → staphylococcus → malaria → tuberculosis, rabies, MRSA. Each finished and playtested before the next.
+6. **Then the other routes, one at a time:** norovirus → salmonella → staphylococcus → malaria → tuberculosis, rabies, MRSA. Each finished and playtested before the next. *Norovirus started (December 2026): grey box `Noro.unity` with Claude's picks, see `docs/plan_step_6_norovirus.md`.*
 7. **Co-op bonus mode.**
 8. **Biology teacher's review** of all text and `docs/biology_to_check.md`.
 

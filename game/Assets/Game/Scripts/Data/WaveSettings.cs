@@ -26,6 +26,9 @@ namespace PathogenCommander
         [Header("Timing")]
         [Tooltip("Calm before day 1, so the player can get going.")]
         public float firstCalmDuration = 30f;
+        [Tooltip("The first calm lasts until the front reaches this area (0 = start at once). Norovirus: no immune cells " +
+                 "attack on the hand, in the mouth or in the stomach, so the days start in the small intestine.")]
+        public int wavesFromRegion;
         public float calmDuration = 20f;
         [Tooltip("A wave ends when all its immune cells are gone, or after this many seconds.")]
         public float maxWaveDuration = 90f;

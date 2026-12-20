@@ -102,11 +102,13 @@ namespace PathogenCommander
                     if (Damage.Deal(u, new DamageInfo(DamageType.Antibiotic, 999f)) > 0f) hurt++;
                 EventBus.Publish(new AntibioticGiven { unitsHurt = hurt });
                 Radio.Say(hurt == 0
-                    ? "...nothing happened! Antibiotics only kill bacteria. Flu is a virus."
+                    ? $"...nothing happened! Antibiotics only kill bacteria. {Cap(session.Config.microbeName)} is a virus."
                     : $"The antibiotics killed {hurt} of our units!");
-                Ticker.Post("Antibiotics don't work on viruses: Ali's flu goes on.");
+                Ticker.Post($"Antibiotics don't work on viruses: Ali's {session.Config.microbeName} goes on.");
             }
         }
+
+        static string Cap(string s) => string.IsNullOrEmpty(s) ? s : char.ToUpperInvariant(s[0]) + s.Substring(1);
 
         float nextPill;
 

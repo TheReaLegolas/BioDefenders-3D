@@ -110,7 +110,7 @@ namespace PathogenCommander
                 string text = !string.IsNullOrEmpty(goalText) ? goalText
                     : kind == RegionKind.Cross ? $"Get viruses through the {displayName.ToLower()}"
                     : $"Infect cells in the {displayName.ToLower()}";
-                if (kind == RegionKind.Cross) return $"{text}: {UnitsAtGoal} / {crossRequired}";
+                if (kind == RegionKind.Cross) return $"{text}: {UnitsAtGoal} / {CrossRequiredNow}";
                 var rules = GameSession.Instance != null ? GameSession.Instance.Config.rules : null;
                 int needed = Mathf.CeilToInt(Cells.Count * (rules != null ? rules.infectFractionToCapture : 0.7f));
                 return $"{text}: {Mathf.Min(CellsTaken, needed)} / {needed}";
@@ -150,6 +150,17 @@ namespace PathogenCommander
             else if (kind != RegionKind.Cross && HadFoothold && Control <= 0f && IsFront) Lose();
         }
 
+        /// <summary>Viruses needed at the goal now: crossRequired, or your whole army if the rules say so and it's smaller.</summary>
+        public int CrossRequiredNow
+        {
+            get
+            {
+                var rules = GameSession.Instance != null && GameSession.Instance.Config != null ? GameSession.Instance.Config.rules : null;
+                if (rules == null || !rules.crossNeedsAtMostWholeArmy) return crossRequired;
+                return Mathf.Clamp(Unit.Red.Count, 1, crossRequired);
+            }
+        }
+
         float MeasureControl(MatchRules rules)
         {
             if (kind == RegionKind.Cross)
@@ -162,7 +173,8 @@ namespace PathogenCommander
                     foreach (var u in Unit.Red) if ((u.transform.position - g).sqrMagnitude <= r2) n++;
                 }
                 UnitsAtGoal = n;
-                return crossRequired > 0 ? (float)n / crossRequired : 1f;
+                int need = CrossRequiredNow;
+                return need > 0 ? (float)n / need : 1f;
             }
 
             int taken = 0;

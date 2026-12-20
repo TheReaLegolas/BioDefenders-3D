@@ -77,6 +77,16 @@ namespace PathogenCommander
             for (int i = 0; i < session.Weapons.guns.Length; i++) allOpen &= session.IsGunUnlocked(i);
             Check(session.Weapons.gunsFromAchievements || allOpen, "Every gun is open (Guns From Achievements is off)");
             Check(session.Front != null && session.FrontIndex == 0, $"The front starts at the first area ({(session.Front != null ? session.Front.displayName : "none")})");
+            // Step 6: the norovirus route's parts, when that scene is open.
+            if (session.Config.routeId == "noro")
+            {
+                Check(FindAnyObjectByType<HandWash>() != null && SafeSpot.All.Count > 0, $"Hand washing and {SafeSpot.All.Count} safe spots are there");
+                Check(session.TryGetComponent<VomitEvent>(out _) && FindAnyObjectByType<Pylorus>() != null, "Vomiting and the stomach's exit valve are there");
+                bool cellsOnlyInGut = true;
+                foreach (var r in session.Regions) if (r.act < 3 && r.Cells.Count > 0) cellsOnlyInGut = false;
+                Check(cellsOnlyInGut, "Body cells only in the small intestine");
+                Check(Unit.Red.Count == session.Config.rules.startingUnits, $"Starting dose: {Unit.Red.Count} viruses");
+            }
             // Step 5 polish: the parts are there, the graphics setting cycles, the frame rate is counted.
             Check(session.TryGetComponent<Ambience>(out _) && session.TryGetComponent<ScreenEffects>(out _) &&
                   session.TryGetComponent<AirMotes>(out _) && session.TryGetComponent<PerfOverlay>(out _),

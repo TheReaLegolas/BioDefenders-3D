@@ -62,7 +62,10 @@ namespace PathogenCommander
         {
             if (session.Phase == MatchPhase.Calm)
             {
-                if (Time.time >= PhaseEndsAt) StartWave();
+                // The body hasn't noticed you yet (the hand, the mouth, the stomach): the first calm waits.
+                if (Day == 1 && session.FrontIndex < settings.wavesFromRegion)
+                    PhaseEndsAt = Mathf.Max(PhaseEndsAt, Time.time + settings.firstCalmDuration);
+                else if (Time.time >= PhaseEndsAt) StartWave();
             }
             else if (session.Phase == MatchPhase.Wave)
             {
@@ -207,7 +210,8 @@ namespace PathogenCommander
             }
             CameraShake.Add(0.6f);
             EventBus.Publish(new CoughHappened { unitsThrownOut = n });
-            Ticker.Post(n > 0 ? $"*COUGH* Ali coughs. {n} viruses fly out of the airway." : "*cough* Ali clears his throat.");
+            var cfg = session.Config;
+            Ticker.Post(n > 0 ? cfg.expelLine.Replace("{n}", n.ToString()) : cfg.expelSoftLine);
         }
     }
 }

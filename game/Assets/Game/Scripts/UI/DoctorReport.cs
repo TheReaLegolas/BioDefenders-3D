@@ -23,20 +23,30 @@ namespace PathogenCommander
             ["deep_lung_grip"] = "Human flu mostly grabs receptors in the nose and throat. Bird flu prefers receptors deep in the lungs: it makes people sicker, but spreads between people less easily.",
             ["armour_m1"] = "M1 is the most common protein in a flu particle: it holds the particle's shape from the inside.",
             ["armour_glycan"] = "Over the years, real flu has added sugar chains to its hemagglutinin, one of the ways it hides from antibodies.",
+            // Norovirus (step 6, facts 131-134).
+            ["noro_variant"] = "A new norovirus variant spreads around the world every few years. That's one reason you can catch norovirus again and again.",
+            ["noro_fast"] = "Norovirus works fast: people usually get sick 12 to 48 hours after swallowing it.",
+            ["noro_bile"] = "Scientists found that some norovirus strains need bile to grow in lab-grown gut tissue. That's part of why it took decades to grow it in a lab at all.",
+            ["noro_hbga"] = "Norovirus grabs sugars called HBGAs on gut cells. Some people don't make these sugars in their gut and resist many norovirus strains.",
+            ["noro_ifn"] = "Norovirus proteins can slow down what an infected cell sends out, which may also weaken its alarm signals.",
+            ["noro_capsid"] = "Norovirus can survive on surfaces for days to weeks, and many cleaning sprays don't kill it. Bleach does.",
+            ["noro_p2"] = "The P2 tip of the norovirus shell is where antibodies grab, and it's the part that changes most between variants.",
             ["armour_pax"] = "With PA-X, real flu shuts down the infected cell's own protein making, which weakens the cell's alarm.",
         };
 
         public static string[] Lines(MatchRecord r)
         {
             if (r == null) return new string[0];
-            string place = string.IsNullOrEmpty(r.furthestRegion) ? "airway" : r.furthestRegion.ToLowerInvariant();
+            var cfg = GameSession.Instance != null ? GameSession.Instance.Config : null;
+            string microbe = cfg != null ? cfg.microbeName : "flu";
+            string place = string.IsNullOrEmpty(r.furthestRegion) ? (cfg != null ? cfg.doctorPlace : "airway") : r.furthestRegion.ToLowerInvariant();
             string cells = r.cellsInfected == 1 ? "1 cell" : $"{r.cellsInfected} cells";
 
             string first = r.result == "win"
-                ? $"Your flu infected {cells} and reached the {place}. Ali will spend the next days in bed."
+                ? $"Your {microbe} infected {cells} and reached the {place}. {(cfg != null ? cfg.doctorWinEnd : "")}"
                 : r.result == "loss"
-                    ? $"Your flu infected {cells} and got as far as the {place} before Ali's body cleared it."
-                    : $"Your flu infected {cells} and got as far as the {place}.";
+                    ? $"Your {microbe} infected {cells} and got as far as the {place} before Ali's body cleared it."
+                    : $"Your {microbe} infected {cells} and got as far as the {place}.";
 
             string second;
             if (r.factoriesDestroyedByKillerT > 0 && r.dendriticCellsEscaped > 0)
@@ -54,9 +64,7 @@ namespace PathogenCommander
             for (int i = r.mutationsBought.Count - 1; i >= 0 && third == null; i--)
                 MutationFacts.TryGetValue(r.mutationsBought[i], out third);
             if (third == null)
-                third = r.vaccinated
-                    ? "Ali had his flu shot, so his antibodies were ready early. A vaccine trains the body before the real virus comes."
-                    : "Most healthy people get over flu in less than two weeks. The flu vaccine lowers the chance of getting sick at all.";
+                third = cfg == null ? "" : r.vaccinated ? cfg.doctorPreventionLine : cfg.doctorRecoveryLine;
 
             return new[] { first, second, third };
         }

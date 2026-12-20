@@ -42,6 +42,8 @@ namespace PathogenCommander
             EventBus.Subscribe<CellDestroyed>(OnCellDestroyed);
             EventBus.Subscribe<UnitDied>(OnUnitDied);
             EventBus.Subscribe<CoughHappened>(OnCough);
+            EventBus.Subscribe<VomitHappened>(OnVomit);
+            EventBus.Subscribe<HandsWashed>(OnWash);
             EventBus.Subscribe<CommanderDied>(OnCommanderDied);
             EventBus.Subscribe<MutationBought>(OnMutation);
             EventBus.Subscribe<DendriticCaught>(OnDendriticCaught);
@@ -64,6 +66,8 @@ namespace PathogenCommander
             EventBus.Unsubscribe<CellDestroyed>(OnCellDestroyed);
             EventBus.Unsubscribe<UnitDied>(OnUnitDied);
             EventBus.Unsubscribe<CoughHappened>(OnCough);
+            EventBus.Unsubscribe<VomitHappened>(OnVomit);
+            EventBus.Unsubscribe<HandsWashed>(OnWash);
             EventBus.Unsubscribe<CommanderDied>(OnCommanderDied);
             EventBus.Unsubscribe<MutationBought>(OnMutation);
             EventBus.Unsubscribe<DendriticCaught>(OnDendriticCaught);
@@ -117,6 +121,8 @@ namespace PathogenCommander
         void OnCellDestroyed(CellDestroyed e) { if (Current != null && e.cause == DamageType.KillerT) Current.factoriesDestroyedByKillerT++; }
         void OnUnitDied(UnitDied e) { if (Current != null && e.unit.Team == Team.Red) Current.unitsLostToImmuneSystem++; }
         void OnCough(CoughHappened e) { if (Current != null) Current.coughs++; }
+        void OnVomit(VomitHappened e) { if (Current != null) Current.vomits++; }
+        void OnWash(HandsWashed e) { if (Current != null) { Current.handWashes++; Current.washedOff += e.unitsWashedOff; } }
         void OnCommanderDied(CommanderDied e) { if (Current != null) Current.commanderDeaths++; }
         void OnMutation(MutationBought e) { if (Current != null) Current.mutationsBought.Add(e.mutation.id); }
         void OnDendriticCaught(DendriticCaught e) { if (Current != null) Current.dendriticCellsCaught++; }
@@ -242,7 +248,7 @@ namespace PathogenCommander
                           "regions_captured,regions_lost,retreats,furthest_region,units_fired,forms_fired,mutant_vs_vaccinated,mutations," +
                           "cells_infected,factories_destroyed_by_killer_t,units_lost,coughs,commander_deaths,dendritic_caught,cards_shown,sepsis_found,game_version," +
                           "dendritic_escaped,antibiotic_event,boss_defeated,calm_cards_shown,defeat_cause,encyclopedia_cards_opened,achievements_earned,new_record,guns_fired,specials_used," +
-                          "viruses_killed,energy_spent,healthy_end_pct,healthy_lowest_pct,carry_day,samples_carried,fever_s,antibiotic_used,guns_open,fps_avg,fps_low,graphics");
+                          "viruses_killed,energy_spent,healthy_end_pct,healthy_lowest_pct,carry_day,samples_carried,fever_s,antibiotic_used,guns_open,fps_avg,fps_low,graphics,hand_washes,washed_off,vomits");
             var inv = CultureInfo.InvariantCulture;
             foreach (var m in list.matches)
             {
@@ -263,7 +269,8 @@ namespace PathogenCommander
                   .Append(Q(m.gunsFired)).Append(',').Append(Q(m.specialsUsed)).Append(',')
                   .Append(m.virusesKilled).Append(',').Append(m.energySpent).Append(',').Append(m.healthyEndPercent).Append(',').Append(m.healthyLowestPercent).Append(',')
                   .Append(m.carryDay).Append(',').Append(m.samplesCarried).Append(',').Append(m.feverSeconds).Append(',').Append(m.antibioticUsed ? 1 : 0).Append(',').Append(Q(m.gunsOpen)).Append(',')
-                  .Append(m.fpsAverage).Append(',').Append(m.fpsLow).Append(',').Append(Q(m.graphics)).AppendLine();
+                  .Append(m.fpsAverage).Append(',').Append(m.fpsLow).Append(',').Append(Q(m.graphics)).Append(',')
+                  .Append(m.handWashes).Append(',').Append(m.washedOff).Append(',').Append(m.vomits).AppendLine();
             }
             return sb.ToString();
         }

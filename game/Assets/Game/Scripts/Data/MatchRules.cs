@@ -33,6 +33,8 @@ namespace PathogenCommander
         public int reinforcementsPerCapturedRegion = 1;
         [Tooltip("Reinforcements only come while your army is smaller than this, so they're a safety net, not an endless army.")]
         public int reinforcementArmyLimit = 80;
+        [Tooltip("A \"get through\" area never asks for more viruses than you have left (norovirus: nothing copies before the gut).")]
+        public bool crossNeedsAtMostWholeArmy;
 
         [Header("Regions (section 7)")]
         [Tooltip("Part of a region's cells that must be infected for 100% control.")]

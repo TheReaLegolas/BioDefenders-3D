@@ -131,3 +131,20 @@ Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty): `guns[
 - `ParticleKit.Make` builds a bare particle system with the shared material; `ParticleKit.Puff` is called from `Effects.Burst` (Medium/High only). No particle material → no particles, nothing breaks.
 - `GraphicsQuality.Level` (0 Low, 1 Medium, 2 High; PlayerPrefs "graphics"; default Medium in the web build, High elsewhere). High uses the "PC" quality level, the others "Mobile". In the editor, the quality level is put back when Play mode ends. The settings row has a Graphics button.
 - CSV: `fps_avg`, `fps_low`, `graphics` at the end of every row.
+
+## Contract 18: route 2, norovirus (step 6, `docs/plan_step_6_norovirus.md`)
+- **Route words** (`GameConfig`): `microbeName`, `startLine`, `preventionToggle` (empty = no box), `preventionStartLine`, `introRadio`, `expelLine` (`{n}`), `expelSoftLine`, `expelCardId`, `doctorWinEnd`, `doctorPreventionLine`, `doctorRecoveryLine`, `doctorPlace`, `bodyMap` (`Airway` / `Gut`), `reinforcementsOnlyFromCells`. GameSession, WaveDirector (cough line), BodyEvents (antibiotic lines), DoctorReport and GameUI read them; the flu defaults give the old text.
+- `WeaponSettings.hookName / buddingName / sprayName / slamName / silencerName`: a route renames the specials. `WeaponSettings.Name(k)` reads the match's weapons, falling back to `FluName(k)`.
+- `WaveSettings.wavesFromRegion`: the first calm waits until the front reaches that region (norovirus: 6).
+- `MatchRules.crossNeedsAtMostWholeArmy`: `Region.CrossRequiredNow` is `min(crossRequired, Unit.Red.Count)`.
+- `Encyclopedia`: body events carry a route id ("" = all); `Encyclopedia.MeetEvent(id)` lets route parts open cards.
+- `GutSettings` (`GameConfig.gut`, `GutSettings.Current`) holds the numbers for `World/GutParts.cs`:
+  - `SafeSpot` (static `All`, `Shelters(p, properWash)`);
+  - `HandWash` (the sweep along its local Z; sends the commander to `sendBackTo`; publishes `HandsWashed`; `session.Vaccinated` = proper wash);
+  - `AcidPool` (deals `DamageType.Acid`; norovirus units have a 0 multiplier);
+  - `Churn` and `Peristalsis` (drive a `MucusZone`'s push);
+  - `Pylorus` (a door with a carving obstacle, outside the level root);
+  - `CardZone`;
+  - `VomitEvent` (on the session; `Bounds[] areas`; publishes `VomitHappened`).
+- CSV: `hand_washes`, `washed_off`, `vomits`.
+- `FluRouteSetup.Noro.cs` (a part of `FluRouteSetup`, so it shares the building blocks) builds `Noro.unity` and the `(norovirus)` data assets. It copies the flu rules, waves and weapons, then changes them, and only fills empty fields after that.

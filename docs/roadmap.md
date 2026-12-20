@@ -65,7 +65,7 @@ Each route is built, playtested and finished before the next one starts.
 
 | # | Route | Microbe | Size |
 |---|---|---|---|
-| 19 | Fecal-oral | Norovirus | L |
+| 19 | Fecal-oral | Norovirus. *Grey box built (December 2026, `defense` branch, `Noro.unity`, not in the web build): hand washing with safe spots, 18-virus start, acid, churning, exit valve, peristalsis, vomiting, diarrhea, gut waves. Claude's picks until the team ticks `docs/plan_step_6_norovirus.md`.* | L |
 | 20 | Food | Salmonella (first bacterium: ammo doubles, biofilm on R) | L |
 | 21 | Wound | Staphylococcus, with the secret sepsis route (design 11) | L |
 | 22 | Mosquito | Malaria (switch between life-cycle stages) | L |

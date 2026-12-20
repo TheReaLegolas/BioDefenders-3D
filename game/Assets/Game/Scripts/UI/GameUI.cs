@@ -303,7 +303,11 @@ namespace PathogenCommander
             GUI.SetNextControlName("code");
             code = GUI.TextField(new Rect(x, y, w, 44 * scale), code, 8); y += 56 * scale;
             GUI.FocusControl("code");
-            vaccinated = GUI.Toggle(new Rect(x, y, w, 30 * scale), vaccinated, "  Ali got his flu shot this year (harder)"); y += 44 * scale;
+            if (!string.IsNullOrEmpty(session.Config.preventionToggle))
+            {
+                vaccinated = GUI.Toggle(new Rect(x, y, w, 30 * scale), vaccinated, "  " + session.Config.preventionToggle); y += 44 * scale;
+            }
+            else vaccinated = false;
             y = DrawModeChoice(x, y, w);
 
             if (!string.IsNullOrEmpty(startError)) { GUI.Label(new Rect(x, y, w, 30 * scale), $"<color=#ff8888>{startError}</color>", label); }
@@ -317,7 +321,7 @@ namespace PathogenCommander
             else GUI.Label(new Rect(x, y, w, 200 * scale),
                 "WASD move · Mouse look · Shift sprint · Space jump\n" +
                 "1-4 choose a gun · Left click shoot viruses · Right click the gun's special · F switch strain\n" +
-                "E HA hook (grab a wall or cell and fly to it) · R call everyone back · G hold / follow · Q knife (3 in a row = heavy hit) · Tab mutations · Esc pause", small);
+                $"E {WeaponSettings.Name(WeaponKind.Hook)} (grab a wall or cell and fly to it) · R call everyone back · G hold / follow · Q knife (3 in a row = heavy hit) · Tab mutations · Esc pause", small);
             y += 100 * scale;
             DrawSensitivity(x, y, w);
             y += 50 * scale;
@@ -749,7 +753,7 @@ namespace PathogenCommander
 
         // ---------- Body map: where you are inside Ali, instead of a game-style minimap ----------
 
-        static Texture2D bodyTexture, dotTexture;
+        static Texture2D bodyTexture, gutTexture, dotTexture;
 
         /// <summary>A front view of the head and chest, drawn once in code (placeholder until real art).</summary>
         static Texture2D BodyTexture()
@@ -777,6 +781,44 @@ namespace PathogenCommander
             t.SetPixels32(px);
             t.Apply();
             return bodyTexture = t;
+        }
+
+        /// <summary>
+        /// The body map for the gut routes (step 6): Ali's hand up by his mouth, the food pipe, the stomach
+        /// (on his left, so the viewer's right) and the coiled small intestine.
+        /// </summary>
+        static Texture2D GutTexture()
+        {
+            if (gutTexture != null) return gutTexture;
+            const int w = 128, h = 192;
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[w * h];
+            for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                float fy = h - 1 - y;
+                bool head = Sq((x - 64f) / 27f) + Sq((fy - 38f) / 33f) <= 1f;
+                bool neck = x >= 52 && x <= 76 && fy >= 66 && fy <= 96;
+                bool chest = fy >= 92 && Mathf.Abs(x - 64f) <= 58f - Mathf.Max(0f, 104f - fy) * 1.4f;
+                bool hand = Sq((x - 18f) / 13f) + Sq((fy - 60f) / 17f) <= 1f;
+                bool arm = x >= 10 && x <= 22 && fy >= 72 && fy <= 120;
+                bool mouth = Mathf.Abs(x - 64f) <= 8f && Mathf.Abs(fy - 52f) <= 3f;
+                bool pipe = Mathf.Abs(x - 64f) <= 3f && fy >= 52f && fy <= 112f;
+                bool stomach = Sq((x - 76f) / 15f) + Sq((fy - 120f) / 11f) <= 1f;
+                // The small intestine: a loose coil below the stomach.
+                float gx = x - 62f, gy = fy - 152f;
+                float ring = Mathf.Sqrt(gx * gx / 1.4f + gy * gy);
+                bool gut = gy > -24f && gy < 24f && Mathf.Abs(gx) < 34f && (Mathf.Abs(ring - 20f) < 3.5f || Mathf.Abs(ring - 11f) < 3.5f || Mathf.Abs(Mathf.Sin(gx * 0.35f) * 5f + gy) < 2.5f && ring < 8f);
+                Color c = Color.clear;
+                if (head || neck || chest) c = new Color(1f, 0.85f, 0.85f, 0.22f);
+                if (hand || arm) c = new Color(1f, 0.85f, 0.75f, 0.4f);
+                if (stomach || gut) c = new Color(1f, 0.6f, 0.5f, 0.42f);
+                if (mouth || pipe) c = new Color(1f, 0.7f, 0.75f, 0.55f);
+                px[y * w + x] = c;
+            }
+            t.SetPixels32(px);
+            t.Apply();
+            return gutTexture = t;
         }
 
         static float Sq(float v) => v * v;
@@ -808,7 +850,7 @@ namespace PathogenCommander
             float mx = W - mw - 18 * scale, my = H * 0.5f - mh * 0.62f;
             Panel(new Rect(mx - 6, my - 26 * scale, mw + 12, mh + 32 * scale), 0.45f);
             GUI.Label(new Rect(mx, my - 24 * scale, mw, 22 * scale), "<b>Inside Ali</b>", new GUIStyle(small) { alignment = TextAnchor.MiddleCenter });
-            GUI.DrawTexture(new Rect(mx, my, mw, mh), BodyTexture());
+            GUI.DrawTexture(new Rect(mx, my, mw, mh), session.Config.bodyMap == BodyMapStyle.Gut ? GutTexture() : BodyTexture());
 
             var here = c != null && c.IsAlive ? Region.At(c.transform.position) : null;
             bool blink = Mathf.Repeat(Time.unscaledTime, 0.8f) < 0.5f;
@@ -1259,13 +1301,28 @@ namespace PathogenCommander
             { "Esc", "pause / resume" },
         };
 
+        /// <summary>The attack controls, with this route's microbe and special names (step 6).</summary>
+        string[,] AttackControls()
+        {
+            var t = (string[,])Controls.Clone();
+            for (int i = 0; i < t.GetLength(0); i++)
+            {
+                if (t[i, 0] == "1 2 3 4") t[i, 1] = $"choose a gun (each fires a different {session.Config.microbeName} particle)";
+                else if (t[i, 0] == "Right click")
+                    t[i, 1] = $"the gun's special ({WeaponSettings.Name(WeaponKind.Budding)}, {WeaponSettings.Name(WeaponKind.Slam)}, " +
+                              $"{WeaponSettings.Name(WeaponKind.Silencer)}, {WeaponSettings.Name(WeaponKind.Spray)})";
+                else if (t[i, 0] == "E") t[i, 1] = $"{WeaponSettings.Name(WeaponKind.Hook)}: grab a wall or cell and pull yourself to it";
+            }
+            return t;
+        }
+
         bool showControls;
 
         void DrawControls(Rect r)
         {
             Panel(r, 0.85f);
             GUI.Label(new Rect(r.x, r.y + 14 * scale, r.width, 44 * scale), "Controls", title);
-            var table = session.IsDefense ? DefenseControlTable : Controls;
+            var table = session.IsDefense ? DefenseControlTable : AttackControls();
             float y = r.y + 70 * scale, row = Mathf.Min(30 * scale, (r.height - 150 * scale) / table.GetLength(0));
             var keyStyle = new GUIStyle(small) { alignment = TextAnchor.MiddleRight };
             for (int i = 0; i < table.GetLength(0); i++)

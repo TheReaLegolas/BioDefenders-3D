@@ -32,6 +32,10 @@ namespace PathogenCommander
     public struct CommanderRespawned { public Vector3 position; }
 
     public struct CoughHappened { public int unitsThrownOut; }
+    /// <summary>Norovirus route: Ali washed his hands (units = viruses washed off).</summary>
+    public struct HandsWashed { public int unitsWashedOff; public bool properly; }
+    /// <summary>Norovirus route: Ali vomited (units = viruses thrown out of the stomach).</summary>
+    public struct VomitHappened { public int unitsThrownOut; }
     public struct AntibodiesLocked { public UnitDefinition form; }
     public struct MutationBought { public MutationDefinition mutation; }
     public struct MutationPointsChanged { public int points; }

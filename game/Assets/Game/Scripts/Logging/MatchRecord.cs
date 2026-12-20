@@ -75,6 +75,9 @@ namespace PathogenCommander
         public int fpsAverage;            // frames per second over the match (roadmap #18)
         public int fpsLow;                // the "1% low": how slow the slowest frames were
         public string graphics;           // the Graphics setting: Low / Medium / High
+        public int handWashes;            // norovirus: times Ali washed his hands while you were on them
+        public int washedOff;             // norovirus: viruses the washing took off
+        public int vomits;                // norovirus: times Ali threw up
     }
 
     [Serializable]

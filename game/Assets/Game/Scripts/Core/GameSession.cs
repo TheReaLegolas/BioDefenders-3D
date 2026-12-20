@@ -151,7 +151,8 @@ namespace PathogenCommander
 
             EventBus.Publish(new MatchStarted { participantCode = participantCode, vaccinated = vaccinated });
             Waves.Begin();
-            Ticker.Post(vaccinated ? "Ali got his flu shot this year. His antibodies are ready." : "Ali feels fine. For now.");
+            Ticker.Post(vaccinated ? config.preventionStartLine : config.startLine);
+            if (!string.IsNullOrEmpty(config.introRadio)) Radio.Say(config.introRadio);
         }
 
         public void EndMatch(MatchResult result, string reason)
@@ -207,7 +208,7 @@ namespace PathogenCommander
             int held = 0;
             Region newest = null;
             foreach (var r in Regions)
-                if (r.State == RegionState.Captured) { held++; newest = r; }
+                if (r.State == RegionState.Captured && (!config.reinforcementsOnlyFromCells || r.Cells.Count > 0)) { held++; newest = r; }
             int n = Mathf.Min(held * rules.reinforcementsPerCapturedRegion, rules.reinforcementArmyLimit - Army.Total);
             if (n <= 0 || newest == null) return;
 
