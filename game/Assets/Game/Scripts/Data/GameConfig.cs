@@ -18,6 +18,8 @@ namespace PathogenCommander
         public WaveSettings waves;
         [Tooltip("The commander's weapons (optional: defaults are used when empty).")]
         public WeaponSettings weapons;
+        [Tooltip("Ali's patient log (news ticker lines). Empty = built-in lines.")]
+        public NewsSettings news;
 
         [Tooltip("The forms on keys 1-4, in order.")]
         public List<UnitDefinition> playerForms = new List<UnitDefinition>();

@@ -52,6 +52,7 @@ namespace PathogenCommander
             Waves = GetComponent<WaveDirector>();
             // Fever, antibiotics, dendritic cells and the boss (step 2.2b); added here so existing scenes get it too.
             if (GetComponent<BodyEvents>() == null) gameObject.AddComponent<BodyEvents>();
+            if (GetComponent<PatientLog>() == null) gameObject.AddComponent<PatientLog>();
 #if UNITY_EDITOR
             // F8-F11 test shortcuts, only in the Unity editor (never in the build students play).
             if (GetComponent<DebugKeys>() == null) gameObject.AddComponent<DebugKeys>();

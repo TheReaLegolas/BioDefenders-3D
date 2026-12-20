@@ -108,3 +108,11 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 71 | A B cell that meets its matching shape multiplies, and many copies become plasma cells; a plasma cell can release thousands of antibodies per second; this takes days in a first infection. | Field notes card (step 2.3, `TeachingTexts.cs`). | |
 | 72 | Mast cells sit near surfaces such as the airway lining, release histamine that makes small vessels leak and tissue swell, and are the cells behind allergy symptoms. | Field notes card (step 2.3, `TeachingTexts.cs`). | |
 | 73 | Dendritic cells carry virus pieces to a lymph node and show them to T cells; only then can targeted killer T cells and antibodies be made. A real body has very many dendritic cells. | Field notes card (step 2.3, `TeachingTexts.cs`). | |
+| 74 | Flu spreads in droplets, so keeping distance from a sick person lowers the chance of catching it. | Patient log (news ticker), `NewsSettings`. | |
+| 75 | Rest and drinking fluids are the usual advice for people with flu. | Patient log (news ticker), `NewsSettings`. | |
+| 76 | The muscle aches in flu come mostly from the immune system's signals (cytokines), not from the virus infecting the muscles. | Patient log (news ticker), `NewsSettings`. | |
+| 77 | Coughing into your elbow and washing hands help protect the people around you. | Patient log (news ticker), `NewsSettings`. | |
+| 78 | Flu viruses change all the time (small changes in their genes). | Patient log (news ticker), `NewsSettings`. | |
+| 79 | Flu that reaches the lungs can lead to pneumonia; doctors listen to the chest to check. | Patient log (news ticker), `NewsSettings`. | |
+| 80 | Lymph nodes (e.g. the glands in the neck) can swell while they are busy with an immune response. | Patient log (news ticker), `NewsSettings`. | |
+| 81 | A sore throat, losing appetite, and chills (shivering) with a rising fever are common flu symptoms. | Patient log (news ticker), `NewsSettings`. | |

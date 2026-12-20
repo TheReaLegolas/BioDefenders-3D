@@ -209,6 +209,8 @@ namespace PathogenCommander.EditorTools
             // Weapons (section 8.6): one settings asset with the four guns and their specials (right click).
             // Since playtest 6 the guns are open from the start (later: achievements), so there are no weapon cards.
             var weapons = CoreTestSetup.Asset<WeaponSettings>($"{dir}/Weapon settings.asset", w => { });
+            // Step 2.3: Ali's patient log (news ticker lines), editable by the team.
+            var news = CoreTestSetup.Asset<NewsSettings>($"{dir}/News settings.asset", n => { });
             // After playtest 6b the HA hook became an item on E; gun 1's right click is now the budding burst.
             if (weapons.guns != null && weapons.guns.Length > 0 && weapons.guns[0].special == WeaponKind.Hook)
             {
@@ -230,6 +232,7 @@ namespace PathogenCommander.EditorTools
             // Bring an existing config up to date without touching what the team tuned: add what's missing.
             bool changed = false;
             if (config.weapons == null) { config.weapons = weapons; changed = true; }
+            if (config.news == null) { config.news = news; changed = true; }
             if (config.transparentMaterial == null && mats.clear != null) { config.transparentMaterial = mats.clear; changed = true; }
             if (config.boss == null) { config.boss = boss; changed = true; }
             // The old weapon cards (before playtest 6) come out of the mutation screen.

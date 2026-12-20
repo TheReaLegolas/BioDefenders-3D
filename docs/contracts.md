@@ -70,3 +70,7 @@ Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty): `guns[
 - `GameBuild` (editor): builds only `Assets/Game/Scenes/Flu.unity` for WebGL with Brotli, decompression fallback and data caching, into `Builds/Game`, writes `build_info.txt` (size, date, commit) and zips it to `Builds/PathogenCommander-web.zip` with `index.html` at the top. `BuildFromCommandLine` for batch mode exits with code 1 on failure.
 - Materials made only at runtime can lose shader variants in a build. See-through things use `UnitVisuals.TransparentMaterial`, which copies `GameConfig.transparentMaterial` (a saved transparent URP Lit asset, "See-through.mat", made by the setup menus). `UnitVisuals.MakeTransparent(material)` is the one place that switches a material to transparent.
 - `DebugKeys` is compiled only in the editor (`#if UNITY_EDITOR`, added by `GameSession.Awake`). It uses `GameInput.DebugKeyDown(8..11)`, `Region.DebugCapture(form)` and `WaveDirector.DebugEndWave()`; nothing in a build calls those.
+
+## Contract 12: teaching texts (step 2.3)
+- `UnitDefinition.longCardText`: the "field notes" card. `GameUI` queues a unit when it is first met and shows the queue one by one in the calm. Texts are filled by `Editor/TeachingTexts.cs` (only where empty).
+- `PatientLog` (added to the GameSession object at Awake) turns events into ticker lines from `GameConfig.news` (`NewsSettings`; built-in defaults when empty). Use `Ticker.Post` for exact one-off lines; add a list to `NewsSettings` for lines that should vary.
