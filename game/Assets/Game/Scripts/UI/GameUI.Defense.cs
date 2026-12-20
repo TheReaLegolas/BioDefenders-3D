@@ -10,7 +10,18 @@ namespace PathogenCommander
     public partial class GameUI
     {
         GameMode chosenMode = GameMode.Attack;
-        static readonly List<Unit> NoUnits = new List<Unit>();
+        static readonly List<Unit> cardUnits = new List<Unit>();
+
+        /// <summary>Defense cards: the viruses coming in, then your own cells.</summary>
+        List<Unit> DefenseCardUnits()
+        {
+            cardUnits.Clear();
+            cardUnits.AddRange(Unit.Red);
+            cardUnits.AddRange(Unit.Blue);
+            return cardUnits;
+        }
+
+        string CardText(UnitDefinition d) => d == null ? "" : session.IsDefense ? d.defenseCardText : d.cardText;
 
         const string DefenseControls =
             "WASD move · Mouse look · Shift sprint · Space jump\n" +

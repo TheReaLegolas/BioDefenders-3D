@@ -224,6 +224,7 @@ namespace PathogenCommander
             EventBus.Publish(new WaveEnded { day = Day });
             Day++;
             EventBus.Publish(new DayStarted { day = Day });
+            Ticker.Post(PatientLine());
             // Innate cells keep arriving from the blood.
             var c = Commander.Instance;
             var neutrophil = S.army.Count > 0 ? S.army[0].unit : null;
@@ -233,6 +234,16 @@ namespace PathogenCommander
             if (S.freeNeutrophilsPerDay > 0 && neutrophil != null)
                 Radio.Say($"+{S.freeNeutrophilsPerDay} {neutrophil.displayName.ToLower()}s from the blood. +{S.energyPerWave} energy.");
             StartCalm(S.calmDuration);
+        }
+
+        /// <summary>Ali's news line for a new day, from how healthy his airway is (and the fever).</summary>
+        string PatientLine()
+        {
+            if (FeverOn) return $"Ali's temperature: {S.feverTemperature:0} C. He's under two blankets.";
+            if (Healthy01 > 0.9f) return Day <= 2 ? "Ali has a scratchy throat. Probably nothing." : "Ali feels a bit better today.";
+            if (Healthy01 > 0.75f) return "Ali has a runny nose and a cough. He stayed home from school.";
+            if (Healthy01 > 0.6f) return "Ali aches all over and can't stop coughing.";
+            return "Ali is very ill. His airway lining is badly damaged.";
         }
 
         void Win()

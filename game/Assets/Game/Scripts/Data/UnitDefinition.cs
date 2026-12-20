@@ -143,6 +143,8 @@ namespace PathogenCommander
         [TextArea(2, 4)] public string cardText = "";
         [Tooltip("2-4 sentences: what the cell really is and does. Shown during the next calm after you first meet it, and in the encyclopedia.")]
         [TextArea(3, 6)] public string longCardText = "";
+        [Tooltip("Defense mode's short card (1-2 sentences), from the immune system's side. Filled by the setup menu where empty.")]
+        [TextArea(2, 4)] public string defenseCardText = "";
 
         public float MultiplierFor(DamageType type)
         {

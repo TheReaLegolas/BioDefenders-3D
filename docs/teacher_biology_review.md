@@ -1,7 +1,7 @@
 # Biology review for the teacher
 
 Pathogen Commander (TÜBİTAK 2204-A). Every biology fact the game uses, grouped by topic.
-108 facts. Made from `biology_to_check.md` by `tools/teacher_doc.py`; the numbers match that file.
+110 facts. Made from `biology_to_check.md` by `tools/teacher_doc.py`; the numbers match that file.
 
 **How to check:** mark each line ✅ correct, ⚠️ needs changing (write what), or ❓ unsure.
 "Where" says where a student meets the fact in the game, so you can judge if the wording fits a high-school student.
@@ -179,6 +179,8 @@ Pathogen Commander (TÜBİTAK 2204-A). Every biology fact the game uses, grouped
 | 106 | A fever slows how fast viruses copy themselves but costs the body a lot of energy. | Defense mode: F fever (factories at 60%, drains energy). | | |
 | 107 | Antibiotics don't work on flu; there are separate antiviral medicines for flu. | Defense mode: the antibiotic in the shop does nothing; doctor's report. | | |
 | 108 | A flu shot gives the body antibodies (and memory cells) for the strains in the vaccine, ready before the real infection. | Defense mode, vaccinated Ali: you start with antibodies for the normal flu form. | | |
+| 109 | Killer T cells often recognise parts inside the flu virus that change less than its surface, so they still help against a drifted flu that antibodies miss. | Defense card: Drifted flu ("Killer T cells and the innate cells still work"). | | |
+| 110 | The airway lining grows back after infected cells are destroyed (it takes some time). | Defense: cells removed by killer T cells come back after a while; defense card: killer T cell. | | |
 
 ---
 

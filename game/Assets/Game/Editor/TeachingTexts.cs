@@ -58,6 +58,19 @@ namespace PathogenCommander.EditorTools
                 "Only then can killer T cells and antibodies against this virus be made. A real body has very many of them, so catching one would only slow it down a little.",
         };
 
+        /// <summary>Defense mode's short cards (design 14), from the immune system's side. Facts 100-108 in biology_to_check.md.</summary>
+        static readonly Dictionary<string, string> DefenseShort = new Dictionary<string, string>
+        {
+            ["flu_normal"] = "Flu virus. It wants to get into a cell: inside, the cell makes hundreds of new viruses. Stop it before it gets in.",
+            ["flu_mutant"] = "Changed flu. Its surface is a little different, so antibodies made for the normal flu fit it badly.",
+            ["flu_drifted"] = "Drifted flu. Even more changes: antibodies barely know it. Killer T cells and the innate cells still work.",
+            ["neutrophil"] = "Your neutrophils. Fast and many, they attack viruses at once, but they don't live long. New ones come from the blood every day.",
+            ["macrophage"] = "Your macrophages. Slow, but they swallow viruses whole and keep going.",
+            ["alveolar_macrophage"] = "Alveolar macrophages. They live in the air sacs and guard them on their own.",
+            ["killer_t"] = "Your killer T cells. They find infected cells and destroy them, so those cells stop making viruses. The body loses those cells for a while.",
+            ["antibody"] = "Your antibodies. They grab one shape of virus very hard. A flu that changed its shape slips past.",
+        };
+
         [MenuItem("Pathogen Commander/Teaching/Fill in empty teaching texts", priority = 40)]
         public static void FillAll()
         {
@@ -73,11 +86,11 @@ namespace PathogenCommander.EditorTools
             foreach (var guid in AssetDatabase.FindAssets("t:UnitDefinition"))
             {
                 var u = AssetDatabase.LoadAssetAtPath<UnitDefinition>(AssetDatabase.GUIDToAssetPath(guid));
-                if (u == null || !string.IsNullOrEmpty(u.longCardText)) continue;
-                if (!UnitLong.TryGetValue(u.formId, out var text)) continue;
-                u.longCardText = text;
-                EditorUtility.SetDirty(u);
-                filled++;
+                if (u == null) continue;
+                bool changed = false;
+                if (string.IsNullOrEmpty(u.longCardText) && UnitLong.TryGetValue(u.formId, out var text)) { u.longCardText = text; changed = true; filled++; }
+                if (string.IsNullOrEmpty(u.defenseCardText) && DefenseShort.TryGetValue(u.formId, out var shortText)) { u.defenseCardText = shortText; changed = true; filled++; }
+                if (changed) EditorUtility.SetDirty(u);
             }
             return filled;
         }

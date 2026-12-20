@@ -1,6 +1,6 @@
 # Step 4 work plan: flu defense mode (design 14)
 
-**Status: parts 1-5 and the vaccine half of part 6 built on the `defense` branch (not tested in Unity yet).** Kaan said to go on, so they use *my picks* for the choices at the end until you tick them; each is easy to change. Still to do: memory across matches (waits for choice 5), defense teaching texts and cards, final unlock polish. Test checklist is at the end.
+**Status: parts 1-5 and the vaccine half of part 6 built on the `defense` branch (not tested in Unity yet).** Kaan said to go on, so they use *my picks* for the choices at the end until you tick them; each is easy to change. Part 7 is built too: defense cards (short texts from the immune system's side, in `TeachingTexts.cs`), field notes in the calm, Ali's daily news line, the defense doctor's report. Still to do: memory across matches (waits for choice 5). Test checklist is at the end.
 
 The order in design 19 is: playtests (3), then the map (3.5), then defense (4). This plan doesn't change that. It's ready for when you get there, and if you'd rather build defense on today's airway first, choice 1 at the end lets you say so.
 
@@ -112,5 +112,6 @@ Parts 4-5:
 13. Shop: give the antibiotic. It costs energy and does nothing, and the radio says why. Win without it: "Doctor's orders".
 14. Tick "flu shot" on the start screen: you start with 8 antibodies.
 15. CSV: `carry_day, samples_carried, fever_s, antibiotic_used`.
+16. Run **Pathogen Commander → Teaching → Fill in empty teaching texts** (or the flu setup menu): defense cards appear top right the first time you meet each virus and each of your cells; field notes show in the calm.
 
 **Things I expect to need tuning after the first try:** how fast viruses run from your cells, how many viruses a wave brings, and the 40% line.

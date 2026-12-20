@@ -164,10 +164,10 @@ namespace PathogenCommander
             }
 
             // A card for every new kind of immune cell (section 13). Never pauses.
-            // Cards are written for attack mode (what each cell does to you), so defense skips them.
-            foreach (var u in session.IsDefense ? NoUnits : Unit.Blue)
+            // Attack: a card for each new immune cell. Defense: for each new virus and each of your new cells (defense texts).
+            foreach (var u in session.IsDefense ? DefenseCardUnits() : Unit.Blue)
             {
-                if (cardsSeen.Contains(u.Definition) || string.IsNullOrEmpty(u.Definition.cardText)) continue;
+                if (cardsSeen.Contains(u.Definition) || string.IsNullOrEmpty(CardText(u.Definition))) continue;
                 cardsSeen.Add(u.Definition);
                 cardUnit = u.Definition;
                 cardUntil = Time.unscaledTime + 9f;
@@ -383,6 +383,8 @@ namespace PathogenCommander
             if (session.IsDefense)
             {
                 DrawDefenseHud(c);
+                DrawCalmCard();
+                DrawNewCard();
                 DrawHudCommon();
                 return;
             }
@@ -455,19 +457,24 @@ namespace PathogenCommander
             DrawCalmCard();
             DrawHudCommon();
 
+            DrawNewCard();
+
+            DrawBodyMap(c);
+            DrawWeaponBar(c);
+            DrawUnderAttackArrow(c);
+            DrawActThree(c);
+        }
+
+        void DrawNewCard()
+        {
             // New enemy card, top right (never pauses).
             if (cardUnit != null && Time.unscaledTime < cardUntil)
             {
                 float cw = 360 * scale;
                 Panel(new Rect(W - cw - 18 * scale, 12 * scale, cw + 12, 120 * scale), 0.75f);
                 GUI.Label(new Rect(W - cw - 12 * scale, 18 * scale, cw, 30 * scale), $"<b>{cardUnit.displayName}</b>", label);
-                GUI.Label(new Rect(W - cw - 12 * scale, 48 * scale, cw, 80 * scale), cardUnit.cardText, small);
+                GUI.Label(new Rect(W - cw - 12 * scale, 48 * scale, cw, 80 * scale), CardText(cardUnit), small);
             }
-
-            DrawBodyMap(c);
-            DrawWeaponBar(c);
-            DrawUnderAttackArrow(c);
-            DrawActThree(c);
         }
 
         /// <summary>The radio line and the big banner, in both modes.</summary>
