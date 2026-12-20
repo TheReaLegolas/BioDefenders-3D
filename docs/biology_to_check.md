@@ -57,8 +57,18 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | # | Fact | Where the game uses it | Check |
 |---|---|---|---|
 | 37 | In infected tissue the virus keeps spreading: released viruses infect the neighbouring cells until the immune system clears the area. | Reinforcements walk up from areas you hold. | |
-| 38 | Hemagglutinin (HA) on the flu virus binds sialic acid receptors on the cell to get in. | Planned HA hook weapon. | |
-| 39 | Neuraminidase (NA) cuts through mucus (and frees new viruses). | Planned NA spray weapon (also fact 29). | |
-| 40 | PB1-F2 harms immune cells; NS1 blocks interferon. | Planned PB1-F2 slam and NS1 silencer (also facts 30-31). | |
+| 38 | Hemagglutinin (HA) on the flu virus binds sialic acid receptors on the cell to get in. | HA hook (right click, gun 1). | |
+| 39 | Neuraminidase (NA) cuts through mucus (and frees new viruses). | NA spray (right click, gun 4; also fact 29). | |
+| 40 | PB1-F2 harms immune cells; NS1 blocks interferon. | PB1-F2 slam (gun 2) and NS1 silencer (gun 3) (also facts 30-31). | |
 | 41 | The carina is the ridge where the windpipe splits into the two main bronchi. | A pillar named "Carina" at the split. | |
 | 42 | The airway wall is lined with cells (epithelium), the cells the flu virus infects. | The HA hook can grab the wall as well as single cells. | |
+
+## Added after playtest 6 (guns)
+
+| # | Fact | Where the game uses it | Check |
+|---|---|---|---|
+| 43 | Flu viruses come in different shapes: mostly small round particles, but also long thread-shaped (filamentous) ones. | Gun 1 (round virions) and gun 3 (filament virions). | |
+| 44 | Flu particles can stick together in clumps (aggregates). | Gun 2 (virus clump, shotgun). | |
+| 45 | Flu also makes defective particles that can't infect a cell on their own but carry the same surface proteins, so the immune system still reacts to them. | Gun 4 (decoys that immune cells chase). | |
+| 46 | Flu can infect some immune cells, such as macrophages, and harm them. | A virus that hits an immune cell infects and damages it. | |
+| 47 | Killer T cells recognise infected cells, not free virus particles. | Killer T cells ignore decoys. | |

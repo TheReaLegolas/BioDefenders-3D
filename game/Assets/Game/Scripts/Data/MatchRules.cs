@@ -52,7 +52,10 @@ namespace PathogenCommander
 
         [Header("Mutation points (section 8.4)")]
         public int pointsPerRegionCaptured = 2;
-        public int pointsPerWaveSurvived = 1;
+        [Tooltip("0 since playtest 6: points come from what you do, not from waiting.")]
+        public int pointsPerWaveSurvived = 0;
+        [Tooltip("Mutation points for each cell you infect (they add up: 0.2 = 1 point per 5 cells).")]
+        public float pointsPerCellInfected = 0.2f;
 
         [Header("Combat")]
         [Tooltip("Antibodies hit the form they were made for very hard, others only this much (section 9.2).")]

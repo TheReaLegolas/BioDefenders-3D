@@ -205,9 +205,10 @@ A banner announces each act, and a news line says how Ali is doing.
 
 ### 8.1 First-person commander mechanics (shared by all microbes)
 - **Follow:** units follow the commander as a swarm. The HUD shows them when they're behind you.
-- **Fire:** one unit of the selected form flies to the crosshair. Where it lands, it heads for the nearest valid target: attacks an enemy, infects a cell or settles.
+- **Fire (left click, playtest 6):** shoot with the gun in your hand (keys **1-4**, section 8.6). Every shot is a virus of the strain you chose with **F** (flu, mutant, drifted). A virus that hits an immune cell infects and damages it; a miss lands and heads for the nearest body cell to infect. If none of that strain is with you, the gun fires another strain and the radio says so.
 - **Your army is your ammo.** You can only fire units you have. Losses are permanent; new units must be produced.
-- **Recall (right click):** pulls units in front of you back to you. **E** calls back every unit nearby, in any direction (playtest 3).
+- **Recall (E):** calls back every unit nearby, in any direction (playtest 3). The right-click recall cone was removed in playtest 6: right click is now the gun's special.
+- **Knife (Q):** a quick slash in front of you; 3 in a row is a heavy hit that knocks cells back (playtest 2).
 - **Hold / follow order (G):** park the army at a spot (e.g. to guard factories) or bring it with you.
 - **Army limit:** Builder's choice, set after the engine test.
 
@@ -238,8 +239,8 @@ Latent virus: **dropped** (flu doesn't cause latent infections).
 Staphylococci have **no flagella**, so they have no long-range form.
 
 ### 8.4 Mutations
-- Points come from capturing areas and surviving waves. Spent any time with Tab; the game freezes while the screen is open (playtest 2).
-- The screen groups them Hold the Wall style, one column per kind: **Copying · Getting through · Hiding · Fighting back** (and **Weapons**, section 8.6). Each card has a picture, one short line, and the full text on mouse-over (playtest 3).
+- Points come from **what you do** (playtest 6): infecting cells (0.2 each) and killing immune cells (set per cell type), plus a bonus for capturing an area. Surviving a wave no longer gives points. A thin bar under the points shows progress to the next one. Spent any time with Tab; the game freezes while the screen is open (playtest 2).
+- The screen groups them Hold the Wall style, one column per kind: **Copying · Getting through · Hiding · Fighting back** (an **Armour** column comes in step 2.2a, push 2; the Weapons column was removed in playtest 6 because the guns are open from the start). Each card has a picture, one short line, and the full text on mouse-over (playtest 3).
 - Every microbe gets a **mutation tree of about 8–10 choices** (Decided): some need another one first, some rule each other out.
 - Effects must be noticeable, and upgrades also reach units already alive.
 - The flu tree from v3 is kept as the starting point (mutant virus, faster copying, neuraminidase boost, NS1 blocker, PB1-F2, quick release, second drift, deep-lung grip, burst copying). Numbers get re-tuned for 3D.
@@ -250,19 +251,23 @@ Staphylococci have **no flagella**, so they have no long-range form.
 - **R ability:** salmonella, staph and MRSA build a biofilm. **Viruses have none** (Decided): mutation isn't something a virus does on command.
 - If the commander dies, they return after a few seconds in the nearest captured area.
 
-### 8.6 Weapons (Decided direction after playtest 3, details Planned)
-The commander's arm gets several weapons, High on Life style, with heavy area hits in the spirit of *Hold the Wall*'s warhammer. **Every weapon is a real protein or trick of the microbe**, so using it teaches what it does. Weapons run on their own cooldown or energy and **never use up your army** (only the launcher fires units).
+### 8.6 Guns and specials (Decided after playtest 6, first version built in step 2.2a)
+High on Life style shooting, with heavy area hits in the spirit of *Hold the Wall*'s warhammer. **Every gun fires your own viruses** (your army is your ammo), and **each gun fires a different kind of flu particle**. Right click is the gun's **special**: a real flu protein on its own cooldown that never uses up your army. So using them teaches what they do.
 
-**Flu:**
-| Weapon | What it does | Biology |
-|---|---|---|
-| Launcher | Fires your viruses into cells (what exists now) | Viruses spread by getting into cells |
-| Hemagglutinin hook (**F**, free from the start) | Grapple onto any cell or the airway wall and pull yourself to it (gaps, ledges); Space lets go with a jump | Hemagglutinin (HA) grabs the cell's sialic acid receptors; the airway wall is lined with cells |
-| Neuraminidase spray (**R**) | A spot in front of you stops pushing (mucus dissolved for 8 s), and infected cells there release their next virus at once | Neuraminidase (NA) cuts through mucus and frees new viruses from the cell |
-| PB1-F2 slam (**jump + Q**) | Ground pound: damages, dazes and knocks back every immune cell around you. Q on the ground stays the normal hit | PB1-F2 harms immune cells |
-| NS1 silencer (**V**) | Warned (blue) cells near where it hits forget the interferon alarm and ignore new ones for 10 s | NS1 blocks interferon |
+| Key | Gun | Shoots | Special (right click) | Biology |
+|---|---|---|---|---|
+| 1 | Round virions (rifle) | One fast virus, rapid fire | **HA hook:** grapple onto any cell or the airway wall and pull yourself to it; Space lets go with a jump | Most flu particles are small and round. Hemagglutinin (HA) grabs the cell's sialic acid receptors |
+| 2 | Virus clump (shotgun) | 4 viruses in a spread, short range | **PB1-F2 slam:** leap (or from the air, drop) and ground pound; **every immune cell around you dies in one hit**, bosses only get hurt | Flu particles can stick together in clumps. PB1-F2 harms immune cells |
+| 3 | Filament virions (sniper) | One very fast virus, long range, goes through 2 more cells | **NS1 silencer:** warned (blue) cells near where it hits forget the interferon alarm and ignore new ones for 10 s | Flu also makes long thread-shaped particles. NS1 blocks interferon |
+| 4 | Decoy particles (lobber) | A lobbed particle that can't infect; immune cells nearby go for it first for 10 s | **NA spray:** a spot in front of you stops pushing (mucus dissolved for 8 s), and infected cells there release their next virus at once | Flu makes broken (defective) particles that can't infect a cell but look the same from outside. Neuraminidase (NA) cuts through mucus and frees new viruses |
 
-Each runs on its own cooldown, shown in the weapon bar at the bottom of the screen. Unlocked in a **Weapons** column of the mutation screen (first version built in step 2.2; upgrades later). Other microbes get their own sets later (e.g. bacterial toxins, flagellum dash).
+- **F** switches the strain you shoot. **Q** is the knife.
+- A virus that hits an immune cell does *Infection* damage (cells can resist it per type later). Killer T cells ignore decoys: they look for infected cells, not particles.
+- All four guns are **open from the start for testing**; later they are earned through achievements (Planned).
+- Numbers live in `Weapon settings` (guns list and specials). The gun bar at the bottom shows the 4 guns, the selected one framed, and each special's cooldown as a thin line.
+- Other microbes get their own sets later (e.g. bacterial toxins, flagellum dash).
+
+**Coming in step 2.2a, push 2:** immune cells that fight back like enemies in a shooter (neutrophil shotgun with a NET that slows you, plasma cell sniper firing antibodies, mast cell histamine "grenade", macrophage grabber tank, killer T assassin) and an **Armour** column (M1 matrix for more health, glycan shield against antibodies, one more). **Push 3:** hanging mucus strands that slow you and droplet clouds that blur your view.
 
 ---
 
@@ -552,7 +557,7 @@ Ask for every new mechanic:
 |---|---|
 | v3 2D prototype (Godot) | Built and online. Not continued. |
 | Engine test (`game/Assets/EngineTest`, see `docs/engine-test.md`) | **Passed** on an Apple M4 Mac (19 December 2026). Editor: about 940 units at 159 fps. **Web build (9.6 MB): 60 fps (the browser's limit) with up to 1000 units in both Chrome and Safari.** Chrome showed the first frame 3.0 s after opening the page (served from the same Mac). Still to check: load time from GitHub Pages over school Wi-Fi. |
-| v4 3D game (Unity) | **Step 1, core systems: first version built** (`game/Assets/Game`, see `docs/contracts.md`). Commander, fire/recall/hold, damage, regions with retreat, waves with calm and cough, mutation shop, data logging with CSV/JSON download, grey-box test map (menu **Pathogen Commander → Core**). Playtested and tuned. **Step 2.1, flu route: built** (menu **Pathogen Commander → Flu**): 9 areas in 3 acts going downhill, act banners, Ali's symptoms, nose hairs, mucus escalator, interferon, resident alveolar macrophages, the 9-choice flu mutation tree. Playtests 1-5 fixes (throws, fleeing, E to gather, Tab pause, reinforcements, momentum, body map, mutation screen in columns). **Step 2.2 started:** the four weapons (section 8.6). Next in 2.2: fever, antibiotic event, dendritic cell, air-sac boss; then 2.3 (cards, news, balance). |
+| v4 3D game (Unity) | **Step 1, core systems: first version built** (`game/Assets/Game`, see `docs/contracts.md`). Commander, fire/recall/hold, damage, regions with retreat, waves with calm and cough, mutation shop, data logging with CSV/JSON download, grey-box test map (menu **Pathogen Commander → Core**). Playtested and tuned. **Step 2.1, flu route: built** (menu **Pathogen Commander → Flu**): 9 areas in 3 acts going downhill, act banners, Ali's symptoms, nose hairs, mucus escalator, interferon, resident alveolar macrophages, the 9-choice flu mutation tree. Playtests 1-5 fixes (throws, fleeing, E to gather, Tab pause, reinforcements, momentum, body map, mutation screen in columns). **Step 2.2 started:** after playtest 6 the combat was rebuilt (2.2a): four guns that shoot your viruses, specials on right click, F strain switch, knife, points from infecting and killing (section 8.6). Rest of 2.2a: enemy types and armour, then mucus strands and clouds. Then 2.2b: fever, antibiotic event, dendritic cell, air-sac boss; then 2.3 (cards, news, balance). |
 | Design | This document |
 | Biology check and teacher review | Not done |
 

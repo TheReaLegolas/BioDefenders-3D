@@ -3,28 +3,41 @@ using UnityEngine;
 namespace PathogenCommander
 {
     /// <summary>
-    /// The commander's actions (design doc sections 5 and 8.1):
-    /// left click fire, hold right click recall, G hold/follow, 1-4 forms, Q melee.
-    /// "Your army is your ammo": you can only fire units that are with you.
+    /// The commander's actions (design doc sections 5, 8.1 and 8.6, changed in playtest 6):
+    /// 1-4 choose a gun, F switches the virus strain, left click fires, right click is the gun's special
+    /// (CommanderWeapons), E calls everyone back, G hold/follow, Q knife.
+    /// "Your army is your ammo": every shot is a virus of the chosen strain that is with you.
     /// </summary>
     [RequireComponent(typeof(Commander))]
     public class CommanderOrders : MonoBehaviour
     {
+        public static CommanderOrders Instance { get; private set; }
+
+        /// <summary>The strain (player form) you fire: flu, mutant, drifted. F cycles it.</summary>
         public int SelectedFormIndex { get; private set; }
-        public bool Recalling { get; private set; }
+        /// <summary>The gun in your hand (0-3, keys 1-4).</summary>
+        public int SelectedGunIndex { get; private set; }
         public float LastMeleeTime { get; private set; } = -999f;
-        /// <summary>1-3: where you are in the combo (the 3rd hit is the heavy one).</summary>
+        /// <summary>1-3: where you are in the knife combo (the 3rd hit is the heavy one).</summary>
         public int ComboStep { get; private set; }
 
         Commander commander;
-        float nextFire, nextMelee, nextRecallRadio;
+        float nextFire, nextMelee, nextEmptyRadio;
 
-        void Awake() => commander = GetComponent<Commander>();
+        void Awake()
+        {
+            commander = GetComponent<Commander>();
+            Instance = this;
+        }
+
+        void OnDestroy() { if (Instance == this) Instance = null; }
 
         void OnEnable() => EventBus.Subscribe<MutationBought>(OnMutationBought);
         void OnDisable() => EventBus.Unsubscribe<MutationBought>(OnMutationBought);
 
-        // A newly unlocked form is selected at once, so the next left click fires it.
+        void Start() => CommanderLauncher.SetGunColor(CurrentGun != null ? CurrentGun.color : Color.white);
+
+        // A newly unlocked strain is selected at once, so your next shots use it.
         void OnMutationBought(MutationBought e)
         {
             if (e.mutation == null || e.mutation.unlocksForm == null) return;
@@ -41,87 +54,153 @@ namespace PathogenCommander
             }
         }
 
+        public GunSettings CurrentGun
+        {
+            get
+            {
+                var s = GameSession.Instance;
+                if (s == null) return null;
+                var guns = s.Weapons.guns;
+                return SelectedGunIndex < guns.Length ? guns[SelectedGunIndex] : null;
+            }
+        }
+
+        /// <summary>0 = ready to fire, 1 = just fired (for the HUD).</summary>
+        public float FireCooldown01
+        {
+            get
+            {
+                var g = CurrentGun;
+                float left = nextFire - Time.time;
+                return g == null || left <= 0f ? 0f : Mathf.Clamp01(left / Mathf.Max(0.01f, g.cooldown));
+            }
+        }
+
         void Update()
         {
             var session = GameSession.Instance;
             if (session == null || session.Phase == MatchPhase.NotStarted || session.Phase == MatchPhase.Ended) return;
-            if (!commander.IsAlive) { Recalling = false; return; }
+            if (!commander.IsAlive) return;
 
-            int key = GameInput.FormKeyDown();
-            if (key >= 0) SelectForm(key);
+            int key = GameInput.GunKeyDown();
+            if (key >= 0) SelectGun(key);
+            if (GameInput.StrainCycleDown) CycleStrain();
 
-            if (Cursor.lockState != CursorLockMode.Locked) { Recalling = false; return; }
+            if (Cursor.lockState != CursorLockMode.Locked) return;
 
-            if (GameInput.FireDown && Time.time >= nextFire) Fire();
-            Recalling = GameInput.RecallHeld;
-            if (Recalling) Recall();
+            if (GameInput.FireHeld && Time.time >= nextFire) Fire();
             if (GameInput.UseDown) RecallAll();
             if (GameInput.HoldToggleDown) ToggleHold();
-            if (GameInput.MeleeDown)
-            {
-                // In the air with the PB1-F2 slam unlocked, Q is a ground pound instead of a hit.
-                var weapons = CommanderWeapons.Instance;
-                if (weapons != null && weapons.TrySlam()) { }
-                else if (Time.time >= nextMelee) Melee();
-            }
+            if (GameInput.MeleeDown && Time.time >= nextMelee) Melee();
         }
 
-        void SelectForm(int index)
+        void SelectGun(int index)
+        {
+            var session = GameSession.Instance;
+            var guns = session.Weapons.guns;
+            if (index >= guns.Length) return;
+            if (!session.IsGunUnlocked(index))
+            {
+                Radio.Say($"{guns[index].displayName} is locked.");
+                return;
+            }
+            if (index == SelectedGunIndex) return;
+            SelectedGunIndex = index;
+            var g = guns[index];
+            CommanderLauncher.SetGunColor(g.color);
+            Radio.Say($"{g.displayName} ({g.shortText}). Right click: {WeaponSettings.Name(g.special)}.");
+        }
+
+        void CycleStrain()
         {
             var session = GameSession.Instance;
             var forms = session.Config.playerForms;
-            if (index >= forms.Count) return;
-            var def = forms[index];
-            if (!session.IsFormUnlocked(def))
+            for (int step = 1; step <= forms.Count; step++)
             {
-                // A locked choice always says why (section 5, feedback rules).
-                Radio.Say($"{def.displayName} is locked. {def.lockedReason}");
+                int i = (SelectedFormIndex + step) % forms.Count;
+                if (forms[i] == null || !session.IsFormUnlocked(forms[i])) continue;
+                if (i == SelectedFormIndex) break;
+                SelectedFormIndex = i;
+                Radio.Say($"Strain: {forms[i].displayName} ({Army.Count(forms[i], true)} with you).");
                 return;
             }
-            SelectedFormIndex = index;
-            Radio.Say($"{def.displayName} selected.");
+            Radio.Say("No other strain yet. Unlock one with mutations (Tab).");
+        }
+
+        Vector3 Muzzle => commander.Eye.transform.TransformPoint(new Vector3(0.32f, -0.28f, 0.9f));
+
+        /// <summary>A virus of the chosen strain that is with you; if there is none, any strain that is.</summary>
+        PathogenUnit TakeAmmo(UnitDefinition def, ref bool switched)
+        {
+            var unit = def != null ? Army.ClosestWithCommander(def, transform.position) : null;
+            if (unit != null) return unit;
+            foreach (var f in GameSession.Instance.Config.playerForms)
+            {
+                if (f == null || f == def) continue;
+                unit = Army.ClosestWithCommander(f, transform.position);
+                if (unit != null) { switched = true; return unit; }
+            }
+            return null;
         }
 
         void Fire()
         {
-            var s = commander.Settings;
+            var g = CurrentGun;
+            if (g == null) return;
             var def = SelectedForm;
-            if (def == null) return;
+            var ray = commander.Eye.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+            var aim = Physics.Raycast(ray, out var hit, g.range, ~0, QueryTriggerInteraction.Ignore)
+                ? hit.point : ray.origin + ray.direction * g.range;
 
-            var unit = Army.ClosestWithCommander(def, transform.position);
-            if (unit == null)
+            int fired = 0;
+            bool switched = false;
+            UnitDefinition firedDef = null;
+            for (int i = 0; i < Mathf.Max(1, g.pellets); i++)
             {
-                Radio.Say(Army.Total == 0
-                    ? "We have no army left!"
-                    : $"No {def.displayName.ToLower()} units with me. Hold right click to call them back.");
+                var unit = TakeAmmo(def, ref switched);
+                if (unit == null) break;
+                firedDef = unit.Definition;
+                if (g.lobbed)
+                {
+                    var point = aim;
+                    if (Physics.Raycast(ray, out var h2, g.range, ~0, QueryTriggerInteraction.Ignore) && h2.normal.y < 0.5f)
+                        point = h2.point + h2.normal * 0.8f;   // aimed at a wall: land in front of it
+                    if (Army.ResolveLanding(transform.position, point, out var landing)) point = landing;
+                    if (g.decoy) unit.LaunchDecoy(point, commander.Settings.arcHeight);
+                    else unit.Launch(point, commander.Settings.arcHeight);
+                }
+                else
+                {
+                    var from = Muzzle;
+                    var dir = (aim - from).normalized;
+                    if (g.spread > 0f)
+                        dir = Quaternion.AngleAxis(Random.Range(-g.spread, g.spread), commander.Eye.transform.up)
+                            * Quaternion.AngleAxis(Random.Range(-g.spread, g.spread) * 0.6f, commander.Eye.transform.right) * dir;
+                    unit.Shoot(from, dir, g);
+                }
+                GameSession.Instance.RecordFired(unit.Definition);
+                EventBus.Publish(new UnitFired { definition = unit.Definition });
+                fired++;
+            }
+
+            if (fired == 0)
+            {
                 nextFire = Time.time + 0.4f;
+                if (Time.time >= nextEmptyRadio)
+                {
+                    nextEmptyRadio = Time.time + 2f;
+                    Radio.Say(Army.Total == 0 ? "We have no army left!" : "No viruses with me. Press E to call them back.");
+                }
                 return;
             }
-
-            var ray = commander.Eye.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
-            var point = Physics.Raycast(ray, out var hit, s.maxFireDistance, ~0, QueryTriggerInteraction.Ignore)
-                ? hit.point + (hit.normal.y < 0.5f ? hit.normal * 0.8f : Vector3.zero)   // aimed at a wall: land in front of it
-                : ray.origin + ray.direction * s.maxFireDistance;
-
-            // Decide where it lands now, so it never flies off over a wall or into the sky.
-            if (Army.ResolveLanding(transform.position, point, out var landing)) point = landing;
-            unit.Launch(point, s.arcHeight);
-            nextFire = Time.time + s.fireCooldown;
-            CommanderLauncher.Kick();
-            GameSession.Instance.RecordFired(def);
-            EventBus.Publish(new UnitFired { definition = def });
-        }
-
-        void Recall()
-        {
-            var s = commander.Settings;
-            var eye = commander.Eye.transform;
-            int n = Army.Recall(eye.position, eye.forward, s.recallRange, s.recallHalfAngle);
-            if (n > 0 && Time.time >= nextRecallRadio)
+            if (switched && Time.time >= nextEmptyRadio && def != null)
             {
-                nextRecallRadio = Time.time + 2f;
-                Radio.Say(n == 1 ? "One unit coming back." : $"{n} units coming back.");
+                nextEmptyRadio = Time.time + 3f;
+                Radio.Say($"No {def.displayName.ToLower()} with me: firing {firedDef.displayName.ToLower()} instead.");
             }
+            nextFire = Time.time + g.cooldown;
+            CommanderLauncher.Kick();
+            if (g.pellets > 1) CameraShake.Add(0.12f);
         }
 
         void RecallAll()

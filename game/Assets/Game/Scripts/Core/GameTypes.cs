@@ -5,7 +5,7 @@ namespace PathogenCommander
     public enum MicrobeType { Virus, Bacteria, Parasite, Immune }
 
     // Damage types (section 15, contract 1). An antibody hit also carries the form it was made for.
-    public enum DamageType { Physical, Phagocytosis, Antibody, KillerT, Antibiotic, Acid, Fever }
+    public enum DamageType { Physical, Phagocytosis, Antibody, KillerT, Antibiotic, Acid, Fever, Infection }
 
     public enum RegionKind
     {

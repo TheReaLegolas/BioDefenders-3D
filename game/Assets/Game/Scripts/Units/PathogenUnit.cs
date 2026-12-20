@@ -10,11 +10,13 @@ namespace PathogenCommander
     /// </summary>
     public class PathogenUnit : Unit
     {
-        /// <summary>Waiting: just released by a cell; stays there until the commander recalls it.</summary>
-        public enum State { Following, Flying, Seeking, Holding, Idle, Waiting }
+        /// <summary>Waiting: just released by a cell; stays there until the commander recalls it.
+        /// Decoy: a defective particle fired by gun 4; it sits still and lures immune cells until it falls apart.</summary>
+        public enum State { Following, Flying, Seeking, Holding, Idle, Waiting, Decoy }
 
         public State Current { get; private set; } = State.Following;
         public bool WithCommander => Current == State.Following;
+        public bool IsDecoy => Current == State.Decoy;
         /// <summary>Position in the swarm around the commander (set by Army).</summary>
         public int SlotIndex;
 
@@ -22,6 +24,15 @@ namespace PathogenCommander
         Vector3 flightFrom, flightTo, holdPoint;
         float flightStart, flightDuration, flightArc;
         float nextThink;
+
+        // A shot from one of the commander's guns (section 8.6): straight flight, hits immune cells on the way.
+        GunSettings shotGun;
+        Vector3 shotDir;
+        float shotTravelled;
+        int pierceLeft;
+        System.Collections.Generic.List<Unit> alreadyHit;   // made on the first shot only (hundreds of units)
+        bool becomeDecoy;
+        float decoyUntil, nextDecoyPing;
 
         public override void Init(UnitDefinition definition, float healthMultiplier)
         {
@@ -57,6 +68,7 @@ namespace PathogenCommander
         {
             Current = State.Flying;
             targetCell = null;
+            shotGun = null;
             flightFrom = transform.position + Vector3.up;
             flightTo = to;
             flightArc = arcHeight;
@@ -66,13 +78,40 @@ namespace PathogenCommander
             if (agent.enabled) agent.enabled = false;
         }
 
+        /// <summary>
+        /// Fired by a gun: flies straight along dir. An immune cell it touches gets infected (damaged);
+        /// a miss lands where it stops and goes looking for a body cell.
+        /// </summary>
+        public void Shoot(Vector3 from, Vector3 dir, GunSettings gun)
+        {
+            Current = State.Flying;
+            targetCell = null;
+            shotGun = gun;
+            shotDir = dir.normalized;
+            shotTravelled = 0f;
+            pierceLeft = gun.pierce;
+            if (alreadyHit == null) alreadyHit = new System.Collections.Generic.List<Unit>(); else alreadyHit.Clear();
+            transform.position = from;
+            flightFrom = from;
+            flightTo = from;
+            if (agent.enabled) agent.enabled = false;
+        }
+
+        /// <summary>Gun 4: lob a defective particle that becomes a decoy where it lands.</summary>
+        public void LaunchDecoy(Vector3 to, float arcHeight)
+        {
+            Launch(to, arcHeight);
+            becomeDecoy = true;
+        }
+
         // ---------- Behaviour ----------
 
         void Update()
         {
             if (!IsAlive) return;
 
-            if (Current == State.Flying) { Fly(); return; }
+            if (Current == State.Flying) { if (shotGun != null) FlyShot(); else Fly(); return; }
+            if (Current == State.Decoy) { DecoyUpdate(); return; }
 
             MucusZone.PushAgent(agent);
 
@@ -122,15 +161,117 @@ namespace PathogenCommander
             transform.position = p;
         }
 
+        void FlyShot()
+        {
+            var g = shotGun;
+            var from = transform.position;
+            float step = g.speed * Time.deltaTime;
+            bool end = false;
+            if (shotTravelled + step >= g.range) { step = Mathf.Max(0f, g.range - shotTravelled); end = true; }
+            var to = from + shotDir * step;
+
+            if (NoseHair.All.Count > 0 && NoseHair.Catches(to))
+            {
+                Effects.Pop(to, Definition.color, Definition.size);
+                Remove();
+                return;
+            }
+            // Walls stop it; it drops down in front of the wall.
+            if (Physics.Linecast(from, to, out var wall, ~0, QueryTriggerInteraction.Ignore) && !(wall.collider is CharacterController))
+            {
+                to = wall.point + wall.normal * 0.6f;
+                end = true;
+            }
+
+            // Immune cells along the way (units have no colliders, so check the segment by hand).
+            for (int i = Blue.Count - 1; i >= 0; i--)
+            {
+                if (i >= Blue.Count) continue;   // a hit can remove more than one
+                var u = Blue[i];
+                if (!u.IsAlive || alreadyHit.Contains(u)) continue;
+                float r = u.Definition.size * 0.5f + 0.35f;
+                var centre = u.transform.position + Vector3.up * u.Definition.size * 0.5f;
+                if (DistanceToSegment(centre, from, to) > r) continue;
+                alreadyHit.Add(u);
+                // The virus gets into the immune cell and infects it: flu really can infect immune cells.
+                if (g.damage > 0f) Damage.Deal(u, new DamageInfo(DamageType.Infection, g.damage, this));
+                Effects.Pop(centre, g.color, 0.5f);
+                if (pierceLeft-- <= 0) { Remove(); return; }
+            }
+
+            transform.position = to;
+            shotTravelled += step;
+            if (end)
+            {
+                // Out of range in mid-air: drop to the floor below.
+                if (Physics.Raycast(to, Vector3.down, out var floor, 40f, ~0, QueryTriggerInteraction.Ignore)
+                    && !(floor.collider is CharacterController)) to = floor.point;
+                flightFrom = to;
+                flightTo = to;
+                shotGun = null;
+                Land();
+            }
+        }
+
+        static float DistanceToSegment(Vector3 p, Vector3 a, Vector3 b)
+        {
+            var ab = b - a;
+            float len2 = ab.sqrMagnitude;
+            if (len2 < 0.0001f) return Vector3.Distance(p, a);
+            float t = Mathf.Clamp01(Vector3.Dot(p - a, ab) / len2);
+            return Vector3.Distance(p, a + ab * t);
+        }
+
         void Land()
         {
+            shotGun = null;
             if (!Army.ResolveLanding(flightFrom, flightTo, out var spot) || !WarpTo(spot))
             {
                 var c = Commander.Instance;
                 if (c == null || !WarpTo(c.transform.position)) { Remove(); return; }
             }
+            if (becomeDecoy)
+            {
+                becomeDecoy = false;
+                var w = GameSession.Instance != null ? GameSession.Instance.Weapons : null;
+                Current = State.Decoy;
+                decoyUntil = Time.time + (w != null ? w.decoyLifetime : 10f);
+                if (w != null) ScaleHealth(w.decoyHealthMultiplier);
+                Stop();
+                return;
+            }
             Current = State.Seeking;
             nextThink = 0f;
+        }
+
+        /// <summary>Decoys sit still, pulse so you can see them, and fall apart after a while.</summary>
+        void DecoyUpdate()
+        {
+            if (Time.time >= decoyUntil)
+            {
+                Effects.Pop(transform.position, Definition.color * 0.6f, Definition.size);
+                Remove();
+                return;
+            }
+            if (Time.time >= nextDecoyPing)
+            {
+                nextDecoyPing = Time.time + 1.2f;
+                Effects.Pop(transform.position, new Color(0.75f, 1f, 0.45f), Definition.size * 0.8f);
+            }
+        }
+
+        /// <summary>The nearest decoy within radius, for immune cells (they chase decoys first).</summary>
+        public static PathogenUnit NearestDecoy(Vector3 pos, float radius)
+        {
+            PathogenUnit best = null;
+            float bestSq = radius * radius;
+            foreach (var u in Red)
+            {
+                if (!(u is PathogenUnit p) || p.Current != State.Decoy) continue;
+                float d = (p.transform.position - pos).sqrMagnitude;
+                if (d < bestSq) { bestSq = d; best = p; }
+            }
+            return best;
         }
 
         /// <summary>

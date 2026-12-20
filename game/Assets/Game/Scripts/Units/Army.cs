@@ -101,7 +101,7 @@ namespace PathogenCommander
             float cos = Mathf.Cos(halfAngle * Mathf.Deg2Rad);
             foreach (var u in Unit.Red)
             {
-                if (!(u is PathogenUnit p) || p.WithCommander || p.Current == PathogenUnit.State.Flying) continue;
+                if (!(u is PathogenUnit p) || p.WithCommander || p.Current == PathogenUnit.State.Flying || p.IsDecoy) continue;
                 var to = p.transform.position - origin;
                 float dist = to.magnitude;
                 if (dist > range || dist < 0.01f) continue;
@@ -157,7 +157,7 @@ namespace PathogenCommander
             float sq = range * range;
             foreach (var u in Unit.Red)
             {
-                if (!(u is PathogenUnit p) || p.WithCommander || p.Current == PathogenUnit.State.Flying) continue;
+                if (!(u is PathogenUnit p) || p.WithCommander || p.Current == PathogenUnit.State.Flying || p.IsDecoy) continue;
                 if ((p.transform.position - origin).sqrMagnitude > sq) continue;
                 p.Follow();
                 n++;

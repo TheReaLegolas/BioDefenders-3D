@@ -78,6 +78,10 @@ namespace PathogenCommander
         public float lifetime = 0f;
         [Tooltip("Damage dealt to the commander per hit (0 = ignores the commander).")]
         public float commanderDamage = 0f;
+        [Tooltip("Bosses aren't one-shot by the PB1-F2 slam.")]
+        public bool isBoss;
+        [Tooltip("Mutation points for killing this immune cell (they add up; 1 point = 1).")]
+        public float pointsOnKill = 0.25f;
 
         [Header("Teaching")]
         [Tooltip("1-2 sentences shown in a corner the first time this unit appears. Never pauses the game.")]

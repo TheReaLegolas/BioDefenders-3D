@@ -3,13 +3,12 @@ using UnityEngine;
 namespace PathogenCommander
 {
     /// <summary>
-    /// The commander's weapons (design doc section 8.6). Each one is a real flu protein, runs on its own
-    /// cooldown and never uses up your army (only left click fires units):
-    /// - F  Hemagglutinin hook: HA grabs the cell's receptors, so you can grab any cell or airway wall and pull yourself to it.
-    /// - R  Neuraminidase spray: NA cuts through mucus (a spot stops pushing) and frees new viruses from infected cells.
-    /// - Q in the air  PB1-F2 slam: a ground pound that hurts and knocks back immune cells around you.
-    /// - V  NS1 silencer: NS1 blocks interferon, so warned (blue) cells near where it hits forget the alarm.
-    /// The hook is free from the start; the others are unlocked in the Weapons column (Tab).
+    /// The guns' specials (design doc section 8.6), on right click with the gun that carries them.
+    /// Each one is a real flu protein, runs on its own cooldown and never uses up your army:
+    /// - Gun 1  Hemagglutinin hook: HA grabs the cell's receptors, so you can grab any cell or airway wall and pull yourself to it.
+    /// - Gun 2  PB1-F2 slam: leap and ground pound; every immune cell around you dies (bosses only get hurt).
+    /// - Gun 3  NS1 silencer: NS1 blocks interferon, so warned (blue) cells near where it hits forget the alarm.
+    /// - Gun 4  Neuraminidase spray: NA cuts through mucus (a spot stops pushing) and frees new viruses from infected cells.
     /// </summary>
     [RequireComponent(typeof(Commander))]
     public class CommanderWeapons : MonoBehaviour
@@ -58,7 +57,7 @@ namespace PathogenCommander
         {
             if (!IsUnlocked(k))
             {
-                Radio.Say($"{WeaponSettings.Name(k)} is locked. Unlock it in the Weapons column (Tab).");
+                Radio.Say($"{WeaponSettings.Name(k)} is locked.");
                 return false;
             }
             return Time.time >= readyAt[(int)k];
@@ -73,16 +72,26 @@ namespace PathogenCommander
             if (s == null || s.Phase == MatchPhase.NotStarted || s.Phase == MatchPhase.Ended) return;
             if (!commander.IsAlive || Cursor.lockState != CursorLockMode.Locked) return;
 
-            if (GameInput.HookDown && Ready(WeaponKind.Hook)) Hook();
-            if (GameInput.SprayDown && Ready(WeaponKind.Spray)) Spray();
-            if (GameInput.SilencerDown && Ready(WeaponKind.Silencer)) Silencer();
+            if (!GameInput.SpecialDown) return;
+            var orders = CommanderOrders.Instance;
+            var gun = orders != null ? orders.CurrentGun : null;
+            if (gun == null) return;
+            var k = gun.special;
+            if (k == WeaponKind.None || !Ready(k)) return;
+            switch (k)
+            {
+                case WeaponKind.Hook: Hook(); break;
+                case WeaponKind.Spray: Spray(); break;
+                case WeaponKind.Slam: Slam(); break;
+                case WeaponKind.Silencer: Silencer(); break;
+            }
         }
 
         Ray AimRay() => commander.Eye.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
 
         Vector3 ArmTip => commander.Eye.transform.TransformPoint(new Vector3(0.32f, -0.28f, 0.85f));
 
-        // ---------- F: hemagglutinin hook ----------
+        // ---------- Gun 1: hemagglutinin hook ----------
 
         void Hook()
         {
@@ -111,7 +120,7 @@ namespace PathogenCommander
             rope.SetPosition(1, pulling ? commander.PullTarget : beamEnd);
         }
 
-        // ---------- R: neuraminidase spray ----------
+        // ---------- Gun 4: neuraminidase spray ----------
 
         void Spray()
         {
@@ -152,33 +161,31 @@ namespace PathogenCommander
             Destroy(disc, W.sprayDuration);
         }
 
-        // ---------- Q in the air: PB1-F2 slam ----------
+        // ---------- Gun 2: PB1-F2 slam ----------
 
-        /// <summary>Called by CommanderOrders on Q: in the air, with the slam unlocked, Q is a slam instead of a hit.</summary>
-        public bool TrySlam()
+        /// <summary>In the air: slam straight down. On the ground: leap up first, then slam.</summary>
+        void Slam()
         {
-            if (commander.IsGrounded || !IsUnlocked(WeaponKind.Slam)) return false;
-            if (Time.time < readyAt[(int)WeaponKind.Slam]) return false;
-            commander.StartSlam(W.slamFallSpeed);
+            if (commander.IsGrounded) commander.StartLeapSlam(W.slamLeapHeight, W.slamFallSpeed);
+            else commander.StartSlam(W.slamFallSpeed);
             Used(WeaponKind.Slam);
-            return true;
         }
 
         void OnSlamLanded()
         {
             var center = transform.position;
-            int hits = 0;
+            int kills = 0;
             float r = W.slamRadius;
             foreach (var u in Unit.Blue.ToArray())
             {
                 var to = u.transform.position - center; to.y = 0f;
                 float d = to.magnitude;
                 if (d > r + u.Definition.size * 0.5f) continue;
-                float falloff = Mathf.Lerp(1f, 0.5f, d / r);
-                Damage.Deal(u, new DamageInfo(DamageType.Physical, W.slamDamage * falloff, commander));
+                // Playtest 6: the slam kills every immune cell it reaches in one hit, except bosses.
+                if (!u.Definition.isBoss) { u.Die(DamageType.Physical); kills++; continue; }
+                Damage.Deal(u, new DamageInfo(DamageType.Physical, W.slamBossDamage, commander));
                 if (u.IsAlive && u is ImmuneCell cell)
                     cell.Stagger(W.slamStun, (d > 0.01f ? to / d : Random.insideUnitSphere) * W.slamKnockback);
-                hits++;
             }
             CameraShake.Add(0.6f);
             var col = WeaponSettings.ColorOf(WeaponKind.Slam);
@@ -188,10 +195,10 @@ namespace PathogenCommander
                 Effects.Pop(center + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * r * 0.8f, col, 1.1f);
             }
             Effects.Pop(center, col, 2.5f);
-            if (hits >= 3) Radio.Say($"PB1-F2 slam hit {hits} immune cells!");
+            if (kills >= 3) Radio.Say($"PB1-F2 slam wiped out {kills} immune cells!");
         }
 
-        // ---------- V: NS1 silencer ----------
+        // ---------- Gun 3: NS1 silencer ----------
 
         void Silencer()
         {

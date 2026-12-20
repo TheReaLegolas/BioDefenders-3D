@@ -53,16 +53,19 @@ namespace PathogenCommander
         public static bool MeleeDown => GameplayEnabled && Down(k => k.qKey);
         public static bool UseDown => GameplayEnabled && Down(k => k.eKey);
         public static bool AbilityDown => GameplayEnabled && Down(k => k.rKey);
-        public static bool HookDown => GameplayEnabled && Down(k => k.fKey);
-        public static bool SprayDown => AbilityDown;
-        public static bool SilencerDown => GameplayEnabled && Down(k => k.vKey);
+        /// <summary>F: switch to the next strain (flu, mutant, drifted).</summary>
+        public static bool StrainCycleDown => GameplayEnabled && Down(k => k.fKey);
+        /// <summary>Right click: the current gun's special.</summary>
+        public static bool SpecialDown => GameplayEnabled && M != null && M.rightButton.wasPressedThisFrame;
+        /// <summary>Left mouse held (automatic fire for guns that allow it).</summary>
+        public static bool FireHeld => GameplayEnabled && M != null && M.leftButton.isPressed;
         public static bool HoldToggleDown => GameplayEnabled && Down(k => k.gKey);
         public static bool TabDown => Down(k => k.tabKey);
         public static bool EscapeDown => Down(k => k.escapeKey);
         public static bool AnyClickDown => M != null && M.leftButton.wasPressedThisFrame;
 
         /// <summary>0-3 for keys 1-4 pressed this frame, otherwise -1.</summary>
-        public static int FormKeyDown()
+        public static int GunKeyDown()
         {
             if (!GameplayEnabled || K == null) return -1;
             if (K.digit1Key.wasPressedThisFrame) return 0;
@@ -88,15 +91,15 @@ namespace PathogenCommander
         public static bool MeleeDown => GameplayEnabled && Input.GetKeyDown(KeyCode.Q);
         public static bool UseDown => GameplayEnabled && Input.GetKeyDown(KeyCode.E);
         public static bool AbilityDown => GameplayEnabled && Input.GetKeyDown(KeyCode.R);
-        public static bool HookDown => GameplayEnabled && Input.GetKeyDown(KeyCode.F);
-        public static bool SprayDown => AbilityDown;
-        public static bool SilencerDown => GameplayEnabled && Input.GetKeyDown(KeyCode.V);
+        public static bool StrainCycleDown => GameplayEnabled && Input.GetKeyDown(KeyCode.F);
+        public static bool SpecialDown => GameplayEnabled && Input.GetMouseButtonDown(1);
+        public static bool FireHeld => GameplayEnabled && Input.GetMouseButton(0);
         public static bool HoldToggleDown => GameplayEnabled && Input.GetKeyDown(KeyCode.G);
         public static bool TabDown => Input.GetKeyDown(KeyCode.Tab);
         public static bool EscapeDown => Input.GetKeyDown(KeyCode.Escape);
         public static bool AnyClickDown => Input.GetMouseButtonDown(0);
 
-        public static int FormKeyDown()
+        public static int GunKeyDown()
         {
             if (!GameplayEnabled) return -1;
             if (Input.GetKeyDown(KeyCode.Alpha1)) return 0;

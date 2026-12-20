@@ -71,6 +71,13 @@ namespace PathogenCommander
 
         IDamageable FindTarget()
         {
+            // Decoy particles (gun 4) carry the same surface proteins, so every cell that goes for free viruses
+            // goes for them first. Killer T cells don't: they look for infected cells.
+            if (Definition.behavior != ImmuneBehavior.KillerT && GameSession.Instance != null)
+            {
+                var decoy = PathogenUnit.NearestDecoy(transform.position, GameSession.Instance.Weapons.decoyLureRadius);
+                if (decoy != null && (Home == null || Home.Contains(decoy.Position))) return decoy;
+            }
             var t = FindTargetAnywhere();
             // Residents only chase what is inside their home region.
             if (t != null && Home != null && !Home.Contains(t.Position)) return null;

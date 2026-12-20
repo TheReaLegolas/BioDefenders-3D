@@ -57,6 +57,13 @@ namespace PathogenCommander
             (Team == Team.Red ? Red : Blue).Add(this);
         }
 
+        /// <summary>Makes this unit tougher (or weaker) from now on, e.g. a decoy particle.</summary>
+        protected void ScaleHealth(float multiplier)
+        {
+            MaxHealth *= multiplier;
+            Health *= multiplier;
+        }
+
         public float ResistanceMultiplier(in DamageInfo hit) => Definition.MultiplierFor(hit.type);
 
         public bool TakeDamage(float amount, in DamageInfo hit)

@@ -10,7 +10,7 @@ The code contracts from design doc section 15, as built. Code is in `game/Assets
 | `Data/` | ScriptableObjects: `UnitDefinition`, `MutationDefinition`, `CommanderSettings`, `MatchRules`, `WaveSettings`, `GameConfig` |
 | `Combat/` | `Damage.Deal`, the one shared damage function, plus `DamageInfo` and `IDamageable` |
 | `Units/` | `Unit` (base), `PathogenUnit` (your army), `ImmuneCell` (immune system), `HostCell` (body cells and factories), `Army` (orders and counts), `UnitVisuals` |
-| `Commander/` | `Commander` (movement, health, respawn, hook pull and slam moves), `CommanderOrders` (fire, recall, hold, forms, melee), `CommanderWeapons` (HA hook, NA spray, PB1-F2 slam, NS1 silencer), `CommanderLauncher` (the arm you see) |
+| `Commander/` | `Commander` (movement, health, respawn, hook pull and slam moves), `CommanderOrders` (guns 1-4, fire, F strain, E recall, hold, knife), `CommanderWeapons` (right-click specials: HA hook, NA spray, PB1-F2 slam, NS1 silencer), `CommanderLauncher` (the arm you see, knife) |
 | `World/` | `Region` (areas and control), `RuntimeNavMesh`, `MucusZone`, `NoseHair` (catches fired viruses) |
 | `Waves/` | `WaveDirector` (days, waves, calm, cough) |
 | `Logging/` | `MatchRecord`, `MatchLogger`, `FileDownload` (+ `Plugins/WebGL/FileDownload.jslib`) |
@@ -43,8 +43,8 @@ A `MutationDefinition` only holds numbers (unlocks a form, factory speed, faster
 ## Contract 7: interferon
 When a cell gets infected it warns healthy cells within `MatchRules.interferonRadius` for `interferonDuration` (both × `Mods.InterferonFactor`). Warned cells use the Warned material and `IsInfectable` is false until `ProtectedUntil`.
 
-## Contract 8: weapons
-Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty). A weapon is unlocked by a mutation card with `unlocksWeapon` set (it shows in the Weapons column); `GameSession.IsWeaponUnlocked`. `CommanderWeapons` does the effects through existing pieces: `Commander.StartPull/StartSlam`, `MucusZone.Clear`, `HostCell.ReleaseNow/Silence`, `ImmuneCell.Stagger`.
+## Contract 8: guns and specials
+Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty): `guns[]` (one `GunSettings` per key 1-4: pellets, spread, speed, range, cooldown, damage, pierce, lobbed, decoy, and `special`) and the special numbers. `GameSession.IsGunUnlocked(i)` (all open for now) and `IsWeaponUnlocked(k)` (true when an unlocked gun carries that special). Every shot takes a `PathogenUnit` that is with the commander: `PathogenUnit.Shoot(from, dir, gun)` flies straight and checks the segment against `Unit.Blue` by hand (units have no colliders), dealing `DamageType.Infection`; `LaunchDecoy` lobs and turns into `State.Decoy` (stays put, more health, then removed). `ImmuneCell` goes for `PathogenUnit.NearestDecoy` first (not killer T). `CommanderWeapons` does the specials through existing pieces: `Commander.StartPull/StartSlam/StartLeapSlam`, `MucusZone.Clear`, `HostCell.ReleaseNow/Silence`, `ImmuneCell.Stagger`, and `Unit.Die` for the slam (not for `UnitDefinition.isBoss`). Mutation points: `GameSession` adds `MatchRules.pointsPerCellInfected` per `CellInfected` and `UnitDefinition.pointsOnKill` per dead Blue unit.
 
 ## Adding things
 - **A new immune cell:** Assets → Create → Pathogen Commander → Unit, pick a behaviour, add it to Wave settings → Entries.

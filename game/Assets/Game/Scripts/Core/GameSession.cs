@@ -58,6 +58,8 @@ namespace PathogenCommander
         {
             if (Instance == this) Instance = null;
             EventBus.Unsubscribe<RegionCaptured>(OnRegionCaptured);
+            EventBus.Unsubscribe<CellInfected>(OnCellInfectedPoints);
+            EventBus.Unsubscribe<UnitDied>(OnUnitDiedPoints);
             EventBus.Unsubscribe<RegionLost>(OnRegionLost);
         }
 
@@ -76,6 +78,8 @@ namespace PathogenCommander
             foreach (var f in config.playerForms) if (f != null && f.startsUnlocked) unlockedForms.Add(f);
 
             EventBus.Subscribe<RegionCaptured>(OnRegionCaptured);
+            EventBus.Subscribe<CellInfected>(OnCellInfectedPoints);
+            EventBus.Subscribe<UnitDied>(OnUnitDiedPoints);
             EventBus.Subscribe<RegionLost>(OnRegionLost);
 
             // The commander is in the level before the match starts, so the start screen has a view.
@@ -245,6 +249,28 @@ namespace PathogenCommander
 
         // ---------- Mutations (section 8.4) ----------
 
+        // Mutation points from what you do (playtest 6): infecting cells and killing immune cells, plus area bonuses.
+        float pointFraction;
+
+        void AddFraction(float amount)
+        {
+            if (Phase != MatchPhase.Calm && Phase != MatchPhase.Wave) return;
+            pointFraction += amount;
+            int whole = Mathf.FloorToInt(pointFraction);
+            if (whole <= 0) return;
+            pointFraction -= whole;
+            AddPoints(whole);
+        }
+
+        void OnCellInfectedPoints(CellInfected e) => AddFraction(config.rules.pointsPerCellInfected);
+        void OnUnitDiedPoints(UnitDied e)
+        {
+            if (e.unit != null && e.unit.Team == Team.Blue) AddFraction(e.unit.Definition.pointsOnKill);
+        }
+
+        /// <summary>Progress toward the next mutation point (0-1), for the HUD.</summary>
+        public float PointProgress => pointFraction;
+
         public void AddPoints(int n)
         {
             if (n <= 0) return;
@@ -289,8 +315,23 @@ namespace PathogenCommander
             }
         }
 
-        public bool IsWeaponUnlocked(WeaponKind k) =>
-            unlockedWeapons.Contains(k) || (k == WeaponKind.Hook && Weapons.hookStartsUnlocked);
+        readonly HashSet<int> unlockedGuns = new HashSet<int>();
+
+        /// <summary>Guns open from the start for now; later they come from achievements (playtest 6).</summary>
+        public bool IsGunUnlocked(int index)
+        {
+            var guns = Weapons.guns;
+            return index >= 0 && index < guns.Length && (guns[index].startsUnlocked || unlockedGuns.Contains(index));
+        }
+
+        /// <summary>A special is usable when a gun you have carries it (or a card unlocked it).</summary>
+        public bool IsWeaponUnlocked(WeaponKind k)
+        {
+            if (unlockedWeapons.Contains(k)) return true;
+            var guns = Weapons.guns;
+            for (int i = 0; i < guns.Length; i++) if (guns[i].special == k && IsGunUnlocked(i)) return true;
+            return false;
+        }
         public bool IsBought(MutationDefinition m) => bought.Contains(m);
 
         /// <summary>Why a mutation can't be bought right now, or null if it can.</summary>

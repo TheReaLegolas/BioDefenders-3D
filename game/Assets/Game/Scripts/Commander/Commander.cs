@@ -35,7 +35,8 @@ namespace PathogenCommander
 
         // ---------- Moves driven by weapons (section 8.6) ----------
 
-        bool pulling, slamming;
+        bool pulling, slamming, leapThenSlam;
+        float pendingSlamSpeed;
         Vector3 pullTarget;
         float pullSpeed, pullUntil;
 
@@ -63,6 +64,15 @@ namespace PathogenCommander
             slamming = true;
             verticalVelocity = -fallSpeed;
             planarVelocity *= 0.3f;
+        }
+
+        /// <summary>PB1-F2 slam from the ground: leap up first, then slam down from the top of the leap.</summary>
+        public void StartLeapSlam(float height, float fallSpeed)
+        {
+            pulling = false;
+            verticalVelocity = Mathf.Sqrt(2f * Settings.gravity * Mathf.Max(0.5f, height));
+            leapThenSlam = true;
+            pendingSlamSpeed = fallSpeed;
         }
 
         /// <summary>Returns true while the hook is moving the commander (normal movement is skipped).</summary>
@@ -199,6 +209,7 @@ namespace PathogenCommander
                 jumpPressedTime = lastGroundedTime = -999f;
             }
             if (!slamming) verticalVelocity -= s.gravity * dt;
+            if (leapThenSlam && verticalVelocity <= 0f) { leapThenSlam = false; StartSlam(pendingSlamSpeed); }
             var move = planarVelocity;
             move.y = verticalVelocity;
 
@@ -262,7 +273,7 @@ namespace PathogenCommander
             body.enabled = true;
             verticalVelocity = 0f;
             planarVelocity = Vector3.zero;
-            pulling = slamming = false;
+            pulling = slamming = leapThenSlam = false;
         }
     }
 

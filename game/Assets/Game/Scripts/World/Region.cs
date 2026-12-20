@@ -139,7 +139,8 @@ namespace PathogenCommander
 
             if (Control >= 1f) { Capture(); return; }
             if (Control >= rules.footholdThreshold) { HadFoothold = true; State = RegionState.Contested; }
-            else if (HadFoothold && Control <= 0f && IsFront) Lose();
+            // Only infected-cell areas can be lost this way; in a "get through" area your units just walked out.
+            else if (kind != RegionKind.Cross && HadFoothold && Control <= 0f && IsFront) Lose();
         }
 
         float MeasureControl(MatchRules rules)

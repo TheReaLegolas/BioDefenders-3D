@@ -277,8 +277,8 @@ namespace PathogenCommander
 
             GUI.Label(new Rect(x, y, w, 200 * scale),
                 "WASD move · Mouse look · Shift sprint · Space jump\n" +
-                "Left click fire a virus · Hold right click call back the units you look at · E call everyone back\n" +
-                "G hold / follow · 1-4 choose form · Q melee (3 in a row = heavy hit) · Tab mutations · Esc pause", small);
+                "1-4 choose a gun · Left click shoot viruses · Right click the gun's special · F switch strain\n" +
+                "E call everyone back · G hold / follow · Q knife (3 in a row = heavy hit) · Tab mutations · Esc pause", small);
             y += 100 * scale;
             DrawSensitivity(x, y, w);
             y += 50 * scale;
@@ -359,10 +359,12 @@ namespace PathogenCommander
             var orders = c != null ? c.GetComponent<CommanderOrders>() : null;
             for (int i = 0; i < session.Config.playerForms.Count; i++)
             {
+                // The strain you shoot (F cycles it).
                 var f = session.Config.playerForms[i];
                 bool unlocked = session.IsFormUnlocked(f);
                 bool selected = orders != null && orders.SelectedFormIndex == i;
-                string text = unlocked ? $"{i + 1}  {f.displayName}  ({Army.Count(f, true)} with me)" : $"{i + 1}  {f.displayName}  (locked)";
+                string text = unlocked ? $"{f.displayName}  ({Army.Count(f, true)} with me)" : $"{f.displayName}  (locked)";
+                if (selected) text += "   [F]";
                 GUI.Label(new Rect(ax, ay, aw, 24 * scale), selected ? $"<color=#ff9be0><b>> {text}</b></color>" : unlocked ? text : $"<color=#888888>{text}</color>", small);
                 ay += 26 * scale;
             }
@@ -370,10 +372,12 @@ namespace PathogenCommander
             // Bottom left: health and mutation points.
             if (c != null)
             {
-                Panel(new Rect(6 * scale, H - 76 * scale, 300 * scale, 70 * scale));
-                Bar(new Rect(12 * scale, H - 66 * scale, 288 * scale, 16 * scale), c.Health / c.Settings.maxHealth, new Color(0.95f, 0.35f, 0.5f));
-                GUI.Label(new Rect(12 * scale, H - 46 * scale, 288 * scale, 30 * scale),
+                Panel(new Rect(6 * scale, H - 86 * scale, 300 * scale, 80 * scale));
+                Bar(new Rect(12 * scale, H - 76 * scale, 288 * scale, 16 * scale), c.Health / c.Settings.maxHealth, new Color(0.95f, 0.35f, 0.5f));
+                GUI.Label(new Rect(12 * scale, H - 56 * scale, 288 * scale, 30 * scale),
                     $"Mutation points: <b>{session.MutationPoints}</b>   (Tab)", small);
+                // Progress to the next point: infecting cells and killing immune cells fill it.
+                Bar(new Rect(12 * scale, H - 24 * scale, 288 * scale, 6 * scale), session.PointProgress, new Color(1f, 0.82f, 0.45f));
                 if (!c.IsAlive)
                     DrawCenter($"Back in {Mathf.CeilToInt(c.RespawnAt - Time.time)} s...");
             }
@@ -408,33 +412,46 @@ namespace PathogenCommander
         void DrawWeaponBar(Commander c)
         {
             var weapons = CommanderWeapons.Instance;
-            if (weapons == null || c == null) return;
-            var list = CommanderWeapons.All;
-            float bw = 128 * scale, bh = 50 * scale, gap = 8 * scale;
-            float total = list.Length * bw + (list.Length - 1) * gap;
+            var orders = CommanderOrders.Instance;
+            if (weapons == null || orders == null || c == null) return;
+            var guns = session.Weapons.guns;
+            float bw = 150 * scale, bh = 58 * scale, gap = 8 * scale;
+            float total = guns.Length * bw + (guns.Length - 1) * gap;
             float x = (W - total) / 2, y = H - bh - 14 * scale;
             var keyStyle = new GUIStyle(small) { alignment = TextAnchor.UpperLeft, fontSize = Mathf.RoundToInt(13 * scale) };
-            var nameStyle = new GUIStyle(small) { alignment = TextAnchor.LowerLeft, fontSize = Mathf.RoundToInt(14 * scale) };
-            foreach (var k in list)
+            var nameStyle = new GUIStyle(small) { alignment = TextAnchor.UpperLeft, fontSize = Mathf.RoundToInt(14 * scale) };
+            var specialStyle = new GUIStyle(small) { alignment = TextAnchor.LowerLeft, fontSize = Mathf.RoundToInt(12 * scale) };
+            for (int i = 0; i < guns.Length; i++)
             {
+                var g = guns[i];
                 var r = new Rect(x, y, bw, bh);
-                bool unlocked = weapons.IsUnlocked(k);
-                float cd = weapons.Cooldown01(k);
-                var col = WeaponSettings.ColorOf(k);
+                bool unlocked = session.IsGunUnlocked(i);
+                bool selected = orders.SelectedGunIndex == i;
                 var old = GUI.color;
-                GUI.color = new Color(0.08f, 0.02f, 0.06f, 0.7f);
+                // Selected gun: a bright frame, and the fill shows its fire cooldown.
+                if (selected)
+                {
+                    GUI.color = g.color;
+                    GUI.DrawTexture(new Rect(r.x - 3 * scale, r.y - 3 * scale, r.width + 6 * scale, r.height + 6 * scale), Texture2D.whiteTexture);
+                }
+                GUI.color = new Color(0.08f, 0.02f, 0.06f, selected ? 0.9f : 0.7f);
                 GUI.DrawTexture(r, Texture2D.whiteTexture);
                 if (unlocked)
                 {
-                    // Fill shows how ready it is.
-                    GUI.color = new Color(col.r, col.g, col.b, cd > 0f ? 0.25f : 0.45f);
-                    GUI.DrawTexture(new Rect(r.x, r.y, r.width * (1f - cd), r.height), Texture2D.whiteTexture);
+                    float fire = selected ? orders.FireCooldown01 : 0f;
+                    GUI.color = new Color(g.color.r, g.color.g, g.color.b, selected ? 0.4f : 0.18f);
+                    GUI.DrawTexture(new Rect(r.x, r.y, r.width * (1f - fire), r.height), Texture2D.whiteTexture);
+                    // The special's cooldown: a thin bar along the bottom.
+                    var sc = WeaponSettings.ColorOf(g.special);
+                    float cd = weapons.Cooldown01(g.special);
+                    GUI.color = new Color(sc.r, sc.g, sc.b, cd > 0f ? 0.5f : 1f);
+                    GUI.DrawTexture(new Rect(r.x, r.yMax - 4 * scale, r.width * (1f - cd), 4 * scale), Texture2D.whiteTexture);
                 }
                 GUI.color = old;
-                string key = WeaponSettings.Key(k);
-                GUI.Label(new Rect(r.x + 6 * scale, r.y + 2 * scale, bw - 8 * scale, 20 * scale), unlocked ? $"<b>{key}</b>" : $"<color=#777777>{key}</color>", keyStyle);
-                GUI.Label(new Rect(r.x + 6 * scale, r.y, bw - 8 * scale, bh - 3 * scale),
-                    unlocked ? WeaponSettings.Name(k) : $"<color=#777777>{WeaponSettings.Name(k)} (Tab)</color>", nameStyle);
+                string grey(string t) => unlocked ? t : $"<color=#777777>{t}</color>";
+                GUI.Label(new Rect(r.x + 6 * scale, r.y + 2 * scale, bw - 8 * scale, 20 * scale), grey($"<b>{i + 1}</b>  {g.shortText}"), keyStyle);
+                GUI.Label(new Rect(r.x + 6 * scale, r.y + 18 * scale, bw - 8 * scale, 22 * scale), grey(selected ? $"<b>{g.displayName}</b>" : g.displayName), nameStyle);
+                GUI.Label(new Rect(r.x + 6 * scale, r.y, bw - 8 * scale, bh - 6 * scale), grey($"<color=#cccccc>RMB: {WeaponSettings.Name(g.special)}</color>"), specialStyle);
                 x += bw + gap;
             }
         }
@@ -556,7 +573,7 @@ namespace PathogenCommander
         // ---------- Mutation screen: one column per kind, everything visible at once ----------
 
         static readonly MutationCategory[] Columns =
-            { MutationCategory.Weapons, MutationCategory.Copying, MutationCategory.GettingThrough, MutationCategory.Hiding, MutationCategory.FightingBack };
+            { MutationCategory.Copying, MutationCategory.GettingThrough, MutationCategory.Hiding, MutationCategory.FightingBack };
         static readonly Dictionary<MutationCategory, Texture2D> categoryIcons = new Dictionary<MutationCategory, Texture2D>();
 
         void DrawTab()
@@ -751,16 +768,13 @@ namespace PathogenCommander
             { "Mouse", "look" },
             { "Shift", "sprint" },
             { "Space", "jump" },
-            { "Left click", "fire a virus where you aim" },
-            { "Hold right click", "call back the units you look at" },
-            { "E", "call everyone nearby back" },
+            { "1 2 3 4", "choose a gun (each fires a different flu particle)" },
+            { "Left click", "shoot: every shot is a virus from your army" },
+            { "Right click", "the gun's special (HA hook, PB1-F2 slam, NS1, NA)" },
+            { "F", "switch the virus strain you shoot" },
+            { "E", "call everyone nearby back (more ammo)" },
             { "G", "army holds this spot / follows you" },
-            { "1 2 3", "choose the virus form" },
-            { "Q", "hit (3 in a row = heavy hit)" },
-            { "F", "HA hook: pull yourself to a cell or wall" },
-            { "R", "NA spray: clear mucus, free new viruses" },
-            { "Jump + Q", "PB1-F2 slam (when unlocked)" },
-            { "V", "NS1 silencer: blue cells forget the alarm" },
+            { "Q", "knife (3 in a row = heavy hit)" },
             { "Tab", "mutations (the game waits)" },
             { "Esc", "pause / resume" },
         };

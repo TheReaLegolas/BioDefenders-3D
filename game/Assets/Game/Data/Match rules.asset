@@ -22,6 +22,6 @@ MonoBehaviour:
   capturedLossThreshold: 0.3
   cellRegrowTime: 40
   pointsPerRegionCaptured: 2
-  pointsPerWaveSurvived: 1
+  pointsPerWaveSurvived: 0
   antibodyOffTargetMultiplier: 0.1
   antibodyLockWindow: 30
