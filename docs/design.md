@@ -528,7 +528,7 @@ Pre/post test: 2 questions per goal, in English, written with the biology teache
 3. **Playtest flu with real people:** time real runs, see where players get stuck or bored, fix it. Repeat until it's good.
 3.5. **Map redesign, High on Life style (Decided after playtest 5):** real level design for the flu airway (height, side paths, moving and breathing walls, shortcuts, grapple points for the HA hook) and the art pass (wet tissue, real models, lighting). After the playtests (they show what to change) and before defense mode (it uses the same airway).
 4. **Flu defense mode** in the same airway.
-5. **Polish:** sound, effects, game feel.
+5. **Polish:** sound, effects, game feel. *Started early (Builder's choice, away-work branch):* placeholder sounds made in code (`Sfx`) for guns, hits, kills, infections, immune attacks winding up (a rising tone, so you hear attacks from behind), the hook, slam, specials, cough, waves, banners and achievements, plus a volume slider. Real sounds replace them by name (Game config → Sounds).
 6. **Then the other routes, one at a time:** norovirus → salmonella → staphylococcus → malaria → tuberculosis, rabies, MRSA. Each finished and playtested before the next.
 7. **Co-op bonus mode.**
 8. **Biology teacher's review** of all text and `docs/biology_to_check.md`.

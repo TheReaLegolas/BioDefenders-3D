@@ -20,6 +20,8 @@ namespace PathogenCommander
         public WeaponSettings weapons;
         [Tooltip("Ali's patient log (news ticker lines). Empty = built-in lines.")]
         public NewsSettings news;
+        [Tooltip("Real sounds that replace the made-up placeholders: name each clip like a sound in SfxId (Rifle, Hit, Cough...).")]
+        public AudioClip[] sounds;
 
         [Tooltip("The forms on keys 1-4, in order.")]
         public List<UnitDefinition> playerForms = new List<UnitDefinition>();

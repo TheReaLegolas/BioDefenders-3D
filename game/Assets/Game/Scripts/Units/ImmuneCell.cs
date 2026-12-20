@@ -295,6 +295,8 @@ namespace PathogenCommander
 
             winding = true;
             windupEnds = Time.time + d.attackWindup;
+            // A rising warning tone where the attack comes from, so you can hear it behind you too.
+            Sfx.PlayAt(SfxId.Windup, transform.position, 0.45f, d.attack == EnemyAttack.AntibodySniper ? 1.3f : 1f, 0.15f);
             aimPoint = Chest(c);
             if (d.attack == EnemyAttack.AntibodySniper) ShowAim(true);
             Stop();

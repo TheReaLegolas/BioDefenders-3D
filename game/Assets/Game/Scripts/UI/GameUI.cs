@@ -298,10 +298,16 @@ namespace PathogenCommander
         /// <summary>Mouse sensitivity slider (saved on this computer, so each student can set it once).</summary>
         void DrawSensitivity(float x, float y, float w)
         {
+            // Two halves: mouse sensitivity, then the sound volume (both saved on this computer).
+            float half = (w - 16 * scale) / 2f;
             float v = GameInput.SensitivityMultiplier;
-            GUI.Label(new Rect(x, y, w * 0.42f, 30 * scale), $"Mouse sensitivity: {v:0.0}x", small);
-            float nv = GUI.HorizontalSlider(new Rect(x + w * 0.44f, y + 10 * scale, w * 0.56f, 20 * scale), v, 0.2f, 3f);
+            GUI.Label(new Rect(x, y, half * 0.55f, 30 * scale), $"Mouse: {v:0.0}x", small);
+            float nv = GUI.HorizontalSlider(new Rect(x + half * 0.55f, y + 10 * scale, half * 0.45f, 20 * scale), v, 0.2f, 3f);
             if (!Mathf.Approximately(nv, v)) GameInput.SensitivityMultiplier = Mathf.Round(nv * 10f) / 10f;
+            float vx = x + half + 16 * scale, vol = Sfx.Volume;
+            GUI.Label(new Rect(vx, y, half * 0.55f, 30 * scale), $"Sound: {Mathf.RoundToInt(vol * 100)}%", small);
+            float nvol = GUI.HorizontalSlider(new Rect(vx + half * 0.55f, y + 10 * scale, half * 0.45f, 20 * scale), vol, 0f, 1f);
+            if (!Mathf.Approximately(nvol, vol)) Sfx.Volume = Mathf.Round(nvol * 20f) / 20f;
         }
 
         void DrawDownloadButtons(float x, float y, float w)

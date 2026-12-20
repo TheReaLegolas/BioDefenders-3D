@@ -115,6 +115,7 @@ namespace PathogenCommander
 
         public static void Hit(bool killed)
         {
+            Sfx.Play(killed ? SfxId.Kill : SfxId.Hit, killed ? 0.7f : 0.45f, 1f, 0.025f);
             LastHitTime = Time.time;
             if (killed) LastKillTime = Time.time;
         }

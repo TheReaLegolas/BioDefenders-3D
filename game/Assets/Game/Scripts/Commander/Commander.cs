@@ -310,6 +310,7 @@ namespace PathogenCommander
             if (!IsAlive) return false;
             Health -= amount;
             LastHurtTime = Time.time;
+            if (amount > 0.5f) Sfx.Play(SfxId.Hurt, 0.7f, 1f, 0.25f);
             if (Health > 0f) return false;
 
             IsAlive = false;

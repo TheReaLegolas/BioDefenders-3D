@@ -56,6 +56,7 @@ namespace PathogenCommander
             if (GetComponent<LossCauses>() == null) gameObject.AddComponent<LossCauses>();
             if (GetComponent<Encyclopedia>() == null) gameObject.AddComponent<Encyclopedia>();
             if (GetComponent<Achievements>() == null) gameObject.AddComponent<Achievements>();
+            if (GetComponent<Sfx>() == null) gameObject.AddComponent<Sfx>();
 #if UNITY_EDITOR
             // F8-F11 test shortcuts, only in the Unity editor (never in the build students play).
             if (GetComponent<DebugKeys>() == null) gameObject.AddComponent<DebugKeys>();

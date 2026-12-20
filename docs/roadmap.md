@@ -55,7 +55,7 @@ Sizes are rough: **S** = one sitting, **M** = a few sittings, **L** = a week or 
 
 | # | Task | Who | Size |
 |---|---|---|---|
-| 16 | Sound: guns, hits, immune cells, cough, ambience. Free sounds or made by you; Claude wires them in | Both | M |
+| 16 | Sound: guns, hits, immune cells, cough, ambience. Free sounds or made by you; Claude wires them in. *Placeholders made in code are done (away-work); real clips replace them by name.* | Both | M |
 | 17 | Effects and game feel: particles, screen effects, better animations | Claude | M |
 | 18 | Performance check of the full game on the M4 MacBook Airs (web build, Safari and Chrome, school Wi-Fi) | You | S |
 
