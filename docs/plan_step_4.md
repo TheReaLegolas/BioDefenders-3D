@@ -58,7 +58,7 @@ Rough size: L (about a week of sessions), like step 2.2.
 
 ## New biology this needs (goes on `biology_to_check.md` when built)
 
-- Dendritic cells carry pieces of the virus to the lymph node, where T and B cells that fit it are activated (already #-listed for attack; the defense side uses it the other way round).
+- Dendritic cells carry pieces of the virus to the lymph node, where T and B cells that fit it are activated (already on the list for attack mode; defense uses the same fact from the other side).
 - Killer T cells kill the body's own infected cells, which stops new viruses being made there.
 - Memory B and T cells make a second infection with the same strain faster to fight. A changed strain (antigenic drift) is recognised less well.
 - The nose and throat have their own good bacteria; antibiotics kill them too (needs a check: how much of a role they play against flu).
