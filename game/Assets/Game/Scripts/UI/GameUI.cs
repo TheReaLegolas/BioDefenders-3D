@@ -653,7 +653,12 @@ namespace PathogenCommander
             GUI.color = old;
 
             float tx = r.x + 20 * scale + icon, tw = r.xMax - tx - 8 * scale;
-            GUI.Label(new Rect(tx, r.y + 4 * scale, tw - 50 * scale, 26 * scale), $"<b>{m.displayName}</b>", label);
+            // Long names shrink to fit on one line instead of being cut off.
+            var nameStyle = new GUIStyle(label) { wordWrap = false, clipping = TextClipping.Overflow };
+            var nameContent = new GUIContent($"<b>{m.displayName}</b>");
+            float nameW = tw - 50 * scale;
+            while (nameStyle.fontSize > 11 && nameStyle.CalcSize(nameContent).x > nameW) nameStyle.fontSize--;
+            GUI.Label(new Rect(tx, r.y + 4 * scale, nameW, 26 * scale), nameContent, nameStyle);
             GUI.Label(new Rect(r.xMax - 58 * scale, r.y + 4 * scale, 50 * scale, 26 * scale), $"<b>{m.cost}</b> pt", new GUIStyle(small) { alignment = TextAnchor.UpperRight });
             GUI.Label(new Rect(tx, r.y + 30 * scale, tw, r.height - 58 * scale), MutationInfo.Short(m), small);
 
