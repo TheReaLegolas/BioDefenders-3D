@@ -89,7 +89,8 @@ namespace PathogenCommander
             if (session == null) return;
             var rules = session.Config.rules;
             float factor = session.Mods.InterferonFactor;
-            float radius = rules.interferonRadius * factor, duration = rules.interferonDuration * factor;
+            // NS1 mostly shortens the warning; the alarm still reaches the nearest neighbours.
+            float radius = rules.interferonRadius * Mathf.Lerp(1f, factor, 0.5f), duration = rules.interferonDuration * factor;
             if (radius <= 0.1f || duration <= 0.1f) return;
             float r2 = radius * radius;
             foreach (var c in All)

@@ -38,7 +38,19 @@ namespace PathogenCommander.EditorTools
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
             mats = CoreTestSetup.CreateMaterials();
-            warned = CoreTestSetup.Mat("Warned cell (interferon)", new Color(0.75f, 0.75f, 1f));
+            warned = CoreTestSetup.Mat("Warned cell (interferon)", new Color(0.3f, 0.7f, 1f));
+            // A clear, glowing blue, so warned cells stand out from the pink ones even in the red light.
+            // (Set every time: it's a look, not a tuning number.)
+            var blue = new Color(0.3f, 0.7f, 1f);
+            warned.color = blue;
+            if (warned.HasProperty("_BaseColor")) warned.SetColor("_BaseColor", blue);
+            if (warned.HasProperty("_EmissionColor"))
+            {
+                warned.EnableKeyword("_EMISSION");
+                warned.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                warned.SetColor("_EmissionColor", new Color(0.1f, 0.35f, 0.8f));
+            }
+            EditorUtility.SetDirty(warned);
             var config = CreateFluData();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -254,6 +266,11 @@ namespace PathogenCommander.EditorTools
                 var tip = (tipR + tipL) / 2f;
                 Cyl(t, mats.wall, "Carina (where the airway splits)", new Vector3(tip.x, Y3 + H / 2f, tip.z),
                     Vector3.Distance(tipR, tipL) + 2.2f, H);
+                // The two corridor floors don't quite meet just in front of it: fill that with a floor disc.
+                var patchAt = j0 + (dr + dl).normalized * (split - 2f);
+                var patch = Cyl(t, mats.floor, "Floor (in front of the carina)", new Vector3(patchAt.x, Y3 - 0.25f, patchAt.z), 7f, 0.5f);
+                Object.DestroyImmediate(patch.GetComponent<Collider>());
+                patch.AddComponent<MeshCollider>();
             }
             Joint(t, j0, 4.6f, new[] { Vector3.back, (ra - j0).normalized, (la - j0).normalized }, new[] { 6f, wR, wL });
             var gBronchi = new GameObject("Gates to the bronchioles");

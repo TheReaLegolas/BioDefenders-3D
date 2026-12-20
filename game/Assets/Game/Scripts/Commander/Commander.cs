@@ -79,6 +79,14 @@ namespace PathogenCommander
 
         void Update()
         {
+            // Unity recompiled the scripts during Play mode: everything set up at the start is gone.
+            if (Settings == null || GameSession.Instance == null)
+            {
+                Debug.LogWarning("Scripts were recompiled while playing. Press Stop and Play again. " +
+                                 "(Unity > Settings > General > Script Changes While Playing > Recompile After Finished Playing stops this.)");
+                enabled = false;
+                return;
+            }
             if (!IsAlive)
             {
                 if (Time.time >= RespawnAt) Respawn();
