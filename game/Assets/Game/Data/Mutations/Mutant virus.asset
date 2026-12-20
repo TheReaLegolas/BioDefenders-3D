@@ -15,12 +15,13 @@ MonoBehaviour:
   displayName: Mutant virus
   id: mutant_virus
   shortText: A new shape antibodies don't know yet.
-  description: A change in the surface shape. Antibodies made for the old shape barely recognise it. Key 2.
+  description: A change in the surface shape. Antibodies made for the old shape barely recognise it. Press F to switch to it.
   category: 0
   icon: {fileID: 0}
   cost: 2
   requires: {fileID: 0}
   excludes: {fileID: 0}
+  unlocksWeapon: 0
   unlocksForm: {fileID: 11400000, guid: 41ff5e522c1b944ffb19bd32a26c5ff9, type: 2}
   factorySpeedBonus: 0
   firstReleaseBonus: 0
@@ -29,3 +30,7 @@ MonoBehaviour:
   mucusResistance: 0
   interferonBlock: 0
   damageToPhagocytes: 0
+  commanderHealthBonus: 0
+  unitHealthBonus: 0
+  antibodyShield: 0
+  stealth: 0

@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ce45957ad8134de8b4b38ab72d80db7, type: 3}
+  m_Name: Plasma cell
+  m_EditorClassIdentifier: Assembly-CSharp::PathogenCommander.UnitDefinition
+  displayName: Plasma cell
+  formId: plasma_cell
+  team: 1
+  microbeType: 3
+  color: {r: 0.68, g: 0.5, b: 1, a: 1}
+  size: 1.2
+  modelPrefab: {fileID: 0}
+  maxHealth: 35
+  moveSpeed: 3.5
+  damageMultipliers: []
+  infectsCells: 1
+  seekRadius: 14
+  infectRange: 2.2
+  startsUnlocked: 1
+  lockedReason: Locked.
+  behavior: 5
+  damageType: 2
+  damage: 0
+  attackRange: 1.9
+  attackCooldown: 0.8
+  aggroRadius: 40
+  digestTime: 0.6
+  lifetime: 0
+  commanderDamage: 0
+  isBoss: 0
+  pointsOnKill: 0.75
+  attack: 2
+  attackReach: 34
+  attackWindup: 1.1
+  attackRecharge: 3.2
+  shotDamage: 14
+  shotSpeed: 55
+  shotCount: 1
+  shotSpread: 0
+  blastRadius: 4
+  blastKnockback: 12
+  netChance: 0
+  netRadius: 3.5
+  netDuration: 6
+  netSlow: 0.4
+  grabSeconds: 2
+  dashMultiplier: 2.2
+  summonUnit: {fileID: 0}
+  summonCount: 3
+  summonInterval: 14
+  dataVersion: 1
+  cardText: 'Plasma cell. A B cell that turned into an antibody factory. It fires antibodies from far away: watch for the yellow aim line and step aside.'

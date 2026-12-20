@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6589fbaf29840481ba78d70110fb8ade, type: 3}
+  m_Name: Armour - PA-X shutoff
+  m_EditorClassIdentifier: Assembly-CSharp::PathogenCommander.MutationDefinition
+  displayName: PA-X shutoff
+  id: armour_pax
+  shortText: Immune cells notice you 30% later.
+  description: The flu protein PA-X shuts down the infected cell's own genes, so fewer alarm signals get out. Immune cells notice you and your viruses only from 30% closer.
+  category: 6
+  icon: {fileID: 0}
+  cost: 2
+  requires: {fileID: 0}
+  excludes: {fileID: 0}
+  unlocksWeapon: 0
+  unlocksForm: {fileID: 0}
+  factorySpeedBonus: 0
+  firstReleaseBonus: 0
+  extraReleases: 0
+  extraReleasesDeepLung: 0
+  mucusResistance: 0
+  interferonBlock: 0
+  damageToPhagocytes: 0
+  commanderHealthBonus: 0
+  unitHealthBonus: 0
+  antibodyShield: 0
+  stealth: 0.3

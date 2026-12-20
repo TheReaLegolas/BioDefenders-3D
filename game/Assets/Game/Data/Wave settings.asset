@@ -37,9 +37,30 @@ MonoBehaviour:
     baseCount: 8
     extraPerDay: 3
     maxCount: 40
+  - unit: {fileID: 11400000, guid: a48587d37d61b458b8c8f68dbaed11cd, type: 2}
+    firstDay: 2
+    baseCount: 1
+    extraPerDay: 0.5
+    maxCount: 6
+  - unit: {fileID: 11400000, guid: 29b4ac4f743c34a4da4e338624365a53, type: 2}
+    firstDay: 6
+    baseCount: 2
+    extraPerDay: 0.7
+    maxCount: 8
   healthGrowthPerDay: 0.15
   vaccineAntibody: {fileID: 11400000, guid: ecf35dfe62c0442e6b83705c9a232b37, type: 2}
   vaccineAntibodyCount: 4
+  adaptiveFromDay: 5
+  dendriticUnit: {fileID: 11400000, guid: 2f231c5b34baa4b67894fa8a033560c1, type: 2}
+  dendriticFromDay: 2
+  delayPerCatch: 1
+  maxAdaptiveDelay: 3
+  feverFromAct: 3
+  feverFactorySpeed: 0.6
+  feverStartTemperature: 38.3
+  feverRisePerDay: 0.4
+  feverMaxTemperature: 40
+  antibioticDay: 4
   coughEnabled: 1
   coughFromDay: 2
   coughCheckInterval: 10

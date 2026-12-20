@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ce45957ad8134de8b4b38ab72d80db7, type: 3}
+  m_Name: Mast cell
+  m_EditorClassIdentifier: Assembly-CSharp::PathogenCommander.UnitDefinition
+  displayName: Mast cell
+  formId: mast_cell
+  team: 1
+  microbeType: 3
+  color: {r: 1, g: 0.55, b: 0.45, a: 1}
+  size: 1.1
+  modelPrefab: {fileID: 0}
+  maxHealth: 30
+  moveSpeed: 3.2
+  damageMultipliers: []
+  infectsCells: 1
+  seekRadius: 14
+  infectRange: 2.2
+  startsUnlocked: 1
+  lockedReason: Locked.
+  behavior: 5
+  damageType: 0
+  damage: 0
+  attackRange: 1.9
+  attackCooldown: 0.8
+  aggroRadius: 26
+  digestTime: 0.6
+  lifetime: 0
+  commanderDamage: 0
+  isBoss: 0
+  pointsOnKill: 0.5
+  attack: 3
+  attackReach: 20
+  attackWindup: 0.8
+  attackRecharge: 4.5
+  shotDamage: 12
+  shotSpeed: 16
+  shotCount: 1
+  shotSpread: 0
+  blastRadius: 4
+  blastKnockback: 12
+  netChance: 0
+  netRadius: 3.5
+  netDuration: 6
+  netSlow: 0.4
+  grabSeconds: 2
+  dashMultiplier: 2.2
+  summonUnit: {fileID: 0}
+  summonCount: 3
+  summonInterval: 14
+  dataVersion: 1
+  cardText: 'Mast cell. It sits in the airway lining and releases histamine: the tissue swells and throws you back. Keep moving.'

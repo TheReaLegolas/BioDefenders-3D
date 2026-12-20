@@ -1,0 +1,61 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ce45957ad8134de8b4b38ab72d80db7, type: 3}
+  m_Name: Giant alveolar macrophage (boss)
+  m_EditorClassIdentifier: Assembly-CSharp::PathogenCommander.UnitDefinition
+  displayName: Giant alveolar macrophage
+  formId: boss_alveolar_macrophage
+  team: 1
+  microbeType: 3
+  color: {r: 1, g: 0.92, b: 0.8, a: 1}
+  size: 4.2
+  modelPrefab: {fileID: 0}
+  maxHealth: 800
+  moveSpeed: 2.4
+  damageMultipliers: []
+  infectsCells: 1
+  seekRadius: 14
+  infectRange: 2.2
+  startsUnlocked: 1
+  lockedReason: Locked.
+  behavior: 1
+  damageType: 1
+  damage: 999
+  attackRange: 3.6
+  attackCooldown: 0.8
+  aggroRadius: 20
+  digestTime: 0.5
+  lifetime: 0
+  commanderDamage: 0
+  isBoss: 1
+  pointsOnKill: 5
+  attack: 4
+  attackReach: 4.8
+  attackWindup: 0.7
+  attackRecharge: 5
+  shotDamage: 14
+  shotSpeed: 25
+  shotCount: 1
+  shotSpread: 0
+  blastRadius: 4
+  blastKnockback: 12
+  netChance: 0
+  netRadius: 3.5
+  netDuration: 6
+  netSlow: 0.4
+  grabSeconds: 2.5
+  dashMultiplier: 2.2
+  summonUnit: {fileID: 11400000, guid: 57109970bdea64b17b8023825cd36473, type: 2}
+  summonCount: 3
+  summonInterval: 14
+  dataVersion: 1
+  cardText: 'Giant alveolar macrophage. The boss of the air sacs: it swallows viruses, grabs you, and calls neutrophils. The slam only hurts it.'

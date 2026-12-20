@@ -17,12 +17,24 @@ MonoBehaviour:
   commander: {fileID: 11400000, guid: 5473843a2eca74344b5f55455e4ebec5, type: 2}
   rules: {fileID: 11400000, guid: 91448dbc50aa340acbde4dbad01ca309, type: 2}
   waves: {fileID: 11400000, guid: 4ddd3f0b38b714a76b0491a0e699659f, type: 2}
+  weapons: {fileID: 0}
   playerForms:
   - {fileID: 11400000, guid: 4784c6e53d09e4c7991f41f12902230e, type: 2}
   - {fileID: 11400000, guid: 41ff5e522c1b944ffb19bd32a26c5ff9, type: 2}
   mutations:
   - {fileID: 11400000, guid: 9166117e58dc14aea9ac8248e390a8a6, type: 2}
+  boss: {fileID: 0}
   unitMaterial: {fileID: 2100000, guid: 5edf5ecb640944ab6b4e8d4c5249c830, type: 2}
   cellMaterial: {fileID: 2100000, guid: 2a39824b8289c4168b37299684362fa9, type: 2}
   infectedCellMaterial: {fileID: 2100000, guid: 5f48c158471b145a8afd1cf05c89906e, type: 2}
   deadCellMaterial: {fileID: 2100000, guid: 7269c2246c735499984e5f38cf8f6a92, type: 2}
+  warnedCellMaterial: {fileID: 0}
+  transparentMaterial: {fileID: 2100000, guid: d29f1ab6a3dd34ec1be5273e76b5d986, type: 2}
+  actNames:
+  - Getting in
+  - Spreading
+  - The body fights back
+  actPlaces:
+  - The nose
+  - The throat
+  - The lungs
