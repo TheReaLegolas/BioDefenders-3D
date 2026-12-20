@@ -47,4 +47,5 @@ Written 20 December 2026, for Claude Code to follow while Kaan is away. Kaan rev
 - The summary in the chat, with "Extras I added".
 
 ## Questions for the team (filled in while working)
-- (none yet)
+- Balance: which of the suggested changes in `docs/balance.md` to try (after the next playtest).
+- The budding burst (rifle special) is my pick: keep it or swap it for another idea?
