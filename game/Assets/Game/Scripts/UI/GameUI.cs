@@ -1005,7 +1005,7 @@ namespace PathogenCommander
             float w = 700 * scale, x = (W - w) / 2, y = H * 0.18f;
             string head = session.Result == MatchResult.Win ? "ALI IS SICK. YOU WIN!" : session.Result == MatchResult.Quit ? "MATCH ENDED" : "THE BODY WON";
             GUI.Label(new Rect(0, y, W, 70 * scale), head, big); y += 80 * scale;
-            GUI.Label(new Rect(x, y, w, 60 * scale), session.ResultReason, centered); y += 70 * scale;
+            GUI.Label(new Rect(x, y, w, 90 * scale), session.ResultReason, centered); y += 100 * scale;
 
             var r = logger != null ? logger.Current : null;
             if (r != null)

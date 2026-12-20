@@ -53,6 +53,7 @@ namespace PathogenCommander
             // Fever, antibiotics, dendritic cells and the boss (step 2.2b); added here so existing scenes get it too.
             if (GetComponent<BodyEvents>() == null) gameObject.AddComponent<BodyEvents>();
             if (GetComponent<PatientLog>() == null) gameObject.AddComponent<PatientLog>();
+            if (GetComponent<LossCauses>() == null) gameObject.AddComponent<LossCauses>();
 #if UNITY_EDITOR
             // F8-F11 test shortcuts, only in the Unity editor (never in the build students play).
             if (GetComponent<DebugKeys>() == null) gameObject.AddComponent<DebugKeys>();
@@ -131,6 +132,12 @@ namespace PathogenCommander
         {
             if (Phase == MatchPhase.Ended) return;
             Phase = MatchPhase.Ended;
+            // A loss ends with one sentence on how the body did it (section 13, "Defeat line").
+            if (result == MatchResult.Loss && LossCauses.Instance != null)
+            {
+                string why = LossCauses.Instance.Sentence();
+                if (!string.IsNullOrEmpty(why)) reason += " " + why;
+            }
             Result = result;
             ResultReason = reason;
             endTime = Time.time;

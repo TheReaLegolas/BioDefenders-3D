@@ -398,7 +398,7 @@ Real biology: **dendritic cells grab a piece of the pathogen and carry it to the
 | **Unit/enemy cards** | 1–2 sentences in a corner when something new appears. Never pauses. Longer ones show during the calm between waves. *Built in 2.3:* "Field notes" cards, one at a time in the calm (14 s each, only while playing); texts in `Editor/TeachingTexts.cs` for the teacher. |
 | **Patient log (news ticker)** | *"Ali's temperature: 38.5°C"*, *"Doctor prescribed antibiotics… but you're a virus."* *Built in 2.3:* `PatientLog` posts lines from `News settings` on new days, quiet calms, mutations, lost areas, the boss, dendritic cells and symptom milestones (cells infected). Lines never repeat back to back. |
 | **Commander radio lines** | *"Macrophage incoming!"*, *"Antibodies can't see our mutants!"* |
-| **Defeat line** | One-sentence reason: *"Killer T cells destroyed your factories: infected cells are their targets."* |
+| **Defeat line** | One-sentence reason: *"Killer T cells destroyed your factories: infected cells are their targets."* *Built in 2.3:* `LossCauses` counts how your viruses died and which factories killer T cells destroyed; the biggest cause is added to the loss reason and logged as `defeat_cause`. |
 | **Post-match doctor's report** | "What really happened in this match?" in 3 lines |
 | **Encyclopedia** | A card for everything met. Optional, collectible. |
 

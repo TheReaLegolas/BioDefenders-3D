@@ -116,3 +116,4 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 79 | Flu that reaches the lungs can lead to pneumonia; doctors listen to the chest to check. | Patient log (news ticker), `NewsSettings`. | |
 | 80 | Lymph nodes (e.g. the glands in the neck) can swell while they are busy with an immune response. | Patient log (news ticker), `NewsSettings`. | |
 | 81 | A sore throat, losing appetite, and chills (shivering) with a rising fever are common flu symptoms. | Patient log (news ticker), `NewsSettings`. | |
+| 82 | Defeat lines: macrophages eat microbes whole (phagocytosis); antibodies stick to the virus surface so it can't enter a cell; killer T cells target infected cells; neutrophils arrive first and in huge numbers. | Defeat line at the end of a lost match (`LossCauses`). | |
