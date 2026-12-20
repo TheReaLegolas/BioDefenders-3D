@@ -41,4 +41,24 @@ This is for improving the game. It is not the experiment's pre/post test (design
    `python3 tools/csv_summary.py playtests/2026-12-22 --out docs/playtest_results.md`
 3. Send Claude the summary, these sheets (a photo is fine) and anything surprising. Claude suggests the fixes, including which numbers in `docs/balance.md` to change.
 
+## Defense matches (extra page)
+
+Use the same sheet, with these changes. Say only: *"Now you're the immune system, and the flu is coming in. Keep Ali healthy. Please think out loud."*
+
+| Time | What to watch for | Notes |
+|---|---|---|
+| | **First wave:** do they throw cells (left click) or only walk around with them? Do they find R (call back) and G (hold)? | |
+| | **Shop (Tab):** do they open it in the calm without being told? What do they buy first? | |
+| | **The sample:** do they notice the pink ball and the SAMPLE marker? Do they understand why to carry it to the lymph node? | |
+| | **Deep landings (day 3 on):** do they notice an area bar further down filling up, and go there? | |
+| | **Fever (F):** do they try it? Do they turn it off when energy runs low? | |
+| | **Antibiotic:** do they buy it? What do they say when it does nothing? (write the exact words) | |
+| | **Healthy-cell bar:** do they watch it? Do they panic near the red 40% line? | |
+
+After the match, also ask:
+1. Why couldn't you buy killer T cells at the start? *(good answers: the sample, the lymph node, adaptive cells take days)*
+2. What did the antibiotic do? Why?
+
+The summary script now has a **Defense mode** section with a "What to change first" list taken from `docs/balance_defense.md`.
+
 **Privacy:** codes only, never names (design section 16). The list that links codes to names stays in the private team file.
