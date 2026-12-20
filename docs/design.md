@@ -489,6 +489,7 @@ Cancer: **shelved** (not contagious; the body's own cells; a sensitive topic).
   - encyclopedia cards opened, sepsis route found
 - **Export:** a **"Download results"** button downloads JSON/CSV (in the web build through a small JavaScript plugin).
 - **Privacy:** the code-to-name list is kept only in a private team file.
+- *Added for playtests (Builder's choice):* `guns_fired` (trigger pulls per gun) and `specials_used` (specials and the hook) at the end of the CSV, for balance. `tools/csv_summary.py` turns a folder of CSVs into one report (duplicates counted once, co-op left out); `docs/playtest_sheet.md` is the observer's sheet.
 
 ---
 

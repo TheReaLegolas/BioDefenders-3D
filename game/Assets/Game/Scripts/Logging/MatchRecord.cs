@@ -57,7 +57,9 @@ namespace PathogenCommander
         public int encyclopediaCardsOpened; // step 2.3 (section 16)
         public string defeatCause;
         public List<string> achievementsEarned = new List<string>();   // new this match (section 13.5)
-        public bool newRecord;          // step 2.3: what the body beat you with most (killer_t, phagocytosis, antibody, physical...)
+        public bool newRecord;
+        public string gunsFired = "";       // trigger pulls per gun, e.g. "rifle=120;shotgun=8" (balance)
+        public string specialsUsed = "";    // e.g. "hook=14;budding=3"          // step 2.3: what the body beat you with most (killer_t, phagocytosis, antibody, physical...)
         public bool sepsisRouteFound;
     }
 

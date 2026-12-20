@@ -185,6 +185,7 @@ namespace PathogenCommander
                 fired++;
             }
 
+            if (fired > 0) EventBus.Publish(new GunFired { gun = SelectedGunIndex, viruses = fired });
             if (fired == 0)
             {
                 nextFire = Time.time + 0.4f;

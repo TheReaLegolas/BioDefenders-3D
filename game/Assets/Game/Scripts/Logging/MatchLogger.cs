@@ -22,6 +22,8 @@ namespace PathogenCommander
 
         GameSession session;
         readonly Dictionary<UnitDefinition, int> fired = new Dictionary<UnitDefinition, int>();
+        readonly Dictionary<string, int> guns = new Dictionary<string, int>();
+        readonly Dictionary<string, int> specials = new Dictionary<string, int>();
         string furthest = "";
 
         static string StorePath => Path.Combine(Application.persistentDataPath, FileName);
@@ -46,6 +48,8 @@ namespace PathogenCommander
             EventBus.Subscribe<DendriticEscaped>(OnDendriticEscaped);
             EventBus.Subscribe<AntibioticGiven>(OnAntibiotic);
             EventBus.Subscribe<BossDefeated>(OnBoss);
+            EventBus.Subscribe<GunFired>(OnGun);
+            EventBus.Subscribe<SpecialUsed>(OnSpecial);
         }
 
         void OnDisable()
@@ -66,11 +70,15 @@ namespace PathogenCommander
             EventBus.Unsubscribe<DendriticEscaped>(OnDendriticEscaped);
             EventBus.Unsubscribe<AntibioticGiven>(OnAntibiotic);
             EventBus.Unsubscribe<BossDefeated>(OnBoss);
+            EventBus.Unsubscribe<GunFired>(OnGun);
+            EventBus.Unsubscribe<SpecialUsed>(OnSpecial);
         }
 
         void OnStarted(MatchStarted e)
         {
             fired.Clear();
+            guns.Clear();
+            specials.Clear();
             furthest = session.Front != null ? session.Front.displayName : "";
             Current = new MatchRecord
             {
@@ -116,6 +124,28 @@ namespace PathogenCommander
         void OnAntibiotic(AntibioticGiven e) { if (Current != null) Current.antibioticEventSeen = true; }
         void OnBoss(BossDefeated e) { if (Current != null) Current.bossDefeated = true; }
 
+        void OnGun(GunFired e)
+        {
+            var g = session.Weapons.guns;
+            string name = e.gun >= 0 && e.gun < g.Length ? g[e.gun].shortText.ToLowerInvariant() : "gun" + (e.gun + 1);
+            guns.TryGetValue(name, out int n);
+            guns[name] = n + 1;
+        }
+
+        void OnSpecial(SpecialUsed e)
+        {
+            string name = e.kind.ToString().ToLowerInvariant();
+            specials.TryGetValue(name, out int n);
+            specials[name] = n + 1;
+        }
+
+        static string Join(Dictionary<string, int> d)
+        {
+            var sb = new StringBuilder();
+            foreach (var kv in d) sb.Append(sb.Length > 0 ? ";" : "").Append(kv.Key).Append('=').Append(kv.Value);
+            return sb.ToString();
+        }
+
         void OnEnded(MatchEnded e)
         {
             if (Current == null) return;
@@ -135,6 +165,8 @@ namespace PathogenCommander
             }
             Current.encyclopediaCardsOpened = Encyclopedia.Instance != null ? Encyclopedia.Instance.OpenedThisMatch : 0;
             Current.defeatCause = e.result == MatchResult.Loss && LossCauses.Instance != null ? LossCauses.Instance.MainCauseId : "";
+            Current.gunsFired = Join(guns);
+            Current.specialsUsed = Join(specials);
             Current.formsFired.Clear();
             foreach (var kv in fired) Current.formsFired.Add(new FormCount { form = kv.Key.formId, fired = kv.Value });
 
@@ -191,7 +223,7 @@ namespace PathogenCommander
             sb.AppendLine("participant_code,match_number,started_at,coop,mode,route,vaccinated,result,result_reason,duration_s,waves_survived,day_reached," +
                           "regions_captured,regions_lost,retreats,furthest_region,units_fired,forms_fired,mutant_vs_vaccinated,mutations," +
                           "cells_infected,factories_destroyed_by_killer_t,units_lost,coughs,commander_deaths,dendritic_caught,cards_shown,sepsis_found,game_version," +
-                          "dendritic_escaped,antibiotic_event,boss_defeated,calm_cards_shown,defeat_cause,encyclopedia_cards_opened,achievements_earned,new_record");
+                          "dendritic_escaped,antibiotic_event,boss_defeated,calm_cards_shown,defeat_cause,encyclopedia_cards_opened,achievements_earned,new_record,guns_fired,specials_used");
             var inv = CultureInfo.InvariantCulture;
             foreach (var m in list.matches)
             {
@@ -208,7 +240,8 @@ namespace PathogenCommander
                   .Append(m.coughs).Append(',').Append(m.commanderDeaths).Append(',').Append(m.dendriticCellsCaught).Append(',').Append(m.cardsShown).Append(',')
                   .Append(m.sepsisRouteFound ? 1 : 0).Append(',').Append(Q(m.gameVersion)).Append(',')
                   .Append(m.dendriticCellsEscaped).Append(',').Append(m.antibioticEventSeen ? 1 : 0).Append(',').Append(m.bossDefeated ? 1 : 0).Append(',').Append(m.calmCardsShown).Append(',').Append(Q(m.defeatCause)).Append(',').Append(m.encyclopediaCardsOpened).Append(',')
-                  .Append(Q(string.Join(";", m.achievementsEarned))).Append(',').Append(m.newRecord ? 1 : 0).AppendLine();
+                  .Append(Q(string.Join(";", m.achievementsEarned))).Append(',').Append(m.newRecord ? 1 : 0).Append(',')
+                  .Append(Q(m.gunsFired)).Append(',').Append(Q(m.specialsUsed)).AppendLine();
             }
             return sb.ToString();
         }

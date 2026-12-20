@@ -19,6 +19,10 @@ namespace PathogenCommander
     public struct FrontAdvanced { public Region newFront; }
 
     public struct UnitFired { public UnitDefinition definition; }
+    /// <summary>One trigger pull of a gun (it may fire several viruses). gun = 0-3 (keys 1-4).</summary>
+    public struct GunFired { public int gun; public int viruses; }
+    /// <summary>A special or the hook item was used.</summary>
+    public struct SpecialUsed { public WeaponKind kind; }
     public struct UnitDied { public Unit unit; public DamageType cause; }
     public struct CellInfected { public HostCell cell; public UnitDefinition by; }
     public struct CellDestroyed { public HostCell cell; public DamageType cause; }

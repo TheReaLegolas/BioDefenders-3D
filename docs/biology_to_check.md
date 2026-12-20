@@ -28,7 +28,7 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 
 | # | Fact | Check |
 |---|---|---|
-| 19 | Dendritic cells carry pathogen pieces to the lymph node, which starts adaptive immunity. | |
+| 19 | Dendritic cells carry pathogen pieces to the lymph node, which starts adaptive immunity. | Dendritic cell (step 2.2b): catch it before the lymph node. | |
 | 20 | Some viruses interfere with antigen presentation. | |
 | 21 | Antibiotics kill good gut bacteria, which can make room for harmful ones. | |
 | 22 | A smaller infectious dose (thanks to prevention) usually means a smaller infection. | |

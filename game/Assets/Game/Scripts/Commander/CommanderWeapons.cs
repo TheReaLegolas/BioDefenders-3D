@@ -68,7 +68,11 @@ namespace PathogenCommander
             return Time.time >= readyAt[(int)k];
         }
 
-        void Used(WeaponKind k) => readyAt[(int)k] = Time.time + W.Cooldown(k);
+        void Used(WeaponKind k)
+        {
+            readyAt[(int)k] = Time.time + W.Cooldown(k);
+            EventBus.Publish(new SpecialUsed { kind = k });   // logged per match (which specials people use)
+        }
 
         void Update()
         {
