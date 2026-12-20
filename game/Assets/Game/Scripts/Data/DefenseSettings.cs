@@ -63,6 +63,14 @@ namespace PathogenCommander
         public List<DefenseWaveEntry> waves = new List<DefenseWaveEntry>();
         [Tooltip("Viruses get this much sturdier per day (0.1 = +10%).")]
         public float virusHealthPerDay = 0.05f;
+        [Tooltip("From this day, part of each wave lands deeper in the airway: tiny droplets (aerosols) are breathed past the nose.")]
+        public int deepLandingFromDay = 3;
+        [Tooltip("The part of a wave that lands deeper (0.2 = 20%). 0 = everything comes in through the nose.")]
+        [Range(0f, 1f)] public float deepLandingShare = 0.2f;
+
+        [Header("Short-lived cells")]
+        [Tooltip("Cells with a lifetime (neutrophils, antibodies) only age during waves, so cells bought in the calm still fight. They live about one wave (one day).")]
+        public bool ageOnlyInWaves = true;
 
         [Header("Fever (F) and the antibiotic (shop)")]
         [Tooltip("While the fever is on, infected cells make viruses at this speed (0.6 = 60%).")]

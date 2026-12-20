@@ -20,6 +20,8 @@ namespace PathogenCommander
         public static DefenseMode Instance { get; private set; }
         /// <summary>True while a defense match is being played.</summary>
         public static bool Active => Instance != null && Instance.running;
+        /// <summary>Short-lived allied cells don't age in the calm (DefenseSettings.ageOnlyInWaves): ImmuneCell pushes its end back.</summary>
+        public static bool AgingPaused => Active && Instance.S.ageOnlyInWaves && Instance.session.Phase != MatchPhase.Wave;
         public static float Leash => Instance != null && Instance.S != null ? Instance.S.followLeash : 14f;
 
         public DefenseSettings S => session != null && session.Config != null ? session.Config.defense : null;
@@ -43,7 +45,7 @@ namespace PathogenCommander
         float feverCost;
 
         GameSession session;
-        bool running, lastWave;
+        bool running, lastWave, toldDeep;
         float energyFraction, nextSpawn, nextMeasure;
         int nextSlot;
         readonly Queue<UnitDefinition> toSpawn = new Queue<UnitDefinition>();
@@ -203,12 +205,34 @@ namespace PathogenCommander
             {
                 var def = toSpawn.Dequeue();
                 nextSpawn = Time.time + S.spawnInterval;
-                var v = Army.Spawn(def, EntryPoint());
+                bool deep = Day >= S.deepLandingFromDay && Random.value < S.deepLandingShare;
+                var deepRegion = deep ? DeepLandingRegion() : null;
+                var v = Army.Spawn(def, deepRegion != null ? DeepPoint(deepRegion) : EntryPoint());
                 if (v == null) continue;
                 v.ScaleHealth(1f + S.virusHealthPerDay * Mathf.Max(0, Day - 1));
                 v.StartSeeking();
-                if (announced.Add(def)) Radio.Say($"{def.displayName} coming in through the nose!");
+                if (deepRegion != null && !toldDeep)
+                {
+                    toldDeep = true;
+                    Radio.Say($"Some flu was breathed in on tiny droplets and landed deeper: the {deepRegion.displayName.ToLower()}! Watch the area bars.");
+                }
+                else if (announced.Add(def)) Radio.Say($"{def.displayName} coming in through the nose!");
             }
+        }
+
+        /// <summary>Where a deep landing goes: an area past the nose that has cells (big droplets stay in the nose, tiny ones get further).</summary>
+        Region DeepLandingRegion()
+        {
+            var regions = session.Regions;
+            var options = new List<Region>();
+            for (int i = 3; i < regions.Count; i++) if (regions[i].Cells.Count > 0) options.Add(regions[i]);
+            return options.Count > 0 ? options[Random.Range(0, options.Count)] : null;
+        }
+
+        static Vector3 DeepPoint(Region r)
+        {
+            var cell = r.Cells[Random.Range(0, r.Cells.Count)];
+            return cell.Position + Random.insideUnitSphere.WithY(0f) * 2.5f;
         }
 
         /// <summary>Where flu comes in: the start of the airway (the nostril, where the attack commander starts).</summary>

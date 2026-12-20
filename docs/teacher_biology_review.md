@@ -1,7 +1,7 @@
 # Biology review for the teacher
 
 Pathogen Commander (TÜBİTAK 2204-A). Every biology fact the game uses, grouped by topic.
-110 facts. Made from `biology_to_check.md` by `tools/teacher_doc.py`; the numbers match that file.
+111 facts. Made from `biology_to_check.md` by `tools/teacher_doc.py`; the numbers match that file.
 
 **How to check:** mark each line ✅ correct, ⚠️ needs changing (write what), or ❓ unsure.
 "Where" says where a student meets the fact in the game, so you can judge if the wording fits a high-school student.
@@ -95,7 +95,7 @@ Pathogen Commander (TÜBİTAK 2204-A). Every biology fact the game uses, grouped
 | # | Fact | Where in the game | ✅ ⚠️ ❓ | Note |
 |---|---|---|---|---|
 | 4 | Macrophages swallow pathogens (phagocytosis). They are big and slow. | Macrophage unit. | | |
-| 5 | Neutrophils are the first responders: fast, numerous, short-lived. | Neutrophil unit (dies after about 35 s). | | |
+| 5 | Neutrophils are the first responders: fast, numerous, short-lived. | Neutrophil unit (dies after about 35 s; in defense, about one wave). | | |
 | 28 | An infected cell releases interferon, which warns neighbouring cells so they resist infection for a while. | Cells near an infected cell turn bluish and can't be infected for a while. | | |
 | 34 | Alveolar macrophages live in the air sacs and clear what gets there. | Big resident macrophages in the air sacs. | | |
 | 46 | Flu can infect some immune cells, such as macrophages, and harm them. | A virus that hits an immune cell infects and damages it. | | |
@@ -181,6 +181,7 @@ Pathogen Commander (TÜBİTAK 2204-A). Every biology fact the game uses, grouped
 | 108 | A flu shot gives the body antibodies (and memory cells) for the strains in the vaccine, ready before the real infection. | Defense mode, vaccinated Ali: you start with antibodies for the normal flu form. | | |
 | 109 | Killer T cells often recognise parts inside the flu virus that change less than its surface, so they still help against a drifted flu that antibodies miss. | Defense card: Drifted flu ("Killer T cells and the innate cells still work"). | | |
 | 110 | The airway lining grows back after infected cells are destroyed (it takes some time). | Defense: cells removed by killer T cells come back after a while; defense card: killer T cell. | | |
+| 111 | Flu spreads in droplets of different sizes: big droplets land in the nose and throat, tiny ones (aerosols) can be breathed further down, into the windpipe and lungs. | Defense mode: from day 3, part of each wave lands deeper in the airway instead of at the nose. | | |
 
 ---
 

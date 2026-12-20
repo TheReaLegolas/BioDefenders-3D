@@ -9,7 +9,7 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 2 | An infected cell releases new viruses and then dies (it bursts). | Infected cells swell, release viruses, then burst. | |
 | 3 | New viruses released from a cell carry the same form as the virus that infected it (a mutant makes mutants). | Factories release units of the infecting form. | |
 | 4 | Macrophages swallow pathogens (phagocytosis). They are big and slow. | Macrophage unit. | |
-| 5 | Neutrophils are the first responders: fast, numerous, short-lived. | Neutrophil unit (dies after about 35 s). | |
+| 5 | Neutrophils are the first responders: fast, numerous, short-lived. | Neutrophil unit (dies after about 35 s; in defense, about one wave). | |
 | 6 | Killer T cells destroy infected cells, not free viruses. | Killer T unit targets infected cells only. | |
 | 7 | Adaptive immunity (killer T cells, antibodies) takes several days to develop. | Killer T from day 5, antibodies from day 6. | |
 | 8 | Antibodies are specific: they bind one shape (antigen) strongly and others weakly or not at all. | Antibodies hit their target form hard, others at 10%. | |
@@ -145,3 +145,4 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 108 | A flu shot gives the body antibodies (and memory cells) for the strains in the vaccine, ready before the real infection. | Defense mode, vaccinated Ali: you start with antibodies for the normal flu form. | |
 | 109 | Killer T cells often recognise parts inside the flu virus that change less than its surface, so they still help against a drifted flu that antibodies miss. | Defense card: Drifted flu ("Killer T cells and the innate cells still work"). | |
 | 110 | The airway lining grows back after infected cells are destroyed (it takes some time). | Defense: cells removed by killer T cells come back after a while; defense card: killer T cell. | |
+| 111 | Flu spreads in droplets of different sizes: big droplets land in the nose and throat, tiny ones (aerosols) can be breathed further down, into the windpipe and lungs. | Defense mode: from day 3, part of each wave lands deeper in the airway instead of at the nose. | |

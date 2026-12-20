@@ -133,6 +133,8 @@ namespace PathogenCommander
         {
             if (!IsAlive) return;
 
+            // Defense: short-lived cells only age during waves (DefenseSettings.ageOnlyInWaves).
+            if (Allied && dieAt < float.MaxValue && DefenseMode.AgingPaused) dieAt += Time.deltaTime;
             if (Time.time >= dieAt)
             {
                 // Neutrophils are short-lived (section 9.1).

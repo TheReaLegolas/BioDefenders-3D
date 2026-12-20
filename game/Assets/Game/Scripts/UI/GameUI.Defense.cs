@@ -21,6 +21,9 @@ namespace PathogenCommander
             return cardUnits;
         }
 
+        /// <summary>The shop card: the defense text (written from the immune system's side), else the attack card.</summary>
+        static string ShopText(UnitDefinition d) => !string.IsNullOrEmpty(d.defenseCardText) ? d.defenseCardText : d.cardText ?? "";
+
         string CardText(UnitDefinition d) => d == null ? "" : session.IsDefense ? d.defenseCardText : d.cardText;
 
         const string DefenseControls =
@@ -212,7 +215,7 @@ namespace PathogenCommander
                 GUI.color = old;
                 GUI.Label(new Rect(r.x + 46 * scale, r.y + 8 * scale, r.width - 56 * scale, 32 * scale), $"<b>{a.unit.displayName}</b>  x{a.count}", label);
                 GUI.Label(new Rect(r.x + 10 * scale, r.y + 46 * scale, r.width - 20 * scale, r.height - 110 * scale),
-                    string.IsNullOrEmpty(a.unit.cardText) ? "" : a.unit.cardText, small);
+                    ShopText(a.unit), small);
                 GUI.enabled = why == null;
                 if (GUI.Button(new Rect(r.x + 10 * scale, r.yMax - 56 * scale, r.width - 20 * scale, 44 * scale), $"Buy ({a.cost} energy)", button))
                     d.Buy(a);

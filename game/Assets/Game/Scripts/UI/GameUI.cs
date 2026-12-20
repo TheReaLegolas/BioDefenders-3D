@@ -110,7 +110,7 @@ namespace PathogenCommander
         void OnCalm(CalmStarted e)
         {
             if (e.day <= 1) return;
-            Radio.Say(session.IsDefense ? "The wave is in. Tab: the shop (the game waits while you choose)."
+            Radio.Say(session.IsDefense ? "Wave held. Tab: the shop (the game waits while you choose)."
                                         : "The wave is over. Tab: mutations (the game waits while you choose).");
         }
         void OnCommanderDied(CommanderDied e) => Radio.Say("Commander down! Regrouping...");

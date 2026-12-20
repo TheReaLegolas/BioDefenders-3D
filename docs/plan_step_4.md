@@ -113,5 +113,9 @@ Parts 4-5:
 14. Tick "flu shot" on the start screen: you start with 8 antibodies.
 15. CSV: `carry_day, samples_carried, fever_s, antibiotic_used`.
 16. Run **Pathogen Commander → Teaching → Fill in empty teaching texts** (or the flu setup menu): defense cards appear top right the first time you meet each virus and each of your cells; field notes show in the calm.
+17. Buy neutrophils in the calm: they stay alive until about the end of the next wave (short-lived cells only age during waves).
+18. From day 3, part of each wave lands deeper (radio line the first time, and an area bar further down starts to fill). Camping at the nose isn't enough any more.
+19. Shop cards read from the immune system's side (the defense texts), not the attack cards.
+20. Start numbers and what to change first: `docs/balance_defense.md`.
 
 **Things I expect to need tuning after the first try:** how fast viruses run from your cells, how many viruses a wave brings, and the 40% line.
