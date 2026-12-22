@@ -105,6 +105,7 @@ Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty): `guns[
 - `SelfTest` (editor only, `#if UNITY_EDITOR`) plays a match by itself when the menu **Pathogen Commander → Self-test** asks for one (`SelfTest.Request`, via `SessionState`). It starts through `GameUI.StartForTest` (the real start button) with the code `ZZ-999`, logs `[SelfTest] PASS/FAIL` lines and a `DONE` line, and stops Play mode.
 - The defense test briefly moves `DefenseSettings.loseHealthyBelow` to test losing and always puts it back (also in `OnDestroy`). `tools/csv_summary.py` skips codes starting with `ZZ-`.
 - When a system changes, update its checks in `SelfTest.cs`.
+- A MonoBehaviour or ScriptableObject that a scene or asset holds must be in a file with its own name (Unity drops it on load otherwise). `Editor/ScriptFileCheck.cs` warns about any that aren't after each compile (also **Self-test → Check script file names**); classes only added at runtime are listed in its `RuntimeOnly`.
 
 ## Contract 16: the moving airway (map redesign, Flu v2 scene)
 - `AirwaySettings` (`GameConfig.airway`, `AirwaySettings.Current` falls back to defaults) holds the numbers.
@@ -138,7 +139,7 @@ Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty): `guns[
 - `WaveSettings.wavesFromRegion`: the first calm waits until the front reaches that region (norovirus: 6).
 - `MatchRules.crossNeedsAtMostWholeArmy`: `Region.CrossRequiredNow` is `min(crossRequired, Unit.Red.Count)`.
 - `Encyclopedia`: body events carry a route id ("" = all); `Encyclopedia.MeetEvent(id)` lets route parts open cards.
-- `GutSettings` (`GameConfig.gut`, `GutSettings.Current`) holds the numbers for `World/GutParts.cs`:
+- `GutSettings` (`GameConfig.gut`, `GutSettings.Current`) holds the numbers for the gut parts in `World/` (`HandWash`, `SafeSpot`, `AcidPool`, `Churn`, `Peristalsis`, `Pylorus`, `CardZone`, `VomitEvent`, one file each):
   - `SafeSpot` (static `All`, `Shelters(p, properWash)`);
   - `HandWash` (the sweep along its local Z; sends the commander to `sendBackTo`; publishes `HandsWashed`; `session.Vaccinated` = proper wash);
   - `AcidPool` (deals `DamageType.Acid`; norovirus units have a 0 multiplier);

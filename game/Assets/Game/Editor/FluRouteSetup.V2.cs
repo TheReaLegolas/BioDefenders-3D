@@ -230,7 +230,8 @@ namespace PathogenCommander.EditorTools
             // The swallowed commander comes back here (the start of the throat).
             var backUp = new GameObject("Food pipe: sent back to here").transform;
             backUp.position = new Vector3(0f, Y2 + 0.1f, 108f);
-            foreach (var end in Object.FindObjectsByType<FoodPipeEnd>(FindObjectsSortMode.None)) end.sendBackTo = backUp;
+            foreach (var end in foodPipeEnds) if (end != null) end.sendBackTo = backUp;
+            foodPipeEnds.Clear();
 
             var session = MakeSession(config);
 
@@ -362,8 +363,13 @@ namespace PathogenCommander.EditorTools
             var end = new GameObject("Food pipe end (swallowed: viruses lost, commander sent back)");
             end.transform.position = to - d * 3f + Vector3.up * 2f;
             end.transform.rotation = Quaternion.LookRotation(d);
-            end.AddComponent<FoodPipeEnd>().size = new Vector3(5f, 5f, 6f);
+            var pipeEnd = end.AddComponent<FoodPipeEnd>();
+            pipeEnd.size = new Vector3(5f, 5f, 6f);
+            foodPipeEnds.Add(pipeEnd);
         }
+
+        // The food-pipe ends made while building, so the "sent back to" point can be set on them afterwards.
+        static readonly System.Collections.Generic.List<FoodPipeEnd> foodPipeEnds = new System.Collections.Generic.List<FoodPipeEnd>();
 
         /// <summary>The epiglottis: a flap that drops across the way into the voice box when Ali swallows.</summary>
         static void Epiglottis(Vector3 at)
