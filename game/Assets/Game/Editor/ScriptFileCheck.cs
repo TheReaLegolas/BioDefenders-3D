@@ -43,6 +43,7 @@ namespace PathogenCommander.EditorTools
             {
                 if (t.Namespace == null || !t.Namespace.StartsWith("PathogenCommander")) continue;
                 if (t.IsAbstract || t.IsGenericType || t.IsNested || t.Namespace.Contains("EditorTools")) continue;
+                if (t.Namespace.Contains("EngineTest")) continue;   // the old engine test lives outside Assets/Game
                 if (!typeof(MonoBehaviour).IsAssignableFrom(t) && !typeof(ScriptableObject).IsAssignableFrom(t)) continue;
                 if (typeof(Editor).IsAssignableFrom(t) || typeof(EditorWindow).IsAssignableFrom(t)) continue;
                 if (saved.Contains(t) || RuntimeOnly.Contains(t.Name)) continue;
