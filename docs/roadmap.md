@@ -39,7 +39,7 @@ Sizes are rough: **S** = one sitting, **M** = a few sittings, **L** = a week or 
 |---|---|---|---|
 | 8 | Decide the layout together: height, side paths, breathing walls, shortcuts, grapple points for the HA hook. *Proposal: `docs/map_redesign_proposal.md`. Built with Claude's picks until you tick the choices.* | Both | S |
 | 9 | Build the new airway in the setup menu (grey box first). *Done on the `defense` branch: menu **Flu → Create flu v2 scene (new map)**. Not tested in Unity yet.* | Claude | L |
-| 10 | Art pass: wet tissue look, real low-poly models instead of spheres, lighting | Both (models from you or free packs, Claude wires them in) | L |
+| 10 | Art pass: wet tissue look, real low-poly models instead of spheres, lighting. *Round 1 of 3 built (living airway: tissue shader, light per act, the nose as curved tissue). Not tested in Unity yet. Next: throat and lungs, then characters.* | Both (models from you or free packs, Claude wires them in) | L |
 | 11 | Playtest the new map | You | M |
 
 ## Step 4: flu defense mode (design 14)

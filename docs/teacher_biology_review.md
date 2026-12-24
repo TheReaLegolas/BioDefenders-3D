@@ -1,7 +1,7 @@
 # Biology review for the teacher
 
 Pathogen Commander (TÜBİTAK 2204-A). Every biology fact the game uses, grouped by topic.
-140 facts. Made from `biology_to_check.md` by `tools/teacher_doc.py`; the numbers match that file.
+142 facts. Made from `biology_to_check.md` by `tools/teacher_doc.py`; the numbers match that file.
 
 **How to check:** mark each line ✅ correct, ⚠️ needs changing (write what), or ❓ unsure.
 "Where" says where a student meets the fact in the game, so you can judge if the wording fits a high-school student.
@@ -211,6 +211,8 @@ Pathogen Commander (TÜBİTAK 2204-A). Every biology fact the game uses, grouped
 | 138 | *(Check needed)* Norovirus can leave cells in clusters wrapped in a small bubble (vesicle). | Gun 2 "Vesicle cluster" (biology line). | | |
 | 139 | *(Check needed)* Infected cells also make empty norovirus shells with no genes inside, which can't infect. | Gun 4 "Empty shells" (decoys). | | |
 | 140 | Diarrhea happens when the damaged gut lining can't take water back in, so the gut empties fast. Losing water is the main danger, so people should drink. | Diarrhea event; patient log. | | |
+| 141 | Behind the nose, the adenoid (a lumpy cushion of immune tissue) sits on the roof, and the tube to the middle ear (the Eustachian tube) opens in the side wall. | Landmarks at the back of the nose: a lumpy cushion on the roof and a lit pocket in the right wall. | | |
+| 142 | The patch that smells (the olfactory lining) is on the roof of the nasal cavity and looks yellowish. | The roof above the upper passage is tinted yellow. | | |
 
 ---
 

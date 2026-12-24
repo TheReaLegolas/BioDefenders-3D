@@ -69,32 +69,14 @@ namespace PathogenCommander.EditorTools
             moving = new GameObject("Moving airway (outside the level: not baked into the NavMesh)").transform;
             var grapples = new GameObject("Grapple points (HA hook)").transform;
 
-            // ---------- Act 1: the nose ----------
+            // ---------- Act 1: the nose (round 1 of the living airway: tissue, not boxes) ----------
+            var plain = mats;
             var t = acts[0];
-            Room(t, "Nostril", 0f, 24f, 12f, Y1, closedStart: true);
-            for (int i = 0, tries = 0; i < 16 && tries < 400; tries++)
-            {
-                var p = new Vector3(Rand(-4.6f, 4.6f), Y1, Rand(7f, 17f));
-                if (Physics.CheckSphere(p + Vector3.up * 3f, 1.1f)) continue;
-                var hair = Cyl(t, mats.ridge, "Nose hair", p + Vector3.up * 3f, 0.45f, 6f);
-                hair.AddComponent<NoseHair>();
-                Physics.SyncTransforms();
-                i++;
-            }
-            var gNostril = Passage(t, 24f, 28f, Y1);
-            NasalCavityThreeFloors(t, 28f, 68f, 24f);
-            Grapple(grapples, new Vector3(-11.3f, D1 + 2.2f, 34f));   // up to the middle passage
-            Grapple(grapples, new Vector3(11.3f, D2 + 2.2f, 40f));    // up to the upper passage
-            Grapple(grapples, new Vector3(-11.3f, D2 + 2.2f, 47f));
-            var gNasal = Passage(t, 68f, 72f, Y1);
-            // The end wall's top part over the passage (the cavity is taller than the passage).
-            Box(t, mats.wall, "End wall (top)", new Vector3(0f, Y1 + H + (HN - H) / 2f, 68f), new Vector3(6f, HN - H, 1f));
-            Room(t, "Back of the nose", 72f, 92f, 16f, Y1);
-            Mucus(t, "Mucus floor", new Vector3(0f, Y1, 82f), 14f, 16f, 2f);
-            var gBack = Passage(t, 92f, 96f, Y1);
-            Ramp(t, 96f, 104f, Y1, Y2, 6f);
+            BuildNose(t, grapples, out var gNostril, out var gNasal, out var gBack);
 
             // ---------- Act 2: the throat ----------
+            // (Round 2 will give acts 2 and 3 curved tissue too; until then the boxes wear the tissue materials.)
+            mats = LookMats(plain, "throat", new Color(0.80f, 0.30f, 0.31f), new Color(0.36f, 0.05f, 0.09f), new Color(0.88f, 0.74f, 0.68f));
             t = acts[1];
             RoomWithSideDoor(t, "Throat", 104f, 134f, 18f, Y2, 123.5f, 129.5f);
             FoodPipe(t, new Vector3(9.5f, Y2, 126.5f), new Vector3(32f, Y2, 126.5f));
@@ -118,6 +100,7 @@ namespace PathogenCommander.EditorTools
             Ramp(t, 218f, 226f, Y2, Y3, 6f);
 
             // ---------- Act 3: the lungs (option B: two big branches) ----------
+            mats = LookMats(plain, "lungs", new Color(0.72f, 0.36f, 0.50f), new Color(0.28f, 0.07f, 0.20f), new Color(0.80f, 0.48f, 0.62f));
             t = acts[2];
             var j0 = new Vector3(0f, Y3, 232f);
             Corridor(t, "Trunk", new Vector3(0f, Y3, 226f), j0, 6f);
@@ -174,7 +157,7 @@ namespace PathogenCommander.EditorTools
             BreathingSacs("Air sacs (left) breathing", lc, (lc - lb).normalized, sac);
 
             // ---------- Body cells ----------
-            CellsInRoom(72f, 92f, 16f, Y1, 10);
+            CellsBackOfNose(10);
             CellsInRoomWithDoor(104f, 134f, 18f, Y2, 12);
             CellsInRoom(164f, 214f, 12f, Y2, 14);
             CellsAlong(j0, rMid, wR, 3, 3f); CellsAlong(rMid, ra, wR, 4, 1f); CellsAlong(j0, la, wL, 6, 3f);
@@ -186,9 +169,9 @@ namespace PathogenCommander.EditorTools
             // ---------- Regions (the same 9, in route order) ----------
             var r = new List<Region>
             {
-                MakeRegion("Nostril", 1, RegionKind.Cross, 0f, 26f, 14f, Y1, gNostril, "Ali sneezes. Then again.", "Walk viruses past the nose hairs"),
-                MakeRegion("Nasal cavity", 1, RegionKind.InfectCells, 26f, 70f, 26f, Y1, gNasal, "Ali has a runny, stuffy nose.", "Infect cells in the nasal cavity", 3f, HN + 6f),
-                MakeRegion("Back of the nose", 1, RegionKind.InfectCells, 70f, 94f, 18f, Y1, gBack, "Ali's nose is completely blocked.", "Infect cells at the back of the nose"),
+                MakeRegion("Nostril", 1, RegionKind.Cross, 0f, 26f, 26f, Y1, gNostril, "Ali sneezes. Then again.", "Walk viruses past the nose hairs"),
+                MakeRegion("Nasal cavity", 1, RegionKind.InfectCells, 26f, 70f, 30f, Y1, gNasal, "Ali has a runny, stuffy nose.", "Infect cells in the nasal cavity", 3f, HN + 6f),
+                MakeRegion("Back of the nose", 1, RegionKind.InfectCells, 70f, 94f, 32f, Y1, gBack, "Ali's nose is completely blocked.", "Infect cells at the back of the nose"),
                 MakeRegion("Throat", 2, RegionKind.InfectCells, 94f, 136f, 20f, Y2, gThroat, "Ali's throat is sore.", "Infect cells in the throat"),
                 MakeRegion("Voice box", 2, RegionKind.Cross, 136f, 162f, 12f, Y2, gVoice, "Ali's voice is hoarse.", "Get viruses through the voice box"),
                 MakeRegion("Windpipe", 2, RegionKind.InfectCells, 162f, 226f, 14f, Y2, gWind, "Ali has a dry cough. He's staying home.", "Infect cells in the windpipe"),
@@ -208,16 +191,16 @@ namespace PathogenCommander.EditorTools
             };
             for (int i = 0; i < r.Count; i++) r[i].bodyMapPoints = map[i];
 
-            Goal(r[0], new Vector3(0f, Y1, 21f), 10);
+            Goal(r[0], NosePoint(0f, 21f), 10);
             Goal(r[4], new Vector3(0f, Y2, 156f), 14);   // past the vocal folds: time the crossing with the breath
 
-            Rally(r[0], new Vector3(0f, Y1, 3f)); Rally(r[1], new Vector3(0f, Y1, 31f)); Rally(r[2], new Vector3(0f, Y1, 75f));
+            Rally(r[0], NosePoint(0f, 3f)); Rally(r[1], new Vector3(0f, Y1, 32f)); Rally(r[2], NosePoint(0f, 75f));
             Rally(r[3], new Vector3(0f, Y2, 107f)); Rally(r[4], new Vector3(0f, Y2, 141f)); Rally(r[5], new Vector3(0f, Y2, 167f));
             Rally(r[6], new Vector3(0f, Y3, 229f)); Rally(r[7], ra + (rb - ra).normalized * 3f); Rally(r[8], rFront + (rc - rb).normalized * 2f);
 
-            Spawns(r[0], new Vector3(-3f, Y1, 22f), new Vector3(3f, Y1, 22f));
+            Spawns(r[0], NosePoint(-2.5f, 21.5f), NosePoint(2.5f, 21.5f));
             Spawns(r[1], new Vector3(-8f, Y1, 64f), new Vector3(4f, D1, 62f), new Vector3(0f, D2, 64f));   // one per floor
-            Spawns(r[2], new Vector3(-5f, Y1, 89f), new Vector3(5f, Y1, 89f));
+            Spawns(r[2], NosePoint(-4f, 88f), NosePoint(4f, 88f));
             Spawns(r[3], new Vector3(-6f, Y2, 131f), new Vector3(-6f, Y2, 112f));
             Spawns(r[4], new Vector3(-2.5f, Y2, 158f), new Vector3(2.5f, Y2, 158f));
             Spawns(r[5], new Vector3(-4f, Y2, 210f), new Vector3(4f, Y2, 210f), new Vector3(0f, Y2, 195f));
@@ -239,88 +222,19 @@ namespace PathogenCommander.EditorTools
             var breath = session.gameObject.AddComponent<BreathingCycle>();
             breath.trunk = new[]
             {
-                new Vector3(0f, Y1, 0f), new Vector3(0f, Y1, 96f), new Vector3(0f, Y2, 104f),
+                NosePoint(0f, 0f), NosePoint(0f, 6f), NosePoint(0f, 13f), NosePoint(0f, 20f), NosePoint(0f, 26f), NosePoint(0f, 70f),
+                NosePoint(0f, 76f), NosePoint(0f, 82f), NosePoint(0f, 88f), NosePoint(0f, 96f), new Vector3(0f, Y2, 104f),
                 new Vector3(0f, Y2, 218f), new Vector3(0f, Y3, 226f), j0,
             };
             breath.rightBranch = new[] { j0, rMid, ra, rb, rc };
             breath.leftBranch = new[] { j0, la, lb, lc };
+
+            AddMood(session.gameObject);
+            session.commanderStart.position = NosePoint(0f, 3f) + Vector3.up * 0.1f;
+            mats = plain;
         }
 
         // ================= New building blocks =================
-
-        /// <summary>
-        /// Act 1, option A: the turbinates split the nasal cavity into three passages, one above the other.
-        /// Lower: short, with a mucus river. Middle: the main one. Upper: long and quiet, few cells.
-        /// Ramps join them (units walk these), and holes let you drop down (a shortcut).
-        /// </summary>
-        static void NasalCavityThreeFloors(Transform parent, float z0, float z1, float width)
-        {
-            var room = new GameObject("Nasal cavity (three passages)").transform;
-            room.SetParent(parent, false);
-            float len = z1 - z0, cz = (z0 + z1) / 2f, half = width / 2f;
-            Box(room, mats.floor, "Floor (lower passage)", new Vector3(0f, Y1 - 0.25f, cz), new Vector3(width, 0.5f, len));
-            Box(room, mats.wall, "Wall left", new Vector3(-half - 0.5f, Y1 + HN / 2f, cz), new Vector3(1f, HN, len));
-            Box(room, mats.wall, "Wall right", new Vector3(half + 0.5f, Y1 + HN / 2f, cz), new Vector3(1f, HN, len));
-            float side = (width - 6f) / 2f;
-            foreach (float z in new[] { z0, z1 })
-            {
-                // End walls: an opening at the bottom only (the passages in and out are on the lower floor).
-                Box(room, mats.wall, "End wall", new Vector3(-(3f + side / 2f), Y1 + HN / 2f, z), new Vector3(side, HN, 1f));
-                Box(room, mats.wall, "End wall", new Vector3(3f + side / 2f, Y1 + HN / 2f, z), new Vector3(side, HN, 1f));
-            }
-            Box(room, mats.wall, "End wall (top, entrance)", new Vector3(0f, Y1 + H + (HN - H) / 2f, z0), new Vector3(6f, HN - H, 1f));
-
-            // The middle floor (on top of the lower turbinate). Gaps: the ramp up from below (left, front),
-            // the ramp back down (right, back), and a hole in the middle to drop through.
-            Deck(room, "Middle passage floor (lower turbinate)", D1, -8f, -2f, z0, 55f);
-            Deck(room, "Middle passage floor (lower turbinate)", D1, 2f, 12f, z0, 55f);
-            Deck(room, "Middle passage floor (lower turbinate)", D1, -2f, 2f, z0, 46f);
-            Deck(room, "Middle passage floor (lower turbinate)", D1, -2f, 2f, 50f, 55f);
-            Deck(room, "Middle passage floor (lower turbinate)", D1, -12f, -8f, 41f, z1);
-            Deck(room, "Middle passage floor (lower turbinate)", D1, -8f, 8f, 55f, z1);
-            // The upper floor (on top of the middle turbinate).
-            Deck(room, "Upper passage floor (middle turbinate)", D2, -8f, 8f, z0, 58f);
-            Deck(room, "Upper passage floor (middle turbinate)", D2, -8f, -2f, 58f, 62f);
-            Deck(room, "Upper passage floor (middle turbinate)", D2, 2f, 8f, 58f, 62f);
-            Deck(room, "Upper passage floor (middle turbinate)", D2, -8f, 8f, 62f, z1);
-            Deck(room, "Upper passage floor (middle turbinate)", D2, 8f, 12f, 53f, z1);
-            Deck(room, "Upper passage floor (middle turbinate)", D2, -12f, -8f, z0, 55f);
-
-            // Ramps: up on one side, down on the other, so units can always walk to every floor.
-            RampAt(room, "Ramp up to the middle passage", -10f, 30f, 41f, Y1, D1, 4f);
-            RampAt(room, "Ramp up to the upper passage", 10f, 42f, 53f, D1, D2, 4f);
-            RampAt(room, "Ramp down from the upper passage", -10f, 55f, 66f, D2, D1, 4f);
-            RampAt(room, "Ramp down from the middle passage", 10f, 55f, 66f, D1, Y1, 4f);
-
-            // Edges of the turbinates: low ridges you can see from below, and walk along above.
-            Box(room, mats.ridge, "Turbinate edge (lower)", new Vector3(0f, D1 - 0.7f, 40f), new Vector3(10f, 0.9f, 1f), collider: false);
-            Box(room, mats.ridge, "Turbinate edge (middle)", new Vector3(0f, D2 - 0.7f, 44f), new Vector3(10f, 0.9f, 1f), collider: false);
-
-            // Lower passage: short but full of mucus (a river that pushes you back to the nostril).
-            Mucus(room, "Mucus river (lower passage)", new Vector3(0f, Y1, 48f), 22f, 36f, 2.8f);
-
-            // 16 cells: 6 below, 6 in the middle, 4 up top (quiet).
-            // (Lower cells stay out of the ramp strips along the side walls, |x| > 8.)
-            for (int i = 0; i < 6; i++) Cell(new Vector3(i % 2 == 0 ? -6f : 6f, Y1, Mathf.Lerp(z0 + 4f, z1 - 4f, (i + 0.5f) / 6f)));
-            for (int i = 0; i < 6; i++) Cell(new Vector3(i % 2 == 0 ? -6.5f : 6.5f, D1, Mathf.Lerp(z0 + 3f, 53f, (i + 0.5f) / 6f)));
-            for (int i = 0; i < 4; i++) Cell(new Vector3(i % 2 == 0 ? -6.5f : 6.5f, D2, Mathf.Lerp(z0 + 4f, z1 - 4f, (i + 0.5f) / 4f)));
-        }
-
-        /// <summary>A floor slab whose top is at y, from x0 to x1 and z0 to z1.</summary>
-        static void Deck(Transform parent, string name, float y, float x0, float x1, float z0, float z1)
-        {
-            Box(parent, mats.floor, name, new Vector3((x0 + x1) / 2f, y - 0.25f, (z0 + z1) / 2f), new Vector3(x1 - x0, 0.5f, z1 - z0));
-        }
-
-        /// <summary>A ramp along +Z at x, from height yFrom at z0 to yTo at z1 (no walls).</summary>
-        static void RampAt(Transform parent, string name, float x, float z0, float z1, float yFrom, float yTo, float width)
-        {
-            float len = z1 - z0, drop = yFrom - yTo;
-            float slopeLen = Mathf.Sqrt(len * len + drop * drop);
-            float angle = Mathf.Atan2(drop, len) * Mathf.Rad2Deg;
-            Box(parent, mats.floor, name, new Vector3(x, (yFrom + yTo) / 2f - 0.25f, (z0 + z1) / 2f),
-                new Vector3(width, 0.5f, slopeLen + 0.6f), Quaternion.Euler(angle, 0f, 0f));
-        }
 
         /// <summary>A room like Room(), with a door in its right wall from doorZ0 to doorZ1 (the food pipe).</summary>
         static void RoomWithSideDoor(Transform parent, string name, float z0, float z1, float width, float y, float doorZ0, float doorZ1)

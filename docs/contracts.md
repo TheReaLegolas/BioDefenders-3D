@@ -149,3 +149,11 @@ Numbers in `WeaponSettings` (Game config → Weapons; defaults if empty): `guns[
   - `VomitEvent` (on the session; `Bounds[] areas`; publishes `VomitHappened`).
 - CSV: `hand_washes`, `washed_off`, `vomits`.
 - `FluRouteSetup.Noro.cs` (a part of `FluRouteSetup`, so it shares the building blocks) builds `Noro.unity` and the `(norovirus)` data assets. It copies the flu rules, waves and weapons, then changes them, and only fills empty fields after that.
+
+## Contract 19: the living airway (map and graphics upgrade, `docs/superpowers/specs/2026-12-24-living-airway-design.md`)
+- `Editor/TissueMesh.cs` makes the shapes (tube, shelf, rolled edge, mucus sheet, hair, close-up texture). Pure geometry, no Unity objects. `Editor/FluRouteSetup.Look.cs` turns them into materials, meshes (`Assets/Game/Meshes/Flu v2/`) and the nose.
+- The tissue under the level root is what you see, what you bump into and what the NavMesh is built from. Anything only to look at goes in a root of its own, outside the level.
+- `NosePoint(x, z)` gives a spot on the nose's floor, bend included. Place everything in the nose with it. The bend is zero at every gate.
+- `Shaders/Tissue.shader` needs no UVs. Vertex colour: rgb = tint, a = how much that spot swells. `AirwayMood` sets its globals `_AirwayFill` (from `BreathingCycle.Fill01`) and `_TissueLow` (Low graphics).
+- `AirwayMood` blends `LookSettings` (one mood per act) by the camera's Z. It owns the ambient light, fog and camera background in this scene.
+- Materials, once made, keep the team's tuning. Delete one and rebuild the scene to get the default back.

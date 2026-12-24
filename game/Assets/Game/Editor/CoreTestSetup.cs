@@ -18,7 +18,7 @@ namespace PathogenCommander.EditorTools
         internal const string Root = "Assets/Game";
         internal const string DataDir = Root + "/Data";
         internal const string UnitDir = DataDir + "/Units";
-        const string MatDir = Root + "/Materials";
+        internal const string MatDir = Root + "/Materials";
         const string ScenePath = Root + "/Scenes/CoreTest.unity";
 
         // Greyed out in Play mode: Unity can't build or open scenes while the game runs.

@@ -180,3 +180,10 @@ Mark each line: ✅ correct · ⚠️ needs changing (write why) · ❓ unsure.
 | 138 | *(Check needed)* Norovirus can leave cells in clusters wrapped in a small bubble (vesicle). | Gun 2 "Vesicle cluster" (biology line). | |
 | 139 | *(Check needed)* Infected cells also make empty norovirus shells with no genes inside, which can't infect. | Gun 4 "Empty shells" (decoys). | |
 | 140 | Diarrhea happens when the damaged gut lining can't take water back in, so the gut empties fast. Losing water is the main danger, so people should drink. | Diarrhea event; patient log. | |
+
+## Added with the living airway (map and graphics upgrade, round 1: the nose)
+
+| # | Fact the game uses | Where in the game | Check |
+|---|---|---|---|
+| 141 | Behind the nose, the adenoid (a lumpy cushion of immune tissue) sits on the roof, and the tube to the middle ear (the Eustachian tube) opens in the side wall. | Landmarks at the back of the nose: a lumpy cushion on the roof and a lit pocket in the right wall. | |
+| 142 | The patch that smells (the olfactory lining) is on the roof of the nasal cavity and looks yellowish. | The roof above the upper passage is tinted yellow. | |
